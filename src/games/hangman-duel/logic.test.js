@@ -113,3 +113,12 @@ describe("Hangman Duel", () => {
     expect(respond(s, { word: "AD", babak: 0 }, "a")).toBeNull();
   });
 });
+
+describe("Hangman Duel: isWaiting", () => {
+  it("menunggu jawaban hanya saat ada huruf tertunda", async () => {
+    const { isWaiting } = await import("./logic.js");
+    let s = applyAction(start(), { type: "lock", length: 3, hint: "" }, "a");
+    expect(isWaiting(s)).toBe(false);
+    expect(isWaiting(applyAction(s, { type: "guess", letter: "A" }, "b"))).toBe(true);
+  });
+});

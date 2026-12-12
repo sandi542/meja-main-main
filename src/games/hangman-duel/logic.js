@@ -201,3 +201,8 @@ export function getResult(state) {
     ? { winnerUids: [], draw: true }
     : { winnerUids: [state.winnerUid], draw: false };
 }
+
+// Menunggu jawaban pemilik rahasia: batas waktu giliran tidak berjalan (lihat rooms.js).
+export function isWaiting(state) {
+  return state.pending !== null;
+}

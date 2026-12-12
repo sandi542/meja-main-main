@@ -128,3 +128,8 @@ export function possibleRange(state, uid) {
   }
   return { lo, hi };
 }
+
+// Menunggu jawaban pemilik rahasia: batas waktu giliran tidak berjalan (lihat rooms.js).
+export function isWaiting(state) {
+  return state.pending !== null && state.pending !== undefined;
+}

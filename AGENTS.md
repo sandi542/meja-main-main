@@ -112,6 +112,8 @@ export default {
   onTimeout(state) { /* return state baru saat waktu giliran habis */ },
   revealMs: 2000,                  // lama animasi pengungkapan hasil (1000–3000), lihat SPEC 6.6
 
+  isWaiting?(state) { /* true jika sedang menunggu jawaban lawan: batas waktu giliran tidak berjalan */ },
+
   // ---- hanya untuk game dengan rahasia ----
   createSecret?(settings, input) { /* data rahasia awal milik pemain */ },
   respond?(state, mySecret, myUid) { /* return action jawaban, atau null jika tidak perlu menjawab */ },

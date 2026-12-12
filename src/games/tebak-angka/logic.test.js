@@ -78,3 +78,12 @@ describe("Tebak Angka", () => {
     expect(s.pending).toBeNull();
   });
 });
+
+describe("Tebak Angka: isWaiting", () => {
+  it("menunggu jawaban hanya saat ada tebakan tertunda", async () => {
+    const { isWaiting } = await import("./logic.js");
+    const s = start();
+    expect(isWaiting(s)).toBe(false);
+    expect(isWaiting(applyAction(s, { type: "guess", guess: 5 }, "a"))).toBe(true);
+  });
+});

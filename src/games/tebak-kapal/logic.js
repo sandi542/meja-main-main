@@ -168,3 +168,8 @@ export function getResult(state) {
   if (state.phase !== "done") return null;
   return { winnerUids: [state.winnerUid], draw: false };
 }
+
+// Menunggu jawaban pemilik rahasia: batas waktu giliran tidak berjalan (lihat rooms.js).
+export function isWaiting(state) {
+  return state.pending !== null;
+}

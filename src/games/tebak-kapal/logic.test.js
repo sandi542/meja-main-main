@@ -104,3 +104,12 @@ describe("Tebak Kapal", () => {
     expect(onTimeout(pending)).toBe(pending);
   });
 });
+
+describe("Tebak Kapal: isWaiting", () => {
+  it("menunggu jawaban hanya saat ada tembakan tertunda", async () => {
+    const { isWaiting } = await import("./logic.js");
+    const s = start();
+    expect(isWaiting(s)).toBe(false);
+    expect(isWaiting(applyAction(s, { type: "shoot", index: 3 }, "a"))).toBe(true);
+  });
+});

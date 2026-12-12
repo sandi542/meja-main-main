@@ -165,9 +165,12 @@ export function subscribeRoom(code, onData, onError) {
   );
 }
 
-function buildDeadline(turnUid, settings) {
+// Game dengan pola penjawab boleh menyediakan isWaiting(state): selama menunggu jawaban lawan,
+// pemain yang giliran tidak sedang lambat, jadi tidak ada batas waktu.
+function buildDeadline(turnUid, settings, game, state) {
   const seconds = Number(settings?.turnSeconds || 0);
   if (!turnUid || seconds <= 0) return null;
+  if (typeof game?.isWaiting === "function" && game.isWaiting(state)) return null;
   return Timestamp.fromMillis(serverNow() + seconds * 1000);
 }
 
@@ -254,7 +257,7 @@ export async function dispatchGameAction({ code, game, action, uid }) {
     const nextState = game.applyAction(room.round.state, action, uid);
     const result = game.getResult(nextState);
     const nextTurn = result ? null : game.getTurn(nextState);
-    const nextDeadline = result ? null : buildDeadline(nextTurn, room.settings);
+    const nextDeadline = result ? null : buildDeadline(nextTurn, room.settings, game, nextState);
 
     const scores = { ...(room.scores || {}) };
     if (result && game.kind !== "coop") {
@@ -299,10 +302,16 @@ export async function handleTurnTimeout({ code, game }) {
       return false;
     }
 
+    // Batas lama yang tersisa (mis. setelah jeda) saat menunggu jawaban lawan: cabut saja.
+    if (typeof game.isWaiting === "function" && game.isWaiting(room.round.state)) {
+      tx.update(ref, { "round.turnDeadline": null, updatedAt: serverTimestamp() });
+      return false;
+    }
+
     const nextState = game.onTimeout(room.round.state);
     const result = game.getResult(nextState);
     const nextTurn = result ? null : game.getTurn(nextState);
-    const nextDeadline = result ? null : buildDeadline(nextTurn, room.settings);
+    const nextDeadline = result ? null : buildDeadline(nextTurn, room.settings, game, nextState);
 
     tx.update(ref, {
       "round.state": nextState,

@@ -1,7 +1,8 @@
 import { el } from "../app/dom.js";
 import { appState } from "../app/state.js";
-import { dispatchGameAction, startRound, handleTurnTimeout } from "../firebase/rooms.js";
+import { dispatchGameAction, handleTurnTimeout } from "../firebase/rooms.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
+import { createResultPanel } from "./room-result.js";
 import { recordMatch } from "../firebase/matches.js";
 import { createTurnTimer } from "../components/turn-timer.js";
 import { createTurnNotifier } from "../components/turn-popup.js";
@@ -17,10 +18,17 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   const pauseBanner = el("div", { className: "alert" });
   pauseBanner.hidden = true;
   const boardContainer = el("div", { className: "room-board-container" });
-  const resultBox = el("div", { className: "shell-card shell-card--compact stack room-result" });
-  resultBox.hidden = true;
   const actionError = el("div", { className: "alert alert--error" });
   actionError.hidden = true;
+  const resultPanel = createResultPanel({
+    code,
+    me,
+    onRequestChangeGame,
+    onError: (message) => {
+      actionError.textContent = message;
+      actionError.hidden = false;
+    }
+  });
 
   const topActions = el(
     "div",
@@ -46,7 +54,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     pauseBanner,
     boardContainer,
     actionError,
-    resultBox
+    resultPanel.root
   );
 
   let mountedGameId = null;
@@ -103,62 +111,6 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     scoreBar.replaceChildren(...chips);
   }
 
-  function renderResult(room, game) {
-    const result = room.round?.result;
-    if (!result) {
-      resultBox.hidden = true;
-      return;
-    }
-
-    const players = room.players || {};
-    let headline = "Ronde selesai!";
-    if (game.kind === "coop" && result.coopScore) {
-      headline = `Tingkat kecocokan ${result.coopScore.matched} dari ${result.coopScore.total}!`;
-    } else if (result.draw) {
-      headline = "Hasil: Seri! 🤝";
-    } else if ((result.winnerUids || []).includes(me)) {
-      headline = "Kamu menang! 🎉";
-    } else {
-      const winnerNames = (result.winnerUids || [])
-        .map((uid) => players[uid]?.name || "Pemain")
-        .join(", ");
-      headline = `${winnerNames} menang! 🏆`;
-    }
-
-    const playAgainBtn = el("button", {
-      className: "btn btn-primary",
-      type: "button",
-      text: "Main lagi",
-      on: {
-        click: async () => {
-          playAgainBtn.disabled = true;
-          try {
-            if (game.usesSecrets) await clearSecret(code, me);
-            const started = await startRound({ code, game });
-            if (!started) playAgainBtn.disabled = false;
-          } catch (err) {
-            actionError.textContent = err?.message || "Gagal memulai ronde baru.";
-            actionError.hidden = false;
-            playAgainBtn.disabled = false;
-          }
-        }
-      }
-    });
-
-    const changeBtn = el("button", {
-      className: "btn btn-secondary",
-      type: "button",
-      text: "Ganti game",
-      on: { click: () => onRequestChangeGame() }
-    });
-
-    resultBox.replaceChildren(
-      el("h2", { text: headline }),
-      el("div", { className: "row" }, playAgainBtn, changeBtn)
-    );
-    resultBox.hidden = false;
-  }
-
   function update(args) {
     const { room, game, mySecret, disconnectedNames = [] } = args;
     if (!room?.round || !game) return;
@@ -171,8 +123,8 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     const revealing = revealGate.observe(round, game.revealMs);
     // Selama animasi, skor dan hasil belum diperbarui agar tidak membocorkan hasil
     if (!revealing || scoreBar.childElementCount === 0) renderScoreboard(room, game);
-    if (revealing) resultBox.hidden = true;
-    else renderResult(room, game);
+    if (revealing) resultPanel.hide();
+    else resultPanel.render(room, game);
     // Konfeti hanya untuk pemenang, tepat saat hasil diumumkan setelah animasi
     if (wasRevealing && !revealing && round.result && !round.result.draw) {
       if ((round.result.winnerUids || []).includes(me)) burstConfetti();
