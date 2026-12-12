@@ -9,7 +9,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Inisialisasi proyek Vite (JavaScript), struktur folder sesuai `AGENTS.md`, `.gitignore`, `git init`
 - [x] Pasang Firebase SDK, Firebase CLI, Vitest; buat skrip `npm` sesuai `AGENTS.md`
 - [x] Panduan langkah demi langkah untuk pemilik: membuat proyek Firebase, mengaktifkan Google Sign-In dan Firestore, menyalin konfigurasi web
-- [ ] Konfigurasi emulator (Auth + Firestore) dan koneksi otomatis saat mode pengembangan
+- [~] (Antigravity) Konfigurasi emulator (Auth + Firestore) dan koneksi otomatis saat mode pengembangan
 - [ ] `README.md` berisi cara menjalankan untuk pemilik proyek
 
 ## Fase 1 — Fondasi

@@ -1,11 +1,15 @@
-const app = document.getElementById("app");
+import { isEmulatorMode } from "./firebase/init.js";
 
-if (app) {
+const appContainer = document.getElementById("app");
+
+if (appContainer) {
   const heading = document.createElement("h1");
   heading.textContent = "Meja Main Main";
 
-  const note = document.createElement("p");
-  note.textContent = "Proyek siap dikembangkan.";
+  const status = document.createElement("p");
+  status.textContent = isEmulatorMode
+    ? "Terhubung ke Firebase Emulator lokal (mode pengembangan)."
+    : "Terhubung ke Firebase produksi.";
 
-  app.replaceChildren(heading, note);
+  appContainer.replaceChildren(heading, status);
 }

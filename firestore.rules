@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Aturan sementara untuk Fase 0; aturan lengkap disusun di Fase 1.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
