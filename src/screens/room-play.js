@@ -2,6 +2,7 @@ import { el } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { dispatchGameAction, startRound, handleTurnTimeout } from "../firebase/rooms.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
+import { recordMatch } from "../firebase/matches.js";
 import { createTurnTimer } from "../components/turn-timer.js";
 import { createTurnNotifier } from "../components/turn-popup.js";
 
@@ -50,6 +51,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   let mountedGame = null;
   let lastRoundNumber = null;
   let respondingKey = null;
+  let recordedMatchKey = null;
 
   const turnTimer = createTurnTimer({
     onTimeout: () => {
@@ -152,6 +154,16 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
 
     renderScoreboard(room, game);
     renderResult(room, game);
+
+    if (round.result) {
+      const matchKey = `${code}_${round.number}_${game.id}`;
+      if (recordedMatchKey !== matchKey) {
+        recordedMatchKey = matchKey;
+        recordMatch({ room, game }).catch((err) => {
+          console.error("Gagal mencatat riwayat pertandingan:", err);
+        });
+      }
+    }
 
     turnTimer.update({
       turnDeadline: round.turnDeadline,

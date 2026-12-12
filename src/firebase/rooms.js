@@ -219,7 +219,8 @@ export async function startRound({ code, game }) {
         turnUid,
         turnDeadline,
         paused: false,
-        result: null
+        result: null,
+        startedAt: serverTimestamp()
       },
       updatedAt: serverTimestamp()
     });
