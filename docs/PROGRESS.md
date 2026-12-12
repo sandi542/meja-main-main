@@ -16,7 +16,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Token gaya: `base.css`, `shell-light.css`, `shell-dark.css`, `templates/ceria.css`
 - [x] Router layar sederhana dan kerangka semua layar shell
 - [x] Login Google, pembuatan profil `users/{uid}`, keluar akun
-- [ ] Beranda: kartu game dari registry, label kapasitas
+- [x] Beranda: kartu game dari registry, label kapasitas
 - [ ] Layar Detail game dengan pengaturan game
 - [x] Pengaturan: nama tampilan, gelap/terang, suara, template
 - [x] Registry game, folder `_template`, dan `src/app/rng.js`
@@ -83,3 +83,4 @@ Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ad
 | 2026-12-12 | Antigravity | Implementasi Login Google (`src/firebase/auth.js`), pembuatan profil `users/{uid}`, keluar akun, proteksi rute di `src/main.js`, dan aturan `users/{uid}` di `firestore.rules`. `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Lengkapi layar Pengaturan (`src/screens/settings.js`): nama tampilan, mode gelap/terang (pratinjau langsung + simpan ke profil), suara notifikasi, template Ceria, dan keluar akun. `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Buat `src/app/rng.js` + tes, lengkapi registry `src/games/index.js`, dan folder contoh `src/games/_template/` + tes sesuai kontrak modul game. `npm test` (5 tes) dan `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Bangun layar Beranda (`src/screens/home.js`) membaca kartu game dari registry dengan ikon, deskripsi, dan label kapasitas, plus gaya `.game-card`. `npm run build` lulus. |
