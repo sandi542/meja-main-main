@@ -15,7 +15,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 ## Fase 1 — Fondasi
 - [x] Token gaya: `base.css`, `shell-light.css`, `shell-dark.css`, `templates/ceria.css`
 - [x] Router layar sederhana dan kerangka semua layar shell
-- [ ] Login Google, pembuatan profil `users/{uid}`, keluar akun
+- [x] Login Google, pembuatan profil `users/{uid}`, keluar akun
 - [ ] Beranda: kartu game dari registry, label kapasitas
 - [ ] Layar Detail game dengan pengaturan game
 - [ ] Pengaturan: nama tampilan, gelap/terang, suara, template
@@ -80,3 +80,4 @@ Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ad
 | 2026-12-12 | Antigravity | Rapikan temuan tinjauan Fase 0: tambah panduan setup Firebase di `README.md` dan perbaiki `scripts/dev-all.mjs` pakai `taskkill /T /F` di Windows. |
 | 2026-12-12 | Antigravity | Buat token gaya `base.css`, `shell-light.css`, `shell-dark.css`, dan `templates/ceria.css` (font Fredoka & Nunito, target sentuh 44px, prefers-reduced-motion). `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Buat router layar (`src/app/router.js`), state (`src/app/state.js`), helper DOM aman (`src/app/dom.js`), dan kerangka 7 layar shell di `src/screens/`. `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Implementasi Login Google (`src/firebase/auth.js`), pembuatan profil `users/{uid}`, keluar akun, proteksi rute di `src/main.js`, dan aturan `users/{uid}` di `firestore.rules`. `npm run build` lulus. |

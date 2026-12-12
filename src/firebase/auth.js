@@ -1,0 +1,79 @@
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "firebase/auth";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp
+} from "firebase/firestore";
+import { auth, db } from "./init.js";
+
+const googleProvider = new GoogleAuthProvider();
+
+export const DEFAULT_USER_SETTINGS = {
+  theme: "light",
+  template: "ceria",
+  sound: true
+};
+
+export async function loginWithGoogle() {
+  const credential = await signInWithPopup(auth, googleProvider);
+  return credential.user;
+}
+
+export async function logout() {
+  await signOut(auth);
+}
+
+export async function ensureUserProfile(user) {
+  const ref = doc(db, "users", user.uid);
+  const snap = await getDoc(ref);
+
+  if (snap.exists()) {
+    const data = snap.data();
+    return {
+      displayName: data.displayName || user.displayName || "Pemain",
+      photoURL: data.photoURL || user.photoURL || "",
+      settings: {
+        ...DEFAULT_USER_SETTINGS,
+        ...(data.settings || {})
+      },
+      activeRoom: data.activeRoom || null
+    };
+  }
+
+  const profile = {
+    displayName: user.displayName || "Pemain",
+    photoURL: user.photoURL || "",
+    settings: { ...DEFAULT_USER_SETTINGS },
+    activeRoom: null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  await setDoc(ref, profile);
+
+  return {
+    displayName: profile.displayName,
+    photoURL: profile.photoURL,
+    settings: { ...DEFAULT_USER_SETTINGS },
+    activeRoom: null
+  };
+}
+
+export async function updateUserProfile(uid, updates) {
+  const ref = doc(db, "users", uid);
+  await updateDoc(ref, {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+}
+
+export function subscribeAuth(callback) {
+  return onAuthStateChanged(auth, callback);
+}

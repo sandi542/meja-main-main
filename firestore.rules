@@ -2,7 +2,12 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Aturan sementara untuk Fase 0; aturan lengkap disusun di Fase 1.
+    // Setiap pengguna yang login hanya bisa membaca & mengubah profil miliknya sendiri.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Koleksi lain ditutup sampai aturan room & matches ditambahkan.
     match /{document=**} {
       allow read, write: if false;
     }
