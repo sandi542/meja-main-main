@@ -1,7 +1,8 @@
 // Registry daftar semua game yang tersedia.
 // Untuk menambah game baru, cukup impor modul game dan masukkan ke array `games`.
+import ticTacToe from "./tic-tac-toe/index.js";
 
-const games = [];
+const games = [ticTacToe];
 
 export default games;
 

@@ -1,0 +1,93 @@
+/* Nuansa Tic-Tac-Toe: kertas bergaris dengan coretan krayon */
+.game-tic-tac-toe {
+  width: 100%;
+  max-width: 360px;
+  padding: 18px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background-color: #fffdf5;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    #cfe3ff 28px
+  );
+  color: #242130;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.game-tic-tac-toe__legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.game-tic-tac-toe__chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid #2c2740;
+  background: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.game-tic-tac-toe__chip--p0 {
+  color: #e63946;
+}
+
+.game-tic-tac-toe__chip--p1 {
+  color: #1d6fdc;
+}
+
+.game-tic-tac-toe__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.game-tic-tac-toe__cell {
+  aspect-ratio: 1;
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 16px;
+  border: 3px solid #2c2740;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 0 #2c2740;
+  font-family: "Fredoka", sans-serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 100ms ease, background-color 120ms ease;
+}
+
+.game-tic-tac-toe__cell:hover:not(:disabled) {
+  background: #fff3c4;
+  transform: translateY(-1px);
+}
+
+.game-tic-tac-toe__cell:disabled {
+  cursor: default;
+}
+
+.game-tic-tac-toe__cell--x {
+  color: #e63946;
+}
+
+.game-tic-tac-toe__cell--o {
+  color: #1d6fdc;
+}
+
+.game-tic-tac-toe__cell--win {
+  background: #fde047;
+  transform: scale(1.04);
+}
