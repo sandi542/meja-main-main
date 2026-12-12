@@ -9,6 +9,7 @@ import {
   MAX_ROOM_PLAYERS
 } from "../firebase/rooms.js";
 import { subscribeMySecret } from "../firebase/secrets.js";
+import { startPresenceMonitor } from "../firebase/presence.js";
 import { updateUserProfile } from "../firebase/auth.js";
 import games, { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
 import { showConfirmDialog, showGamePickerDialog } from "../components/confirm-dialog.js";
@@ -37,6 +38,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
 
   let latestRoom = null;
   let mySecret = null;
+  let disconnectedNames = [];
   let copyFeedbackTimer = null;
   let activeMode = null;
 
@@ -286,7 +288,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
         activeMode = "playing";
         body.replaceChildren(playController.root);
       }
-      playController.update({ room, game, mySecret });
+      playController.update({ room, game, mySecret, disconnectedNames });
     } else {
       renderLobby(room);
     }
@@ -311,8 +313,21 @@ export default function renderRoomScreen(container, { params, navigate }) {
     }
   });
 
+  const stopPresence = startPresenceMonitor({
+    code,
+    uid: me,
+    getRoom: () => latestRoom,
+    onPresenceChange(names) {
+      disconnectedNames = names;
+      if (latestRoom && activeMode === "playing") {
+        renderCurrent();
+      }
+    }
+  });
+
   return () => {
     clearTimeout(copyFeedbackTimer);
+    stopPresence();
     playController.unmount();
     unsubRoom();
     unsubSecret();

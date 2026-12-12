@@ -23,8 +23,8 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Room: buat (kode unik), gabung via kode dan link `?room=`, lobby, host, kapasitas
 - [x] Mesin ronde: dispatch lewat transaksi, giliran, ganti game (dengan konfirmasi), main lagi, skor room
 - [x] Timer giliran berbasis `turnDeadline`, giliran hangus saat waktu habis
-- [ ] Presence: detak `lastSeen`, jeda saat terputus, batal setelah 2 menit, masuk kembali via `activeRoom`
-- [ ] Keluar room: ronde batal, pindah host
+- [x] Presence: detak `lastSeen`, jeda saat terputus, batal setelah 2 menit, masuk kembali via `activeRoom`
+- [x] Keluar room: ronde batal, pindah host
 - [ ] Pop-up "Giliranmu!" + judul tab + suara + getar
 - [ ] Reaksi mengambang: panel pesan cepat dan stiker, batas satu per detik
 - [ ] Paket 12 stiker ekspresi awal (SVG gaya Ceria) + `stickers.json`
@@ -101,3 +101,4 @@ Hasil tinjauan Fase 1 bagian pertama (Claude, peninjau, 2026-12-12; tugas yang s
 | 2026-12-12 | Antigravity | Bangun sistem Room (`src/firebase/rooms.js`, `src/firebase/secrets.js`), gabung kode & link `?room=`, dan tampilan Lobby (`src/screens/room.js`) dengan kapasitas dinamis 2–5 pemain. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Bangun Mesin Ronde (`src/screens/room-play.js`, `src/components/confirm-dialog.js`): dispatch transaksi, skor room, Main lagi, Ganti game dengan dialog konfirmasi, serta dukungan `respond` untuk game rahasia. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Tambah komponen Timer giliran (`src/components/turn-timer.js`) dengan bar menyusut, angka detik, dan pemanggilan `handleTurnTimeout` saat `turnDeadline` habis. `npm test` dan `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Implementasi Presence (`src/firebase/presence.js` + tes): detak `lastSeen` 15 dtk, jeda >45 dtk, keluarkan & batal ronde >2 mnt, serta keluar room dengan pindah host. `npm test` dan `npm run build` lulus. |
