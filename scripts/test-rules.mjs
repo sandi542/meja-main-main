@@ -1,6 +1,14 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword } from "firebase/auth";
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, updateDoc } from "firebase/firestore";
+import {
+  getFirestore,
+  connectFirestoreEmulator,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
+  serverTimestamp
+} from "firebase/firestore";
 
 const config = {
   apiKey: "demo-key",
@@ -36,10 +44,34 @@ const ts = Date.now();
 const u1 = (await createUserWithEmailAndPassword(c1.auth, `p1_${ts}@test.local`, "password123")).user.uid;
 const u2 = (await createUserWithEmailAndPassword(c2.auth, `p2_${ts}@test.local`, "password123")).user.uid;
 
+const c3 = makeClient("u3");
+const u3 = (await createUserWithEmailAndPassword(c3.auth, `p3_${ts}@test.local`, "password123")).user.uid;
+
 // 1. Profil sendiri boleh, profil orang lain ditolak
 await setDoc(doc(c1.db, "users", u1), { displayName: "Pemain 1" });
 console.log("OK: u1 menulis profil sendiri");
 await expectDenied("u2 membaca profil u1", () => getDoc(doc(c2.db, "users", u1)));
+
+
+// 1b. Isi profil dibatasi
+await updateDoc(doc(c1.db, "users", u1), { activeRoom: null, settings: { theme: "dark", template: "ceria", sound: true } });
+console.log("OK: u1 mengubah pengaturan profil yang sah");
+await updateDoc(doc(c1.db, "users", u1), { clockProbe: serverTimestamp() });
+console.log("OK: u1 menulis clockProbe");
+await expectDenied("profil: nama kosong", () => updateDoc(doc(c1.db, "users", u1), { displayName: "" }));
+await expectDenied("profil: nama terlalu panjang", () =>
+  updateDoc(doc(c1.db, "users", u1), { displayName: "x".repeat(51) })
+);
+await expectDenied("profil: tema di luar light/dark", () =>
+  updateDoc(doc(c1.db, "users", u1), { settings: { theme: "neon" } })
+);
+await expectDenied("profil: field asing", () => updateDoc(doc(c1.db, "users", u1), { admin: true }));
+await expectDenied("profil: activeRoom bukan 4 karakter", () =>
+  updateDoc(doc(c1.db, "users", u1), { activeRoom: "x".repeat(200) })
+);
+await expectDenied("profil: createdAt diubah", () =>
+  updateDoc(doc(c1.db, "users", u1), { createdAt: serverTimestamp() })
+);
 
 // 2. Buat room oleh u1 dan gabung oleh u2
 // Kode acak agar skrip bisa dijalankan berulang di emulator yang sama
@@ -69,9 +101,8 @@ console.log("OK: u1 menulis secret miliknya");
 await expectDenied("u2 membaca secret u1", () => getDoc(doc(c2.db, "rooms", code, "secrets", u1)));
 await expectDenied("u2 menulis secret u1", () => setDoc(doc(c2.db, "rooms", code, "secrets", u1), { choice: "paper" }));
 
+// (u3 dipakai untuk uji penolakan)
 // 4. Pencatatan matches: hanya catatan sah yang boleh dibuat, dan tidak bisa diubah
-const c3 = makeClient("u3");
-const u3 = (await createUserWithEmailAndPassword(c3.auth, `p3_${ts}@test.local`, "password123")).user.uid;
 const validMatch = (extra = {}) => ({
   gameId: "tic-tac-toe",
   roomCode: code,
@@ -116,6 +147,92 @@ await expectDenied("u3 (bukan anggota room) membuat match", () =>
 await expectDenied("field tambahan di match", () =>
   setDoc(doc(c1.db, "matches", `${code}_4_tic-tac-toe`), validMatch({ bonus: 1 }))
 );
+
+
+// 3b. Penjagaan dokumen room
+const c4 = makeClient("u4");
+const u4 = (await createUserWithEmailAndPassword(c4.auth, `p4_${ts}@test.local`, "password123")).user.uid;
+await expectDenied("room: u3 (bukan anggota) mengganti hostUid", () =>
+  updateDoc(doc(c3.db, "rooms", code), { hostUid: u3 })
+);
+await expectDenied("room: u3 (bukan anggota) mengisi round.result", () =>
+  updateDoc(doc(c3.db, "rooms", code), { round: { result: { winnerUids: [u3] } } })
+);
+await expectDenied("room: u3 bergabung sambil menulis pemain lain", () =>
+  updateDoc(doc(c3.db, "rooms", code), {
+    [`players.${u3}`]: { name: "P3" },
+    [`players.${u2}`]: { name: "Dipalsukan" },
+    playerOrder: [u1, u2, u3]
+  })
+);
+await expectDenied("room: u3 bergabung sambil mengganti hostUid", () =>
+  updateDoc(doc(c3.db, "rooms", code), {
+    [`players.${u3}`]: { name: "P3" },
+    playerOrder: [u1, u2, u3],
+    hostUid: u3
+  })
+);
+await expectDenied("room: u3 memasukkan orang lain (u4) ke playerOrder", () =>
+  updateDoc(doc(c3.db, "rooms", code), {
+    [`players.${u3}`]: { name: "P3" },
+    playerOrder: [u1, u2, u4]
+  })
+);
+await expectDenied("room: anggota memasukkan orang luar ke playerOrder", () =>
+  updateDoc(doc(c2.db, "rooms", code), { playerOrder: [u1, u2, u4], [`players.${u4}`]: { name: "P4" } })
+);
+await expectDenied("room: anggota menjadikan orang luar host", () =>
+  updateDoc(doc(c2.db, "rooms", code), { hostUid: u4 })
+);
+await expectDenied("room: anggota menurunkan roundCounter", () =>
+  updateDoc(doc(c2.db, "rooms", code), { roundCounter: 1 })
+);
+await expectDenied("room: anggota mengubah kode room", () =>
+  updateDoc(doc(c2.db, "rooms", code), { code: "ZZZZ" })
+);
+await expectDenied("room: u3 membuat room dengan hostUid orang lain", () =>
+  setDoc(doc(c3.db, "rooms", "QQQQ"), {
+    code: "QQQQ", hostUid: u1, status: "lobby", round: null, players: { [u3]: {} }, playerOrder: [u3]
+  })
+);
+await expectDenied("room: dibuat langsung berstatus playing", () =>
+  setDoc(doc(c3.db, "rooms", "QQQR"), {
+    code: "QQQR", hostUid: u3, status: "playing", round: null, players: { [u3]: {} }, playerOrder: [u3]
+  })
+);
+await updateDoc(doc(c2.db, "rooms", code), { [`players.${u2}.lastSeen`]: serverTimestamp(), updatedAt: serverTimestamp() });
+console.log("OK: anggota mengirim detak");
+await updateDoc(doc(c1.db, "rooms", code), { roundCounter: 6, status: "playing", round: { number: 6 } });
+console.log("OK: anggota memulai ronde");
+await expectDenied("room: u3 bergabung saat permainan berlangsung", () =>
+  updateDoc(doc(c3.db, "rooms", code), { [`players.${u3}`]: { name: "P3" }, playerOrder: [u1, u2, u3] })
+);
+await updateDoc(doc(c1.db, "rooms", code), { status: "lobby", round: null });
+await updateDoc(doc(c3.db, "rooms", code), { [`players.${u3}`]: { name: "P3" }, playerOrder: [u1, u2, u3], updatedAt: serverTimestamp() });
+console.log("OK: u3 bergabung saat lobby (hanya menambah dirinya)");
+await updateDoc(doc(c1.db, "rooms", code), { hostUid: u2 });
+console.log("OK: host dialihkan ke anggota lain");
+await updateDoc(doc(c1.db, "rooms", code), {
+  playerOrder: [u2, u3],
+  players: { [u2]: { name: "Pemain 2" }, [u3]: { name: "P3" } }
+});
+console.log("OK: anggota keluar dari room");
+await updateDoc(doc(c2.db, "rooms", code), { [`reactions.${u2}`]: { kind: "quick", id: "gg", at: serverTimestamp() } });
+console.log("OK: anggota mengirim reaksi");
+await updateDoc(doc(c2.db, "rooms", code), { gameId: "suit", settings: {}, status: "lobby", round: null, updatedAt: serverTimestamp() });
+console.log("OK: anggota mengganti game");
+await updateDoc(doc(c2.db, "rooms", code), {
+  playerOrder: [u2], players: { [u2]: { name: "Pemain 2" } }, hostUid: u2, status: "lobby", round: null
+});
+await updateDoc(doc(c2.db, "rooms", code), {
+  playerOrder: [], players: {}, hostUid: null, status: "closed", round: null
+});
+console.log("OK: pemain terakhir keluar, room closed");
+await setDoc(doc(c4.db, "rooms", code), {
+  code, hostUid: u4, status: "lobby", gameId: "suit", settings: {}, players: { [u4]: { name: "P4" } },
+  playerOrder: [u4], round: null, roundCounter: 0, scores: {}, reactions: {}, createdAt: serverTimestamp()
+});
+console.log("OK: kode room closed diambil ulang oleh host baru");
 
 console.log("SEMUA UJI FIRESTORE RULES LULUS!");
 process.exit(0);

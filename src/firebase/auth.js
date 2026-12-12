@@ -48,7 +48,8 @@ export async function ensureUserProfile(user) {
   }
 
   const profile = {
-    displayName: user.displayName || "Pemain",
+    // Aturan Firestore membatasi nama; input Pengaturan juga maksimal 30 karakter.
+    displayName: (user.displayName || "Pemain").slice(0, 30),
     photoURL: user.photoURL || "",
     settings: { ...DEFAULT_USER_SETTINGS },
     activeRoom: null,

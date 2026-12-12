@@ -395,6 +395,11 @@ matches/{roomCode_roundNumber_gameId}
   startedAt, endedAt: timestamp
 ```
 
+**Pembatasan oleh Security Rules** (`firestore.rules`, diuji `npm run test:rules`):
+- `users/{uid}`: hanya pemilik; field dibatasi (`displayName` 1–50 karakter, `settings.theme` `light`/`dark`, `settings.template` `ceria`, `settings.sound` bool, `activeRoom` 4 karakter atau null, `clockProbe`, `createdAt` tidak berubah).
+- `rooms/{code}`: kode 4 huruf besar; dibuat berstatus `lobby` oleh host sendiri. Anggota room boleh mengubah isi room, tetapi tidak boleh memasukkan orang lain, host baru harus anggota, `code`/`createdAt` tetap, dan `roundCounter` tidak boleh turun. Pemain baru hanya boleh menambah dirinya sendiri saat `lobby`. Isi `round` dan `scores` tetap dipercaya dari anggota (tanpa server).
+
+
 Reaksi disimpan dengan menimpa `reactions.{uid}`. Klien menampilkan animasi setiap kali nilai `at` berubah, sehingga data tidak menumpuk.
 
 ---
