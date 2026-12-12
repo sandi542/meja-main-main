@@ -453,6 +453,42 @@ a:focus-visible {
   text-align: right;
 }
 
+/* Pop-up Giliranmu! */
+.turn-popup {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  z-index: 950;
+  cursor: pointer;
+}
+
+.turn-popup__badge {
+  padding: 18px 34px;
+  border-radius: var(--radius-pill);
+  border: 3px solid var(--shell-border);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  box-shadow: 0 8px 0 var(--shell-shadow-hard), 0 18px 36px rgba(0, 0, 0, 0.25);
+  animation: turn-pop-in 260ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes turn-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Modal konfirmasi & pemilih game */
 .modal-backdrop {
   position: fixed;

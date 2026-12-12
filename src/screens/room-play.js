@@ -1,7 +1,9 @@
 import { el } from "../app/dom.js";
+import { appState } from "../app/state.js";
 import { dispatchGameAction, startRound, handleTurnTimeout } from "../firebase/rooms.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
 import { createTurnTimer } from "../components/turn-timer.js";
+import { createTurnNotifier } from "../components/turn-popup.js";
 
 // Pengelola arena bermain untuk satu modul game di dalam layar Room.
 export function createPlayController({ code, me, onRequestChangeGame, onRequestLeave }) {
@@ -57,6 +59,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     }
   });
   timerSlot.appendChild(turnTimer.root);
+  const turnNotifier = createTurnNotifier();
 
   function renderScoreboard(room, game) {
     const order = room.playerOrder || [];
@@ -156,6 +159,11 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       finished: Boolean(round.result)
     });
 
+    turnNotifier.update({
+      isMyTurn,
+      soundEnabled: appState.profile?.settings?.sound !== false
+    });
+
     if (disconnectedNames.length > 0) {
       pauseBanner.textContent = `Menunggu ${disconnectedNames.join(", ")} tersambung kembali… Permainan dijeda.`;
       pauseBanner.hidden = false;
@@ -241,6 +249,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
 
   function unmount() {
     turnTimer.destroy();
+    turnNotifier.destroy();
     if (mountedGame && typeof mountedGame.unmount === "function") {
       mountedGame.unmount();
     }
