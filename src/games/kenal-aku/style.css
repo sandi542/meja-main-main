@@ -1,0 +1,115 @@
+/* Nuansa Seberapa Kenal Aku: kartu kuis warna pastel */
+.game-kenal-aku {
+  width: 100%;
+  max-width: 440px;
+  padding: 16px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background: linear-gradient(180deg, #dcfce7 0%, #bae6fd 100%);
+  color: #242130;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-kenal-aku__progress,
+.game-kenal-aku__role,
+.game-kenal-aku__hint,
+.game-kenal-aku__score {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-kenal-aku__role { color: #615c74; }
+
+.game-kenal-aku__question {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.3rem;
+  border-radius: 16px;
+  border: 3px solid #2c2740;
+  background: #ffffff;
+}
+
+.game-kenal-aku__option {
+  min-height: 48px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 14px;
+  border: 3px solid #2c2740;
+  background: #ffffff;
+  color: #242130;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 0 4px 0 #2c2740;
+}
+
+button.game-kenal-aku__option { cursor: pointer; }
+button.game-kenal-aku__option:active { transform: translateY(4px); box-shadow: none; }
+.game-kenal-aku__option.is-answer { background: #fde047; }
+
+.game-kenal-aku__mark {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #2c2740;
+  background: #ffffff;
+  font-size: 0.72rem;
+}
+
+.game-kenal-aku__verdict {
+  margin: 0;
+  text-align: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  animation: game-kenal-pop 0.4s ease-out;
+}
+
+.game-kenal-aku__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.game-kenal-aku__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2.5px solid #2c2740;
+  background: #ffffff;
+  font-size: 0.85rem;
+}
+
+.game-kenal-aku__row.is-hit { background: #bbf7d0; }
+
+.game-kenal-aku__row.is-flip {
+  opacity: 0;
+  animation: game-kenal-flip 0.35s ease-out var(--delay, 0ms) forwards;
+}
+
+@keyframes game-kenal-flip {
+  from { opacity: 0; transform: rotateX(90deg); }
+  to { opacity: 1; transform: rotateX(0); }
+}
+
+@keyframes game-kenal-pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-kenal-aku__row.is-flip { animation: none; opacity: 1; }
+  .game-kenal-aku__verdict { animation: none; }
+}
