@@ -1,0 +1,408 @@
+# Meja Main Main — Spesifikasi Produk
+
+Dokumen ini adalah sumber kebenaran untuk **apa** yang dibangun. Aturan **bagaimana** membangunnya ada di `AGENTS.md`. Progres pekerjaan dicatat di `docs/PROGRESS.md`.
+
+Versi spesifikasi: 1.0 (12 Desember 2026)
+
+---
+
+## 1. Ringkasan
+
+Meja Main Main adalah aplikasi web untuk bermain game ringan secara online bersama teman yang berada di tempat berbeda. Pemain masuk dengan akun Google, memilih game, membuat room dengan kode, lalu temannya bergabung. Hasil setiap permainan tercatat di riwayat akun masing-masing.
+
+Pengguna utama: dua orang teman yang biasanya bermain sambil video call. Karena itu komunikasi di dalam aplikasi sengaja dibuat singkat (pesan cepat dan stiker), bukan chat panjang.
+
+Prinsip produk:
+- **Ringan tapi seru.** Setiap game bisa dipahami dalam satu menit.
+- **Nyaman di HP maupun laptop.** Semua layar responsif, tidak ada yang hanya untuk satu perangkat.
+- **Gratis untuk dijalankan.** Hanya memakai layanan Firebase paket Spark (gratis, tanpa kartu kredit). Tidak memakai Cloud Functions.
+- **Mudah ditambah.** Game baru, stiker baru, dan pertanyaan kuis baru bisa ditambahkan tanpa mengubah bagian lain.
+
+---
+
+## 2. Teknologi
+
+| Bagian | Pilihan |
+|---|---|
+| Bahasa | JavaScript (ES modules), tanpa framework UI |
+| Build & server lokal | Vite |
+| Login | Firebase Authentication, metode **Google** saja |
+| Database realtime | Cloud Firestore |
+| Hosting | Firebase Hosting |
+| Pengembangan lokal | Firebase Local Emulator Suite (Auth + Firestore) |
+| Tes logika game | Vitest |
+| Versi kode | Git (+ GitHub opsional) |
+
+Tidak ada server sendiri. Semua logika berjalan di browser, dan Firestore Security Rules menjaga data.
+
+---
+
+## 3. Alur layar
+
+```
+Login ──► Beranda (menu game) ──► Detail game ──► Buat room / Gabung dengan kode
+                                                        │
+                                                        ▼
+                    Riwayat ◄── Beranda ◄── Keluar ── Room (lobby ⇄ bermain)
+```
+
+### 3.1 Login
+- Satu tombol: **Masuk dengan Google**.
+- Login pertama kali membuat profil pemain (`users/{uid}`) berisi nama tampilan dari akun Google. Nama bisa diubah di Pengaturan.
+- Setelah login, kalau pemain masih tercatat di room yang aktif (misalnya karena koneksi putus), aplikasi langsung membawanya kembali ke room itu (lihat 5.6).
+
+### 3.2 Beranda (menu game)
+- Kartu besar untuk setiap game: ikon, nama, deskripsi satu kalimat, dan label kapasitas ("2 pemain" atau "2–5 pemain").
+- Tombol di bagian atas: **Gabung dengan kode**, **Riwayat**, **Pengaturan**.
+- Gelap/terang berlaku di layar ini (lihat 4.2).
+
+### 3.3 Detail game
+- Cara bermain singkat (3–5 poin).
+- Pengaturan game jika ada (misalnya waktu per giliran, jumlah kartu).
+- Tombol **Buat room**.
+
+### 3.4 Gabung dengan kode
+- Input kode 4 huruf.
+- Room juga bisa dibuka lewat link `.../?room=ABCD`. Link ini bisa dibagikan langsung ke teman.
+
+### 3.5 Room
+Room punya dua keadaan:
+- **Lobby:** daftar pemain (2–5 slot), kode room besar dengan tombol salin kode dan salin link, game yang dipilih beserta pengaturannya, tombol **Mulai** (aktif jika jumlah pemain sesuai kapasitas game).
+- **Bermain:** tampilan game, papan skor ronde di room ini, tombol **Ganti game**, tombol **Keluar**, tombol reaksi (pesan cepat dan stiker).
+
+### 3.6 Riwayat
+Lihat bagian 7.
+
+### 3.7 Pengaturan
+- Nama tampilan.
+- Mode gelap/terang (pilihan manual, tersimpan di profil).
+- Suara notifikasi giliran: nyala/mati.
+- Template tampilan: untuk rilis awal hanya **Ceria**. Pilihan **Minimalis** muncul setelah template itu dibuat.
+- Tombol keluar akun.
+
+---
+
+## 4. Tampilan
+
+### 4.1 Template
+- **Ceria** (rilis awal): kartun, warna-warni cerah, bentuk membulat, tombol besar, terasa seperti game kasual di HP.
+- **Minimalis Modern** (fase berikutnya): warna solid, bentuk tegas, bersih.
+- Arsitektur harus mendukung banyak template sejak awal (lihat `AGENTS.md`, bagian Gaya & template), walaupun hanya Ceria yang dibangun dulu.
+
+### 4.2 Gelap/terang
+- Hanya berlaku untuk **layar shell**: Login, Beranda, Detail game, Gabung, Lobby, Riwayat, Pengaturan.
+- Layar bermain (papan game) memakai palet tetap milik game masing-masing dan **tidak** punya versi gelap.
+- Dipilih manual oleh pemain dan disimpan di profil. Bawaan: terang.
+
+### 4.3 Nuansa per game
+Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
+
+| Game | Nuansa |
+|---|---|
+| Tic-Tac-Toe | Kertas bergaris dengan coretan krayon |
+| Empat Sejajar | Rak koin plastik biru, koin jatuh memantul |
+| Suit | Arena tinju kartun, tangan besar |
+| Tebak Angka | Papan angka 1–100 seperti kalender sobek, rentang yang tidak mungkin tercoret |
+| Tebak Kapal | Layar radar hijau dan laut biru |
+| Hangman Duel | Buku catatan bergaris; nyawa digambar sebagai **balon** yang meletus (bukan orang digantung) |
+| Kartu Memori | Meja kayu dengan kartu bergambar ekspresi/hewan lucu |
+| Urutan Angka | Kartu remi besar bernomor, latar kain biru |
+| Seberapa Kenal Aku | Kartu kuis warna pastel |
+| Would You Rather | Dua kartu warna kontras berhadapan kiri dan kanan |
+
+### 4.4 Responsif
+- Harus nyaman dari lebar 360px (HP) sampai layar laptop.
+- Di HP: urutan vertikal skor → papan → kontrol. Papan permainan dan tombol aksi harus muat dalam satu layar tanpa perlu menggulir saat bermain.
+- Target sentuh minimal 44×44px.
+
+---
+
+## 5. Mekanisme room
+
+### 5.1 Membuat room
+- Pemain memilih game di Beranda, membuka detailnya, mengatur pengaturan, lalu menekan **Buat room**.
+- Sistem membuat kode 4 huruf acak (tanpa huruf yang mirip seperti I dan O), memastikan kode belum dipakai room aktif lain.
+- Pembuat room menjadi **host**.
+
+### 5.2 Kapasitas
+- Room menampung **2 sampai 5** pemain.
+- Setiap game menyatakan `minPlayers` dan `maxPlayers`.
+- Jika jumlah pemain di room di luar rentang sebuah game, game itu tampil **tidak tersedia** (abu-abu, dengan keterangan, misalnya "Hanya untuk 2 pemain") di menu Ganti game dan tidak bisa dipilih.
+- Tidak ada penonton dan tidak ada pemain menunggu giliran pasangan. Semua yang ada di room ikut bermain.
+- Rilis awal: semua game adalah game 2 pemain. Game 2–5 pemain dibangun di fase berikutnya, tetapi struktur room sejak awal memakai daftar pemain dinamis, bukan dua slot tetap.
+
+### 5.3 Ronde dan skor room
+- Satu ronde = satu permainan sampai ada hasil.
+- Setelah ronde selesai muncul tombol **Main lagi** (game sama) dan **Ganti game**.
+- Pemain yang jalan duluan bergantian setiap ronde.
+- Papan skor room menampilkan kemenangan per pemain untuk game yang sedang dimainkan selama room itu hidup. Riwayat permanen ada di akun (bagian 7).
+
+### 5.4 Ganti game
+- Pemain mana pun di room boleh mengganti game **kapan saja**.
+- Jika ronde sedang berjalan, ronde itu **batal**: tidak dihitung menang, kalah, atau seri, dan tidak dicatat di riwayat.
+- Sebelum membatalkan ronde yang sedang berjalan, tampilkan konfirmasi di dalam halaman: "Ronde ini akan dibatalkan. Lanjut?"
+
+### 5.5 Keluar
+- Tombol **Keluar** mengeluarkan pemain dari room.
+- Jika ronde sedang berjalan, ronde itu **batal**.
+- Jika host keluar, host pindah ke pemain lain yang masih ada.
+- Room yang kosong dibiarkan dan dianggap kedaluwarsa (bagian 5.7).
+
+### 5.6 Putus koneksi dan masuk kembali
+- Setiap klien mengirim detak (`lastSeen`) setiap 15 detik selama berada di room.
+- Pemain dianggap terputus jika `lastSeen` lebih tua dari 45 detik. Pemain lain melihat tulisan "Menunggu [nama] tersambung kembali…" dan permainan dijeda (timer giliran berhenti).
+- Jika pemain kembali dalam **2 menit**, permainan lanjut dari posisi terakhir.
+- Jika lewat 2 menit, ronde **batal** dan pemain itu dikeluarkan dari room.
+- Saat pemain membuka aplikasi lagi dan login, jika `users/{uid}.activeRoom` menunjuk ke room yang masih aktif dan ia masih terdaftar di sana, ia langsung masuk kembali tanpa memasukkan kode.
+
+### 5.7 Kedaluwarsa room
+- Room yang tidak diperbarui selama 24 jam dianggap kedaluwarsa: tidak bisa digabungi dan diabaikan di aplikasi.
+- Penghapusan otomatis room lama bersifat opsional dan dikerjakan belakangan.
+
+### 5.8 Timer giliran
+- Game yang mendukung timer menyediakan pengaturan waktu per giliran: **Mati, 10, 15, 30, 60 detik**.
+- Waktu ditampilkan sebagai bar yang menyusut dan angka detik.
+- Jika waktu habis, giliran **hangus** dan pindah ke lawan. Tidak ada gerakan otomatis.
+- Batas waktu disimpan sebagai waktu server (`turnDeadline`) supaya sama di semua perangkat.
+
+---
+
+## 6. Komunikasi
+
+### 6.1 Reaksi mengambang
+- Tidak ada kotak chat dan tidak ada riwayat obrolan.
+- Tombol reaksi membuka panel kecil berisi dua tab: **Pesan cepat** dan **Stiker**.
+- Reaksi yang dikirim muncul sebagai gelembung/animasi yang melayang di layar semua pemain selama sekitar 2,5 detik, lalu hilang. Gelembung menampilkan nama atau warna pengirim.
+- Batas kirim: satu reaksi per detik per pemain.
+
+### 6.2 Pesan cepat
+Daftar awal (tersimpan di `src/data/quick-messages.json`, bisa ditambah):
+"Ayo!", "Hahaha", "Curang!", "Satu lagi!", "GG", "Hampir!", "Mikir dulu…", "Mantap!"
+
+### 6.3 Stiker
+- Paket awal 12 stiker ekspresi bergaya ilustrasi kartun yang sama dengan template Ceria: senang, ketawa, sedih, kaget, marah lucu, jempol, tepuk tangan, malu, berpikir, cinta, ngantuk, keren.
+- Gambar disimpan di `public/stickers/`, daftar stiker di `src/data/stickers.json`.
+- Menambah stiker baru hanya membutuhkan dua langkah: menaruh file gambar di folder tersebut dan menambah satu baris di daftar. Kode tidak perlu diubah. Format: SVG, PNG, atau WebP persegi, latar transparan, idealnya 256×256px dan di bawah 100KB.
+
+### 6.4 Pemberitahuan giliran
+- Saat giliran berpindah ke pemain, muncul **pop-up "Giliranmu!"** yang mencolok di tengah layar dengan animasi singkat.
+- Pop-up hilang otomatis setelah 2,5 detik atau saat disentuh.
+- Bersamaan dengan itu: judul tab berubah menjadi "● Giliranmu! — Meja Main Main", suara pendek diputar jika diizinkan di Pengaturan, dan HP bergetar sebentar jika perangkat mendukung.
+- Notifikasi push (saat aplikasi tertutup) **tidak** termasuk rilis awal.
+
+---
+
+## 7. Riwayat
+
+### 7.1 Pencatatan
+- Setiap ronde yang selesai dengan hasil menang, kalah, atau seri dicatat sebagai satu dokumen di koleksi `matches`.
+- Ronde yang batal tidak dicatat.
+- ID dokumen dibuat dari kode room dan nomor ronde, sehingga jika dua klien menulis hasil yang sama, tidak terjadi duplikasi.
+
+### 7.2 Laman Riwayat
+Satu halaman dengan filter game di bagian atas ("Semua game" atau satu game tertentu). Isinya:
+1. **Ringkasan:** total menang, kalah, seri, dan persentase kemenangan.
+2. **Per game:** tabel menang/kalah/seri untuk setiap game (saat filter "Semua game").
+3. **Head-to-head:** rekor melawan setiap lawan, misalnya "vs Budi: 12 menang, 8 kalah, 3 seri".
+4. **Daftar pertandingan terbaru:** tanggal, game, lawan, hasil. Dimuat bertahap (20 per halaman).
+
+Statistik dihitung dari dokumen `matches` milik pemain, bukan disimpan sebagai penghitung terpisah.
+
+### 7.3 Game yang tidak kompetitif
+Would You Rather tidak punya pemenang. Hasilnya dicatat dengan `kind: "coop"` dan skor kecocokan, tampil di riwayat sebagai "Cocok 7 dari 10", dan **tidak** dihitung ke menang/kalah/seri.
+
+---
+
+## 8. Daftar game (rilis awal, semua 2 pemain)
+
+Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. Cara menyimpannya dijelaskan di bagian 9.
+
+| # | Game | ID | Timer | Rahasia |
+|---|---|---|---|---|
+| 1 | Tic-Tac-Toe | `tic-tac-toe` | opsional | – |
+| 2 | Empat Sejajar | `empat-sejajar` | opsional | – |
+| 3 | Suit | `suit` | opsional | pilihan tangan |
+| 4 | Tebak Angka | `tebak-angka` | ya, bisa diatur | angka rahasia |
+| 5 | Tebak Kapal | `tebak-kapal` | opsional | posisi kapal |
+| 6 | Hangman Duel | `hangman-duel` | opsional | kata rahasia |
+| 7 | Kartu Memori | `kartu-memori` | opsional | susunan kartu* |
+| 8 | Urutan Angka | `urutan-angka` | opsional | susunan kartu* |
+| 9 | Seberapa Kenal Aku | `kenal-aku` | – | jawaban |
+| 10 | Would You Rather | `would-you-rather` | – | pilihan |
+
+\* Lihat bagian 9.3 tentang batasan kerahasiaan susunan kartu.
+
+### 8.1 Tic-Tac-Toe
+- Papan 3×3. Pemain bergantian mengisi satu kotak.
+- Menang: tiga simbol sejajar (baris, kolom, diagonal). Seri: papan penuh.
+
+### 8.2 Empat Sejajar
+- Papan 7 kolom × 6 baris. Pemain memilih kolom, koin jatuh ke baris kosong terbawah.
+- Menang: empat koin sejajar ke segala arah. Seri: papan penuh.
+
+### 8.3 Suit
+- Kedua pemain memilih batu, gunting, atau kertas secara rahasia.
+- Setelah keduanya memilih, pilihan dibuka bersamaan.
+- Batu mengalahkan gunting, gunting mengalahkan kertas, kertas mengalahkan batu. Pilihan sama = seri.
+
+### 8.4 Tebak Angka
+- **Persiapan:** setiap pemain memasukkan satu angka rahasia 1–100. Permainan dimulai setelah keduanya mengunci angka.
+- **Giliran:** pemain yang sedang jalan menebak angka lawan dengan memasukkan satu angka. Satu giliran = satu tebakan.
+- **Jawaban:** sistem membalas "Lebih tinggi" atau "Lebih rendah" (jika belum tepat). Giliran pindah ke lawan.
+- **Menang:** pemain pertama yang menebak tepat.
+- **Timer:** pengaturan waktu per giliran (bagian 5.8). Waktu habis = giliran hangus.
+- **Tampilan bantu:** setiap pemain melihat riwayat tebakannya sendiri beserta jawabannya, dan papan 1–100 yang mencoret rentang yang sudah tidak mungkin.
+- Validasi: tebakan harus bilangan bulat 1–100.
+
+### 8.5 Tebak Kapal (mini)
+- Papan 6×6 untuk setiap pemain. Kapal: satu kapal 3 kotak dan dua kapal 2 kotak, lurus horizontal atau vertikal, tidak boleh bersentuhan atau tumpang tindih.
+- **Persiapan:** setiap pemain menyusun kapal (geser/klik atau tombol **Acak**), lalu mengunci.
+- **Giliran:** menembak satu kotak di papan lawan. Hasil: Meleset, Kena, atau Tenggelam. Satu tembakan per giliran.
+- **Menang:** menenggelamkan semua kapal lawan lebih dulu.
+
+### 8.6 Hangman Duel
+- Satu pertandingan terdiri dari dua babak; peran bertukar di babak kedua.
+- **Pembuat kata:** memasukkan kata rahasia (huruf A–Z saja, 3–12 huruf) dan petunjuk kategori opsional.
+- **Penebak:** menebak satu huruf per langkah. Huruf yang benar terbuka di semua posisinya. Salah = satu balon meletus. Nyawa bawaan 6, bisa diatur 4–8.
+- Babak selesai saat kata terbuka seluruhnya (berhasil) atau nyawa habis (gagal).
+- **Pemenang pertandingan:**
+  1. Yang berhasil menebak, jika lawan gagal.
+  2. Jika keduanya berhasil, yang salah lebih sedikit.
+  3. Jika jumlah salah sama, atau keduanya gagal: seri.
+
+### 8.7 Kartu Memori
+- Kartu tertutup berpasangan. Ukuran: 4×4 (8 pasang, bawaan), 4×5 (10 pasang), atau 6×6 (18 pasang).
+- **Giliran:** membuka dua kartu. Jika gambarnya sama, pasangan itu menjadi milik pemain, tetap terbuka, dan pemain jalan lagi. Jika berbeda, kedua kartu ditampilkan 1,5 detik lalu ditutup, dan giliran pindah.
+- **Menang:** pasangan terbanyak setelah semua kartu terbuka. Jumlah sama = seri.
+
+### 8.8 Urutan Angka (Kartu Memori v2)
+- Kartu bernomor **1 sampai N** disusun acak dan tertutup. N bawaan 10, bisa diatur 5–20.
+- Susunan kartu **sama untuk semua pemain** dan **tidak diacak ulang** selama satu pertandingan.
+- **Giliran:** pemain membuka satu kartu.
+  - Kartu harus angka 1. Jika benar, pemain boleh membuka kartu berikutnya, yang harus angka 2, lalu 3, dan seterusnya.
+  - Setiap kartu yang benar tetap terbuka selama giliran itu berlangsung.
+  - Jika kartu yang dibuka bukan angka yang dicari, kartu salah itu ditampilkan 1,5 detik, lalu **semua kartu ditutup kembali** dan giliran pindah.
+- Semua pemain **melihat setiap kartu yang dibuka secara langsung**, termasuk saat giliran lawan. Itulah petunjuk yang bisa diingat.
+- Pemain berikutnya selalu memulai lagi dari angka 1.
+- **Menang:** pemain pertama yang berhasil membuka seluruh kartu 1 sampai N secara berurutan dalam satu giliran. Permainan bergantian terus sampai ada pemenang.
+- Timer opsional berlaku per kartu yang dibuka.
+
+### 8.9 Seberapa Kenal Aku
+- Satu pertandingan: setiap pemain menjadi **subjek** sebanyak K kali (bawaan 5, bisa diatur 3–10), bergantian.
+- **Satu soal:** sistem mengambil satu pertanyaan acak dari bank soal (misalnya "Makanan favoritku?") beserta 4 pilihan jawaban. Subjek memilih jawaban yang benar tentang dirinya secara rahasia. Penebak memilih jawaban yang menurutnya dipilih subjek. Jawaban dibuka bersamaan.
+- Penebak mendapat 1 poin jika tebakannya sama.
+- **Menang:** poin terbanyak setelah semua soal. Sama = seri.
+- Bank soal di `src/data/questions/kenal-aku.json`, bisa ditambah tanpa mengubah kode. Pertanyaan tidak diulang dalam satu pertandingan.
+
+### 8.10 Would You Rather
+- Satu sesi berisi M dilema (bawaan 10, bisa diatur 5–20), diambil acak dari bank soal `src/data/questions/would-you-rather.json`.
+- Setiap dilema menampilkan dua pilihan. Kedua pemain memilih secara rahasia, lalu pilihan dibuka bersamaan dengan keterangan **Cocok** atau **Beda**.
+- Akhir sesi: "Tingkat kecocokan 7 dari 10".
+- Tidak ada pemenang (lihat 7.3).
+
+---
+
+## 9. Informasi rahasia (tanpa server)
+
+Aplikasi tidak memakai server atau Cloud Functions, jadi kerahasiaan dijaga dengan pola berikut.
+
+### 9.1 Dokumen rahasia per pemain
+Setiap informasi tersembunyi disimpan di `rooms/{code}/secrets/{uid}`. Security Rules hanya mengizinkan pemiliknya membaca dan menulis dokumen itu.
+
+### 9.2 Pola "penjawab"
+Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, Tebak Kapal, Hangman Duel):
+1. Penebak menulis gerakannya ke dokumen room (misalnya `pendingGuess: 42`).
+2. Klien milik pemain yang menyimpan rahasia membaca gerakan itu, membandingkannya dengan rahasianya sendiri, lalu menulis jawabannya ke dokumen room ("Lebih tinggi", "Kena", posisi huruf).
+3. Jawaban hanya berisi informasi yang memang boleh diketahui lawan.
+
+Karena pemain yang menyimpan rahasia harus online untuk menjawab, aturan putus koneksi (5.6) juga menjeda game saat dia terputus.
+
+### 9.3 Pilihan serentak (commit-reveal)
+Untuk Suit, Seberapa Kenal Aku, dan Would You Rather:
+1. Setiap pemain menulis pilihannya ke dokumen rahasianya sendiri dan menandai `ready: true` di dokumen room.
+2. Setelah semua pemain `ready`, setiap klien menyalin pilihannya dari dokumen rahasia ke dokumen room. Hasil dihitung setelah semua pilihan terbuka.
+
+### 9.4 Batasan yang diterima
+Susunan kartu di Kartu Memori dan Urutan Angka harus diketahui oleh kedua klien untuk ditampilkan, sehingga secara teknis bisa diintip lewat developer tools. Untuk permainan antar teman, ini **diterima** dan dicatat sebagai batasan. Susunan disimpan teracak (tidak dalam bentuk yang langsung terbaca) untuk mencegah intipan yang tidak disengaja.
+
+---
+
+## 10. Data (Firestore)
+
+```
+users/{uid}
+  displayName: string
+  photoURL: string
+  settings: { theme: "light" | "dark", template: "ceria", sound: boolean }
+  activeRoom: string | null          // kode room aktif, untuk masuk kembali
+  createdAt, updatedAt: timestamp
+
+rooms/{code}                          // code = 4 huruf
+  code, hostUid
+  status: "lobby" | "playing" | "closed"
+  gameId: string
+  settings: { ...pengaturan game }
+  players: { [uid]: { name, color, order, joinedAt, lastSeen } }
+  playerOrder: [uid, ...]
+  round: {
+    number: number,
+    state: { ...state milik game },   // dikelola modul game
+    turnUid: string | null,
+    turnDeadline: timestamp | null,
+    paused: boolean,
+    result: null | { ... }
+  }
+  scores: { [gameId]: { [uid]: number, draw: number } }
+  reactions: { [uid]: { kind: "quick" | "sticker", id: string, at: timestamp } }
+  createdAt, updatedAt: timestamp
+
+rooms/{code}/secrets/{uid}            // hanya pemiliknya yang bisa membaca
+  { ...data rahasia milik game }
+
+matches/{roomCode_roundNumber_gameId}
+  gameId, roomCode
+  playerUids: [uid, ...]
+  players: { [uid]: { name } }
+  kind: "versus" | "coop"
+  winnerUids: [uid, ...]              // kosong jika seri
+  draw: boolean
+  coopScore: { matched, total } | null
+  startedAt, endedAt: timestamp
+```
+
+Reaksi disimpan dengan menimpa `reactions.{uid}`. Klien menampilkan animasi setiap kali nilai `at` berubah, sehingga data tidak menumpuk.
+
+---
+
+## 11. Rencana pengembangan
+
+Urutan fase. Detail tugas dan statusnya ada di `docs/PROGRESS.md`.
+
+1. **Fase 0 — Persiapan:** proyek Vite, Git, proyek Firebase, emulator.
+2. **Fase 1 — Fondasi:** login Google, shell (Beranda, Detail, Pengaturan, gelap/terang), sistem room (buat, gabung, lobby, keluar, putus koneksi, masuk kembali), mesin giliran dan timer, registry game, pop-up giliran, reaksi dan stiker. Tiga game pertama (Tic-Tac-Toe, Empat Sejajar, Suit) dipindahkan dari prototipe sebagai bukti bahwa kontrak modul game berjalan.
+3. **Fase 2 — Riwayat:** pencatatan `matches` dan Laman Riwayat.
+4. **Fase 3 — Game baru**, dengan urutan: Tebak Angka → Kartu Memori → Urutan Angka → Hangman Duel → Would You Rather → Seberapa Kenal Aku → Tebak Kapal.
+5. **Fase 4 — Rilis:** Security Rules final, uji dengan preview channel bersama teman, deploy ke Firebase Hosting.
+6. **Fase 5 — Nanti:** template Minimalis Modern, notifikasi push, game untuk 2–5 pemain, pembersihan room lama otomatis.
+
+---
+
+## 12. Keputusan bawaan yang diambil
+
+Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yang wajar. Pemilik proyek boleh mengubahnya; jika diubah, perbarui bagian terkait di dokumen ini.
+
+- Semua pemain di room (bukan hanya host) boleh mengganti game dan menekan Mulai.
+- Masa tunggu putus koneksi 2 menit sebelum ronde dibatalkan.
+- Room kedaluwarsa setelah 24 jam tidak aktif.
+- Hangman memakai balon sebagai nyawa agar sesuai suasana ceria.
+- Mode tampilan bawaan: terang. Suara notifikasi bawaan: nyala.
+- Would You Rather tidak dihitung ke menang/kalah/seri.
+- Kapal di Tebak Kapal tidak boleh bersentuhan.
+
+---
+
+## 13. Log perubahan spesifikasi
+
+| Tanggal | Perubahan |
+|---|---|
+| 2026-12-12 | Versi 1.0 disusun dari sesi perencanaan. |

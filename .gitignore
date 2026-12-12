@@ -1,0 +1,28 @@
+# Dependensi
+node_modules/
+
+# Hasil build
+dist/
+dist-ssr/
+
+# Lingkungan & rahasia
+.env
+.env.*
+!.env.example
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+emulator-data/
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+*.local
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
