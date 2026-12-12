@@ -1,5 +1,5 @@
 import { el } from "../app/dom.js";
-import { startRound } from "../firebase/rooms.js";
+import { startRound } from "../firebase/rounds.js";
 import { clearSecret } from "../firebase/secrets.js";
 
 // Kotak hasil ronde: pengumuman menang/seri/kecocokan, tombol "Main lagi" dan "Ganti game".

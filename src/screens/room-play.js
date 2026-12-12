@@ -1,6 +1,6 @@
 import { el } from "../app/dom.js";
 import { appState } from "../app/state.js";
-import { dispatchGameAction, handleTurnTimeout } from "../firebase/rooms.js";
+import { dispatchGameAction, handleTurnTimeout } from "../firebase/rounds.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
 import { createResultPanel } from "./room-result.js";
 import { recordMatch } from "../firebase/matches.js";
