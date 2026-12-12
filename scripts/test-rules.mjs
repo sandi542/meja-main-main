@@ -67,5 +67,30 @@ console.log("OK: u1 menulis secret miliknya");
 await expectDenied("u2 membaca secret u1", () => getDoc(doc(c2.db, "rooms", code, "secrets", u1)));
 await expectDenied("u2 menulis secret u1", () => setDoc(doc(c2.db, "rooms", code, "secrets", u1), { choice: "paper" }));
 
+// 4. Pencatatan matches: peserta boleh create & read, tidak boleh update, non-peserta ditolak baca
+const c3 = makeClient("u3");
+const u3 = (await createUserWithEmailAndPassword(c3.auth, `p3_${ts}@test.local`, "password123")).user.uid;
+const matchId = `TEST_${ts}_tic-tac-toe`;
+await setDoc(doc(c1.db, "matches", matchId), {
+  gameId: "tic-tac-toe",
+  roomCode: "TEST",
+  playerUids: [u1, u2],
+  players: { [u1]: { name: "Pemain 1" }, [u2]: { name: "Pemain 2" } },
+  kind: "versus",
+  winnerUids: [u1],
+  draw: false,
+  coopScore: null
+});
+console.log("OK: u1 mencatat hasil ronde ke matches");
+const mSnap = await getDoc(doc(c2.db, "matches", matchId));
+if (!mSnap.exists()) throw new Error("GAGAL: u2 tidak bisa membaca match yang ia ikuti");
+console.log("OK: u2 membaca match yang ia ikuti");
+await expectDenied("u2 mengubah match yang sudah dicatat", () =>
+  updateDoc(doc(c2.db, "matches", matchId), { draw: true })
+);
+await expectDenied("u3 (bukan peserta) membaca match u1 & u2", () =>
+  getDoc(doc(c3.db, "matches", matchId))
+);
+
 console.log("SEMUA UJI FIRESTORE RULES LULUS!");
 process.exit(0);

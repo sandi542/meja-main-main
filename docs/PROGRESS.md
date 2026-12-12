@@ -35,7 +35,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 
 ## Fase 2 — Riwayat
 - [x] Pencatatan hasil ronde ke `matches`
-- [ ] Laman Riwayat: ringkasan, per game, head-to-head, daftar terbaru, filter game
+- [x] Laman Riwayat: ringkasan, per game, head-to-head, daftar terbaru, filter game
 
 ## Fase 3 — Game baru
 - [ ] Tebak Angka (pola penjawab, timer, papan 1–100)
@@ -124,4 +124,5 @@ Hasil tinjauan Fase 1 bagian kedua (Claude, peninjau, 2026-12-12; Room, mesin ro
 | 2026-12-12 | Antigravity | Pindahkan game Suit ke `src/games/suit/` dengan pola commit-reveal (`rooms/{code}/secrets/{uid}`), nuansa arena tinju + 4 tes unit dan daftarkan di registry. `npm test` (22 tes) dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Finalisasi `firestore.rules` versi pertama (`users`, `rooms`, `secrets`, `matches`) dan uji di emulator lewat `scripts/test-rules.mjs` (semua kasus izin & penolakan lulus). Seluruh Fase 1 selesai. |
 | 2026-12-12 | Antigravity | Tambah pencatatan hasil ronde ke `matches` (`src/firebase/matches.js`), `startedAt` di `rooms.js`, auto-record di `room-play.js`, composite index di `firestore.indexes.json`, dan fungsi statistik murni `src/app/history-stats.js` + 4 tes unit. `npm test` (26 tes) dan `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Bangun Laman Riwayat (`src/screens/history.js`, `src/styles/history.css`) dengan filter game, ringkasan, tabel per game, head-to-head, dan daftar terbaru 20 per halaman. Tambah uji rules `matches` di `scripts/test-rules.mjs` (lulus di emulator). Seluruh Fase 2 selesai. |
 | 2026-12-12 | Claude | Perbaiki temuan penting #18–#20 (jam server, penghitung ronde level room, penjagaan `startRound`) dan panel reaksi yang tidak menutup (`[hidden]` kalah oleh `display: flex`; tambah tutup saat klik di luar dan Esc). `npm test` dan `npm run build` lulus; belum dicoba di browser dua jendela. `docs/SPEC.md` diperbarui (`roundCounter`, `clockProbe`). |

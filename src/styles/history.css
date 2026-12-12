@@ -1,0 +1,131 @@
+/* Gaya Laman Riwayat — memakai token shell agar mendukung mode terang & gelap */
+.history-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.history-filter-bar .select {
+  max-width: 260px;
+}
+
+.history-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm);
+}
+
+.history-stat {
+  padding: 14px 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--shell-border);
+  background: var(--shell-surface-muted);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-stat__value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.history-stat__label {
+  font-size: 0.85rem;
+  color: var(--shell-text-muted);
+  font-weight: 700;
+}
+
+.history-stat--win .history-stat__value {
+  color: var(--color-success);
+}
+
+.history-stat--loss .history-stat__value {
+  color: var(--color-danger);
+}
+
+.history-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.history-table th,
+.history-table td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1.5px solid var(--shell-border-soft);
+}
+
+.history-table th {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--shell-text-muted);
+}
+
+.history-h2h-list,
+.history-match-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-h2h-item,
+.history-match-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--shell-border-soft);
+  background: var(--shell-surface-muted);
+}
+
+.history-match-item__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-badge--win {
+  background: var(--color-success);
+  color: var(--color-success-text);
+  border-color: var(--shell-border);
+}
+
+.history-badge--loss {
+  background: var(--color-danger);
+  color: var(--color-danger-text);
+  border-color: var(--shell-border);
+}
+
+.history-badge--coop {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  border-color: var(--shell-border);
+}
+
+@media (max-width: 560px) {
+  .history-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .history-filter-bar .select {
+    max-width: 100%;
+  }
+}
