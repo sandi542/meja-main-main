@@ -45,7 +45,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] Tebak Angka (pola penjawab, timer, papan 1–100)
 - [x] Kartu Memori
 - [x] Urutan Angka
-- [ ] Hangman Duel (pola penjawab, balon)
+- [x] Hangman Duel (pola penjawab, balon)
 - [ ] Would You Rather + bank soal awal (minimal 30)
 - [ ] Seberapa Kenal Aku + bank soal awal (minimal 30)
 - [ ] Tebak Kapal (pola penjawab, penyusunan kapal)
@@ -149,3 +149,4 @@ Hasil tinjauan Fase 2 (Claude, peninjau, 2026-12-12; pencatatan `matches` dan La
 | 2026-12-12 | Claude | Perbaiki macet Tebak Angka: kunci jawaban otomatis di `room-play.js` kini memuat state, sehingga jawaban identik (mis. "Lebih tinggi" dua kali) tetap terkirim; percobaan ulang jika ditolak. |
 | 2026-12-12 | Claude | Game Kartu Memori (`src/games/kartu-memori/`): ukuran 4×4/4×5/6×6, kartu salah ditutup otomatis setelah 1,5 dtk (klien pemilik giliran mengirim aksi `hide`, pemain lain sebagai cadangan 4 dtk), animasi kartu pemenang berdenyut / seri bergetar. 5 tes. Tanpa timer giliran. Belum dicoba di browser dua jendela. |
 | 2026-12-12 | Claude | Game Urutan Angka (`src/games/urutan-angka/`): 5–20 kartu, kartu salah ditutup otomatis setelah 1,5 dtk (pola sama dengan Kartu Memori), timer per kartu opsional, animasi gelombang kartu saat menang. 6 tes. Belum dicoba di browser dua jendela. |
+| 2026-12-12 | Claude | Game Hangman Duel (`src/games/hangman-duel/`): dua babak bertukar peran, kata rahasia di `secrets/{uid}` dengan pola penjawab, balon sebagai nyawa (4–8), papan huruf A–Z, kata terungkap huruf demi huruf di akhir. Waktu habis = satu nyawa hilang; jika nyawa habis kata dibuka lewat aksi `reveal`. 8 tes. Belum dicoba di browser. |

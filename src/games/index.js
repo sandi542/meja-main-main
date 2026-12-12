@@ -6,8 +6,9 @@ import suit from "./suit/index.js";
 import tebakAngka from "./tebak-angka/index.js";
 import kartuMemori from "./kartu-memori/index.js";
 import urutanAngka from "./urutan-angka/index.js";
+import hangmanDuel from "./hangman-duel/index.js";
 
-const games = [ticTacToe, empatSejajar, suit, tebakAngka, kartuMemori, urutanAngka];
+const games = [ticTacToe, empatSejajar, suit, tebakAngka, kartuMemori, urutanAngka, hangmanDuel];
 
 export default games;
 

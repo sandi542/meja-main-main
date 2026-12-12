@@ -1,0 +1,126 @@
+/* Nuansa Hangman Duel: buku catatan bergaris, nyawa berupa balon */
+.game-hangman-duel {
+  width: 100%;
+  max-width: 440px;
+  padding: 16px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background: repeating-linear-gradient(180deg, #fffdf5 0, #fffdf5 27px, #bfdbfe 27px, #bfdbfe 28px);
+  color: #242130;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-hangman-duel__hint,
+.game-hangman-duel__category {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-hangman-duel__category { color: #615c74; }
+
+.game-hangman-duel__balloons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 1.7rem;
+}
+
+.game-hangman-duel__balloon.is-popped { opacity: 0.55; }
+
+.game-hangman-duel__word {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.game-hangman-duel__letter {
+  width: 32px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 4px solid #2c2740;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.game-hangman-duel__letter.is-pop {
+  opacity: 0;
+  animation: game-hangman-duel-pop 0.3s ease-out var(--delay, 0ms) forwards;
+}
+
+.game-hangman-duel__keys {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.game-hangman-duel__key {
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  border: 2.5px solid #2c2740;
+  background: #fde047;
+  color: #242130;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-hangman-duel__key:disabled { opacity: 0.45; cursor: default; }
+.game-hangman-duel__key.is-hit { background: #bbf7d0; opacity: 1; }
+.game-hangman-duel__key.is-miss { background: #fecaca; }
+
+.game-hangman-duel__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-hangman-duel__input {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 3px solid #2c2740;
+  background: #ffffff;
+  color: #242130;
+  font-size: 1.05rem;
+  text-transform: none;
+}
+
+.game-hangman-duel__btn {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 3px solid #2c2740;
+  background: #fde047;
+  color: #242130;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #2c2740;
+  cursor: pointer;
+}
+
+.game-hangman-duel__btn:disabled { opacity: 0.5; }
+
+.game-hangman-duel__summary {
+  margin: 0;
+  padding-left: 18px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+@keyframes game-hangman-duel-pop {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-hangman-duel__letter.is-pop { animation: none; opacity: 1; }
+}
