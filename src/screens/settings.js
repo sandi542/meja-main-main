@@ -1,8 +1,141 @@
 import { el, createTopbar } from "../app/dom.js";
-import { appState } from "../app/state.js";
-import { logout } from "../firebase/auth.js";
+import { appState, applyShellAppearance } from "../app/state.js";
+import { logout, updateUserProfile, DEFAULT_USER_SETTINGS } from "../firebase/auth.js";
 
 export default function renderSettingsScreen(container, { navigate }) {
+  const profile = appState.profile || {
+    displayName: "Pemain",
+    settings: { ...DEFAULT_USER_SETTINGS }
+  };
+  const currentSettings = { ...DEFAULT_USER_SETTINGS, ...(profile.settings || {}) };
+
+  const statusBox = el("div", { className: "alert" });
+  statusBox.hidden = true;
+
+  function showStatus(text, type = "success") {
+    statusBox.textContent = text;
+    statusBox.className = `alert alert--${type}`;
+    statusBox.hidden = false;
+  }
+
+  const nameInput = el("input", {
+    className: "input",
+    id: "settings-name",
+    type: "text",
+    attrs: {
+      maxlength: "30",
+      placeholder: "Nama tampilanmu",
+      value: profile.displayName || ""
+    }
+  });
+
+  const themeSelect = el(
+    "select",
+    { className: "select", id: "settings-theme" },
+    el("option", { text: "Terang (bawaan)", attrs: { value: "light" } }),
+    el("option", { text: "Gelap", attrs: { value: "dark" } })
+  );
+  themeSelect.value = currentSettings.theme;
+  themeSelect.addEventListener("change", () => {
+    applyShellAppearance({ ...currentSettings, theme: themeSelect.value });
+  });
+
+  const soundSelect = el(
+    "select",
+    { className: "select", id: "settings-sound" },
+    el("option", { text: "Nyala", attrs: { value: "on" } }),
+    el("option", { text: "Mati", attrs: { value: "off" } })
+  );
+  soundSelect.value = currentSettings.sound ? "on" : "off";
+
+  const templateSelect = el(
+    "select",
+    { className: "select", id: "settings-template" },
+    el("option", { text: "Ceria", attrs: { value: "ceria" } })
+  );
+  templateSelect.value = currentSettings.template || "ceria";
+
+  const saveBtn = el("button", {
+    className: "btn btn-primary",
+    type: "submit",
+    text: "Simpan Pengaturan"
+  });
+
+  const form = el(
+    "form",
+    {
+      className: "stack",
+      on: {
+        submit: async (event) => {
+          event.preventDefault();
+          const trimmedName = nameInput.value.trim();
+          if (!trimmedName) {
+            showStatus("Nama tampilan tidak boleh kosong.", "error");
+            return;
+          }
+
+          const nextSettings = {
+            theme: themeSelect.value === "dark" ? "dark" : "light",
+            sound: soundSelect.value === "on",
+            template: templateSelect.value || "ceria"
+          };
+
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Menyimpan…";
+
+          try {
+            await updateUserProfile(appState.user.uid, {
+              displayName: trimmedName,
+              settings: nextSettings
+            });
+            appState.profile = {
+              ...profile,
+              displayName: trimmedName,
+              settings: nextSettings
+            };
+            applyShellAppearance(nextSettings);
+            showStatus("Pengaturan berhasil disimpan!", "success");
+          } catch (err) {
+            console.error("Gagal menyimpan pengaturan:", err);
+            showStatus("Gagal menyimpan pengaturan. Coba lagi sebentar.", "error");
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Simpan Pengaturan";
+          }
+        }
+      }
+    },
+    el(
+      "div",
+      { className: "field" },
+      el("label", { className: "field-label", text: "Nama tampilan", attrs: { for: "settings-name" } }),
+      nameInput,
+      el("span", { className: "field-hint", text: "Nama ini yang dilihat temanmu di dalam room." })
+    ),
+    el(
+      "div",
+      { className: "field" },
+      el("label", { className: "field-label", text: "Mode tampilan", attrs: { for: "settings-theme" } }),
+      themeSelect,
+      el("span", { className: "field-hint", text: "Berlaku untuk menu dan lobby. Papan game tetap memakai warna khasnya." })
+    ),
+    el(
+      "div",
+      { className: "field" },
+      el("label", { className: "field-label", text: "Suara notifikasi giliran", attrs: { for: "settings-sound" } }),
+      soundSelect
+    ),
+    el(
+      "div",
+      { className: "field" },
+      el("label", { className: "field-label", text: "Template tampilan", attrs: { for: "settings-template" } }),
+      templateSelect,
+      el("span", { className: "field-hint", text: "Template Minimalis Modern akan hadir di pembaruan berikutnya." })
+    ),
+    statusBox,
+    el("div", { className: "row" }, saveBtn)
+  );
+
   const logoutBtn = el("button", {
     className: "btn btn-danger",
     type: "button",
@@ -23,12 +156,19 @@ export default function renderSettingsScreen(container, { navigate }) {
       "section",
       { className: "shell-card stack" },
       el("h1", { text: "Pengaturan" }),
+      form
+    ),
+    el(
+      "section",
+      { className: "shell-card shell-card--compact stack" },
+      el("h2", { text: "Akun" }),
       el("p", {
         className: "muted",
-        text: `Masuk sebagai ${appState.profile?.displayName || "Pemain"}.`
+        text: `Sedang masuk dengan email ${appState.user?.email || "akun Google"}.`
       }),
       el("div", { className: "row" }, logoutBtn)
     )
   );
+
   container.appendChild(page);
 }
