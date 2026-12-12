@@ -1,0 +1,132 @@
+/* Nuansa Empat Sejajar: rak koin plastik biru, koin jatuh memantul */
+.game-empat-sejajar {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #242130;
+}
+
+.game-empat-sejajar__legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.game-empat-sejajar__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid #2c2740;
+  background: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.game-empat-sejajar__mini-coin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #2c2740;
+}
+
+.game-empat-sejajar__mini-coin--p0 {
+  background: #ef4444;
+}
+
+.game-empat-sejajar__mini-coin--p1 {
+  background: #facc15;
+}
+
+.game-empat-sejajar__col-btns {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  width: 100%;
+  padding: 0 10px;
+}
+
+.game-empat-sejajar__drop-btn {
+  min-height: 36px;
+  border-radius: 10px;
+  border: 2.5px solid #2c2740;
+  background: #fde047;
+  color: #2c2740;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #2c2740;
+}
+
+.game-empat-sejajar__drop-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.game-empat-sejajar__rack {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 10px;
+  border-radius: 20px;
+  border: 3px solid #1e3a8a;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 7px 0 #1e3a8a;
+}
+
+.game-empat-sejajar__slot {
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #1e3a8a;
+  background: #eff6ff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.game-empat-sejajar__slot:disabled {
+  cursor: default;
+}
+
+.game-empat-sejajar__coin {
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  border: 2.5px solid #2c2740;
+}
+
+.game-empat-sejajar__coin--p0 {
+  background: radial-gradient(circle at 35% 30%, #ff8585, #ef4444 65%);
+}
+
+.game-empat-sejajar__coin--p1 {
+  background: radial-gradient(circle at 35% 30%, #fef08a, #facc15 65%);
+}
+
+.game-empat-sejajar__coin--drop {
+  animation: empat-sejajar-bounce 320ms cubic-bezier(0.25, 1.35, 0.4, 1);
+}
+
+.game-empat-sejajar__coin--win {
+  box-shadow: 0 0 0 4px #ffffff, 0 0 12px #fde047;
+}
+
+@keyframes empat-sejajar-bounce {
+  0% {
+    transform: translateY(-160%);
+  }
+  70% {
+    transform: translateY(6%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}

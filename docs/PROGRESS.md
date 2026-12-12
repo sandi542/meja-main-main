@@ -29,7 +29,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Reaksi mengambang: panel pesan cepat dan stiker, batas satu per detik
 - [x] Paket 12 stiker ekspresi awal (SVG gaya Ceria) + `stickers.json`
 - [x] Pindahkan Tic-Tac-Toe dari prototipe ke modul game + tes
-- [ ] Pindahkan Empat Sejajar dari prototipe ke modul game + tes
+- [x] Pindahkan Empat Sejajar dari prototipe ke modul game + tes
 - [ ] Pindahkan Suit ke modul game dengan pola commit-reveal + tes
 - [ ] `firestore.rules` versi pertama + uji di emulator
 
@@ -106,3 +106,4 @@ Hasil tinjauan Fase 1 bagian pertama (Claude, peninjau, 2026-12-12; tugas yang s
 | 2026-12-12 | Antigravity | Buat 12 stiker SVG ekspresi gaya Ceria di `public/stickers/` dan daftarkan di `src/data/stickers.json`. |
 | 2026-12-12 | Antigravity | Tambah komponen Reaksi mengambang (`src/components/reactions.js`) dengan panel Pesan cepat & Stiker, batas 1/detik, dan animasi gelembung 2,5 detik. `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Pindahkan game Tic-Tac-Toe ke `src/games/tic-tac-toe/` dengan nuansa kertas krayon + 5 tes unit dan daftarkan di registry. `npm test` dan `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Pindahkan game Empat Sejajar ke `src/games/empat-sejajar/` dengan papan datar 42 kotak, nuansa rak biru koin memantul + 6 tes unit dan daftarkan di registry. `npm test` dan `npm run build` lulus. |
