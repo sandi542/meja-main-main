@@ -280,12 +280,18 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     ) {
       const autoAction = game.respond(round.state, mySecret, me);
       if (autoAction) {
-        const key = `${game.id}:${round.number}:${JSON.stringify(autoAction)}`;
+        // State ikut masuk kunci: jawaban yang sama persis (misalnya "Lebih tinggi" dua kali
+        // dalam satu ronde) tetap harus terkirim untuk tebakan yang berbeda.
+        const key = `${game.id}:${round.number}:${JSON.stringify(autoAction)}:${JSON.stringify(round.state)}`;
         if (respondingKey !== key) {
           respondingKey = key;
-          dispatchGameAction({ code, game, action: autoAction, uid: me }).catch(() => {
-            respondingKey = null;
-          });
+          dispatchGameAction({ code, game, action: autoAction, uid: me })
+            .then((res) => {
+              if (!res?.ok && respondingKey === key) respondingKey = null;
+            })
+            .catch(() => {
+              if (respondingKey === key) respondingKey = null;
+            });
         }
       }
     }
