@@ -57,6 +57,9 @@ export async function createRoom({ uid, displayName, gameId, settings }) {
           return false;
         }
 
+        // Kode room lama dipakai ulang: penghitung ronde dilanjutkan agar catatan pertandingan
+        // baru ({kode}_{ronde}_{game}) tidak bentrok dengan catatan room lama yang tak bisa ditimpa.
+        const previousRounds = snap.exists() ? Number(snap.data().roundCounter) || 0 : 0;
         const now = serverTimestamp();
         tx.set(ref, {
           code,
@@ -75,7 +78,7 @@ export async function createRoom({ uid, displayName, gameId, settings }) {
           },
           playerOrder: [uid],
           round: null,
-          roundCounter: 0,
+          roundCounter: previousRounds,
           scores: {},
           reactions: {},
           createdAt: now,

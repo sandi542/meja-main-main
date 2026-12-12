@@ -7,6 +7,9 @@ import {
   setDoc,
   getDoc,
   updateDoc,
+  deleteDoc,
+  getDocs,
+  collection,
   serverTimestamp
 } from "firebase/firestore";
 
@@ -84,10 +87,30 @@ await setDoc(doc(c1.db, "rooms", code), {
   settings: {},
   players: { [u1]: { name: "Pemain 1" } },
   playerOrder: [u1],
-  roundCounter: 5,
+  roundCounter: 0,
   round: null
 });
 console.log("OK: u1 membuat room TEST");
+await expectDenied("room: dibuat dengan roundCounter bukan 0", () =>
+  setDoc(doc(c3.db, "rooms", "QQQS"), {
+    code: "QQQS", hostUid: u3, status: "lobby", round: null, roundCounter: 9,
+    players: { [u3]: { name: "P3" } }, playerOrder: [u3]
+  })
+);
+await expectDenied("room: dibuat dengan field asing", () =>
+  setDoc(doc(c3.db, "rooms", "QQQT"), {
+    code: "QQQT", hostUid: u3, status: "lobby", round: null, admin: true,
+    players: { [u3]: { name: "P3" } }, playerOrder: [u3]
+  })
+);
+await expectDenied("room: dibuat dengan nama pemain terlalu panjang", () =>
+  setDoc(doc(c3.db, "rooms", "QQQU"), {
+    code: "QQQU", hostUid: u3, status: "lobby", round: null,
+    players: { [u3]: { name: "x".repeat(51) } }, playerOrder: [u3]
+  })
+);
+await expectDenied("room: mengambil daftar semua room", () => getDocs(collection(c3.db, "rooms")));
+await updateDoc(doc(c1.db, "rooms", code), { roundCounter: 5 });
 
 await updateDoc(doc(c2.db, "rooms", code), {
   [`players.${u2}`]: { name: "Pemain 2" },
@@ -100,6 +123,11 @@ await setDoc(doc(c1.db, "rooms", code, "secrets", u1), { choice: "rock" });
 console.log("OK: u1 menulis secret miliknya");
 await expectDenied("u2 membaca secret u1", () => getDoc(doc(c2.db, "rooms", code, "secrets", u1)));
 await expectDenied("u2 menulis secret u1", () => setDoc(doc(c2.db, "rooms", code, "secrets", u1), { choice: "paper" }));
+await expectDenied("u3 (bukan anggota) menulis secret di room orang", () =>
+  setDoc(doc(c3.db, "rooms", code, "secrets", u3), { choice: "rock" })
+);
+await deleteDoc(doc(c3.db, "rooms", code, "secrets", u3));
+console.log("OK: pemilik boleh menghapus secret miliknya walau bukan anggota");
 
 // (u3 dipakai untuk uji penolakan)
 // 4. Pencatatan matches: hanya catatan sah yang boleh dibuat, dan tidak bisa diubah
@@ -112,6 +140,7 @@ const validMatch = (extra = {}) => ({
   winnerUids: [u1],
   draw: false,
   coopScore: null,
+  endedAt: serverTimestamp(),
   ...extra
 });
 const matchId = `${code}_3_tic-tac-toe`;
@@ -143,6 +172,12 @@ await expectDenied("nomor ronde melebihi roundCounter room", () =>
 );
 await expectDenied("u3 (bukan anggota room) membuat match", () =>
   setDoc(doc(c3.db, "matches", `${code}_4_tic-tac-toe`), validMatch({ playerUids: [u3], winnerUids: [] }))
+);
+await expectDenied("gameId match berisi pola regex", () =>
+  setDoc(doc(c1.db, "matches", `${code}_4_xx`), validMatch({ gameId: ".*" }))
+);
+await expectDenied("endedAt match bukan waktu server", () =>
+  setDoc(doc(c1.db, "matches", `${code}_4_tic-tac-toe`), validMatch({ endedAt: "kemarin" }))
 );
 await expectDenied("field tambahan di match", () =>
   setDoc(doc(c1.db, "matches", `${code}_4_tic-tac-toe`), validMatch({ bonus: 1 }))
@@ -187,17 +222,26 @@ await expectDenied("room: anggota menjadikan orang luar host", () =>
 await expectDenied("room: anggota menurunkan roundCounter", () =>
   updateDoc(doc(c2.db, "rooms", code), { roundCounter: 1 })
 );
+await expectDenied("room: anggota menggandakan uid di playerOrder", () =>
+  updateDoc(doc(c2.db, "rooms", code), { playerOrder: [u1, u2, u2] })
+);
+await expectDenied("room: anggota menambah field asing", () =>
+  updateDoc(doc(c2.db, "rooms", code), { admin: true })
+);
+await expectDenied("room: anggota memakai status tak dikenal", () =>
+  updateDoc(doc(c2.db, "rooms", code), { status: "hacked" })
+);
 await expectDenied("room: anggota mengubah kode room", () =>
   updateDoc(doc(c2.db, "rooms", code), { code: "ZZZZ" })
 );
 await expectDenied("room: u3 membuat room dengan hostUid orang lain", () =>
   setDoc(doc(c3.db, "rooms", "QQQQ"), {
-    code: "QQQQ", hostUid: u1, status: "lobby", round: null, players: { [u3]: {} }, playerOrder: [u3]
+    code: "QQQQ", hostUid: u1, status: "lobby", round: null, players: { [u3]: { name: "P3" } }, playerOrder: [u3]
   })
 );
 await expectDenied("room: dibuat langsung berstatus playing", () =>
   setDoc(doc(c3.db, "rooms", "QQQR"), {
-    code: "QQQR", hostUid: u3, status: "playing", round: null, players: { [u3]: {} }, playerOrder: [u3]
+    code: "QQQR", hostUid: u3, status: "playing", round: null, players: { [u3]: { name: "P3" } }, playerOrder: [u3]
   })
 );
 await updateDoc(doc(c2.db, "rooms", code), { [`players.${u2}.lastSeen`]: serverTimestamp(), updatedAt: serverTimestamp() });
@@ -228,9 +272,15 @@ await updateDoc(doc(c2.db, "rooms", code), {
   playerOrder: [], players: {}, hostUid: null, status: "closed", round: null
 });
 console.log("OK: pemain terakhir keluar, room closed");
+await expectDenied("room: ambil ulang kode closed dengan roundCounter direset", () =>
+  setDoc(doc(c4.db, "rooms", code), {
+    code, hostUid: u4, status: "lobby", gameId: "suit", settings: {}, players: { [u4]: { name: "P4" } },
+    playerOrder: [u4], round: null, roundCounter: 0, scores: {}, reactions: {}, createdAt: serverTimestamp()
+  })
+);
 await setDoc(doc(c4.db, "rooms", code), {
   code, hostUid: u4, status: "lobby", gameId: "suit", settings: {}, players: { [u4]: { name: "P4" } },
-  playerOrder: [u4], round: null, roundCounter: 0, scores: {}, reactions: {}, createdAt: serverTimestamp()
+  playerOrder: [u4], round: null, roundCounter: 6, scores: {}, reactions: {}, createdAt: serverTimestamp()
 });
 console.log("OK: kode room closed diambil ulang oleh host baru");
 

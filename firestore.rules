@@ -13,14 +13,18 @@ service cloud.firestore {
       return data.keys().hasOnly(['gameId', 'roomCode', 'playerUids', 'players', 'kind',
                                   'winnerUids', 'draw', 'coopScore', 'startedAt', 'endedAt'])
         && data.keys().hasAll(['gameId', 'roomCode', 'playerUids', 'kind', 'winnerUids', 'draw'])
-        && data.roomCode is string && data.roomCode.size() == 4
-        && data.gameId is string
+        && data.roomCode is string && data.roomCode.matches('^[A-Z]{4}$')
+        && data.gameId is string && data.gameId.matches('^[a-z0-9-]{1,40}$')
         && matchId.matches('^' + data.roomCode + '_[0-9]+_' + data.gameId + '$')
         && data.kind in ['versus', 'coop']
         && data.draw is bool
         && data.playerUids is list && data.playerUids.size() >= 1 && data.playerUids.size() <= 5
         && request.auth.uid in data.playerUids
         && data.winnerUids is list && data.winnerUids.hasOnly(data.playerUids)
+        && (!('players' in data) || (data.players is map && data.players.keys().hasOnly(data.playerUids)))
+        && (!('coopScore' in data) || data.coopScore == null || data.coopScore is number)
+        && (!('startedAt' in data) || data.startedAt is timestamp)
+        && data.get('endedAt', null) == request.time
         && exists(/databases/$(database)/documents/rooms/$(data.roomCode))
         && request.auth.uid in get(/databases/$(database)/documents/rooms/$(data.roomCode)).data.playerOrder
         && data.playerUids.hasOnly(get(/databases/$(database)/documents/rooms/$(data.roomCode)).data.playerOrder)
@@ -55,13 +59,34 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Field room yang dipakai aplikasi; field lain ditolak.
+    function hasRoomFieldsOnly(d) {
+      return d.keys().hasOnly(['code', 'hostUid', 'status', 'gameId', 'settings', 'players',
+                               'playerOrder', 'round', 'roundCounter', 'scores', 'reactions',
+                               'createdAt', 'updatedAt'])
+        && d.status in ['lobby', 'playing', 'closed'];
+    }
+
+    // Nama pemain di room: teks 1–50 karakter (sama dengan batas profil).
+    function hasValidPlayerName(d, uid) {
+      return d.players[uid].name is string
+        && d.players[uid].name.size() >= 1 && d.players[uid].name.size() <= 50;
+    }
+
+    function isRoomMember(code) {
+      return request.auth.uid in get(/databases/$(database)/documents/rooms/$(code)).data.playerOrder;
+    }
+
     // Room permainan: kode 4 huruf, 2–5 pemain dinamis. Tanpa server, isi ronde (round, scores)
     // tetap dipercaya dari anggota room; yang dijaga: siapa yang boleh menulis, keanggotaan,
     // host, dan field yang tidak boleh berubah.
     match /rooms/{code} {
-      allow read: if isSignedIn();
+      // Hanya baca per kode (untuk bergabung); daftar semua room tidak boleh diambil.
+      allow get: if isSignedIn();
+      allow list: if false;
 
       allow create: if isSignedIn()
+        && hasRoomFieldsOnly(request.resource.data)
         && code.matches('^[A-Z]{4}$')
         && request.resource.data.code == code
         && request.resource.data.hostUid == request.auth.uid
@@ -69,10 +94,13 @@ service cloud.firestore {
         && request.resource.data.round == null
         && request.resource.data.playerOrder.size() == 1
         && request.resource.data.playerOrder[0] == request.auth.uid
-        && request.resource.data.players.keys().hasOnly([request.auth.uid]);
+        && request.resource.data.players.keys().hasOnly([request.auth.uid])
+        && hasValidPlayerName(request.resource.data, request.auth.uid)
+        && request.resource.data.get('roundCounter', 0) == 0;
 
       allow update: if isSignedIn()
         && request.resource.data.code == resource.data.code
+        && hasRoomFieldsOnly(request.resource.data)
         && (
           // Anggota room: boleh mengubah isi room, tetapi tidak boleh memasukkan orang lain,
           // host baru harus anggota, dan penghitung ronde tidak boleh mundur.
@@ -80,6 +108,7 @@ service cloud.firestore {
             request.auth.uid in resource.data.playerOrder
             && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
             && request.resource.data.playerOrder.hasOnly(resource.data.playerOrder)
+            && request.resource.data.playerOrder.size() <= resource.data.playerOrder.size()
             && request.resource.data.players.keys().hasOnly(request.resource.data.playerOrder)
             && (request.resource.data.hostUid == resource.data.hostUid
                 || request.resource.data.hostUid == null
@@ -99,8 +128,10 @@ service cloud.firestore {
             && request.auth.uid in request.resource.data.playerOrder
             && request.resource.data.players.diff(resource.data.players).affectedKeys()
                  .hasOnly([request.auth.uid])
+            && hasValidPlayerName(request.resource.data, request.auth.uid)
           )
-          // Mengambil ulang kode room yang sudah closed: room baru yang bersih.
+          // Mengambil ulang kode room yang sudah closed: room baru yang bersih. Penghitung ronde
+          // dilanjutkan agar ID catatan pertandingan tidak bentrok dengan room lama berkode sama.
           || (
             resource.data.status == 'closed'
             && request.resource.data.status == 'lobby'
@@ -109,14 +140,18 @@ service cloud.firestore {
             && request.resource.data.playerOrder.size() == 1
             && request.resource.data.playerOrder[0] == request.auth.uid
             && request.resource.data.players.keys().hasOnly([request.auth.uid])
+            && hasValidPlayerName(request.resource.data, request.auth.uid)
+            && request.resource.data.get('roundCounter', 0) >= resource.data.get('roundCounter', 0)
           )
         );
 
       allow delete: if false;
 
-      // Dokumen rahasia per pemain: hanya pemiliknya yang bisa baca/tulis.
+      // Dokumen rahasia per pemain: hanya pemiliknya yang bisa baca/hapus, dan menulis hanya
+      // selama ia anggota room. Menghapus tetap boleh setelah keluar agar bisa dibersihkan.
       match /secrets/{uid} {
-        allow read, write: if isSignedIn() && request.auth.uid == uid;
+        allow read, delete: if isSignedIn() && request.auth.uid == uid;
+        allow create, update: if isSignedIn() && request.auth.uid == uid && isRoomMember(code);
       }
     }
 

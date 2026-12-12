@@ -51,7 +51,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] Tebak Kapal (pola penjawab, penyusunan kapal)
 
 ## Fase 4 — Rilis
-- [ ] Tinjauan Security Rules final
+- [x] (Claude) Tinjauan Security Rules final
 - [ ] Preview channel untuk uji coba bersama teman
 - [ ] Deploy ke Firebase Hosting (atas perintah pemilik)
 
@@ -122,6 +122,14 @@ Hasil tinjauan Fase 3 (Claude, peninjau, 2026-12-12; pemberitahuan kehadiran, ke
 44. **[Info] Pola penjawab dan commit-reveal mempercayai klien.** Jawaban "Lebih tinggi/Kena/huruf ada di posisi X" dari pemilik rahasia tidak bisa diverifikasi server; pemain yang mengutak-atik klien bisa berbohong. Ini batasan yang sudah diterima di `docs/SPEC.md` 9.2/9.4, dicatat agar tidak terlupa. Selain itu, nama yang sama pada dua pemain membuat pemberitahuan "tersambung kembali" bisa tertukar (`presence-diff.js` membandingkan nama, bukan uid). (Bagian nama kembar teratasi 2026-12-12: pemberitahuan terputus/tersambung kembali dibandingkan lewat uid. Batasan kepercayaan klien tetap diterima (SPEC 9.2/9.4).)
 45. **[Info] Belum ada tes tampilan dan belum ada uji browser untuk 7 game baru.** Tes hanya mencakup `logic.js`, `reveal-gate`, dan `presence-diff`. Bug macet Tebak Angka (kunci jawaban otomatis, sudah diperbaiki `885e851`) baru ketahuan setelah dicoba pemilik. Prioritas uji dua jendela: Hangman Duel dan Tebak Kapal (pola penjawab), Kartu Memori dan Urutan Angka (penutupan otomatis, lihat #37), serta Would You Rather/Seberapa Kenal Aku (lanjut otomatis). (Sebagian 2026-12-12: tes regresi `src/app/auto-respond.test.js` untuk kunci jawaban otomatis ditambahkan. Uji browser dua jendela dan tampilan 390px tetap harus dilakukan pemilik/agent dengan browser; tes tampilan otomatis belum ada karena butuh dependensi baru (jsdom).)
 
+Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan dengan semua penulisan di `src/firebase/`.
+
+46. ~~**[Sedang] Kode room yang diambil ulang membuat riwayat tidak tercatat.**~~ (Teratasi 2026-12-12: room yang mengambil ulang kode `closed` dulu mulai dari `roundCounter` 0, sehingga ID `{kode}_1_{game}` bentrok dengan catatan lama yang tak bisa ditimpa, dan kegagalannya tertelan diam-diam. `createRoom` kini melanjutkan `roundCounter` lama dan aturan mewajibkannya.)
+47. ~~**[Rendah] Siapa pun bisa menulis secret di room mana pun.**~~ (Teratasi 2026-12-12: menulis secret kini hanya untuk anggota room; menghapus tetap boleh oleh pemiliknya.)
+48. ~~**[Rendah] Daftar semua room bisa diambil.**~~ (Teratasi 2026-12-12: `allow read` dipecah menjadi `get` (per kode) dan `list: false`.)
+49. ~~**[Rendah] Isi room dan match kurang dibatasi.**~~ (Teratasi 2026-12-12: daftar field room dan nilai `status` dibatasi, nama pemain 1–50 karakter, `roundCounter` 0 saat dibuat, uid ganda di `playerOrder` ditolak; `roomCode`/`gameId` match dicek pola agar tak bisa menyisipkan regex, `endedAt` harus waktu server, `players` hanya peserta.)
+50. **[Info] Batasan yang diterima (tanpa server).** Anggota room tetap bisa mengubah isi `round`, `scores`, dan data pemain lain, mengeluarkan pemain, serta mencatat hasil palsu untuk ronde yang sudah dimulai. Siapa pun yang login bisa membuat room baru tanpa batas jumlah. Ini konsekuensi paket Spark tanpa Cloud Functions dan sudah dicatat di SPEC bagian 10 dan README.
+
 ## Log
 | Tanggal | Agent | Catatan |
 |---|---|---|
@@ -172,3 +180,4 @@ Hasil tinjauan Fase 3 (Claude, peninjau, 2026-12-12; pemberitahuan kehadiran, ke
 | 2026-12-12 | Claude | Perketat `firestore.rules` untuk `users` (#8) dan `rooms` (#21), tambah uji penolakan dan jalur sah di `scripts/test-rules.mjs` (lulus di emulator), potong nama Google 30 karakter. Aturan baru belum dicoba lewat aplikasi di browser; periksa login baru, gabung, keluar, dan ganti game. |
 | 2026-12-12 | Claude | Rapikan temuan lama: layar lazy + potongan Firebase (#6/#10), router tanpa render ganda (#11), `?room=` (#12), `activeRoom` basi (#24), tema pratinjau (#13), form Gabung (#14), Suit commit-hash SHA-256 (#23), `createRoom` coba ulang (#25), `safeColor` (#26), detak saat tab aktif + README (#27), tes `matches` (#36). 96 tes lulus. Belum dicoba di browser: periksa login, tautan undangan `?room=`, dan Suit dua jendela. Tidak dikerjakan: #2, #4 (riwayat/praktik lama), #5/#17/#28 (butuh uji browser), #33 (indeks dipasang saat deploy atas perintah pemilik). |
 | 2026-12-12 | Claude | Rapikan navbar di HP (≤480px) di `src/styles/responsive.css`: merek di baris sendiri, tiga tombol menu dibagi rata, tinggi minimal 44px. Sudah dicoba pemilik di browser lebar 390px dan lulus. |
+| 2026-12-12 | Claude | Tinjauan Security Rules final (Fase 4): perbaiki bentrok ID match saat kode room dipakai ulang (#46, `createRoom` melanjutkan `roundCounter`), secret hanya untuk anggota (#47), larang daftar room (#48), batasi field/nilai room dan match (#49). `scripts/test-rules.mjs` ditambah 11 uji penolakan dan 1 uji jalur sah; lulus di emulator, 96 tes lulus, build berhasil. Belum dicoba lewat aplikasi di browser: buat room, gabung, main satu ronde sampai hasil, lalu buka Riwayat. |

@@ -399,6 +399,9 @@ matches/{roomCode_roundNumber_gameId}
 **Pembatasan oleh Security Rules** (`firestore.rules`, diuji `npm run test:rules`):
 - `users/{uid}`: hanya pemilik; field dibatasi (`displayName` 1–50 karakter, `settings.theme` `light`/`dark`, `settings.template` `ceria`, `settings.sound` bool, `activeRoom` 4 karakter atau null, `clockProbe`, `createdAt` tidak berubah).
 - `rooms/{code}`: kode 4 huruf besar; dibuat berstatus `lobby` oleh host sendiri. Anggota room boleh mengubah isi room, tetapi tidak boleh memasukkan orang lain, host baru harus anggota, `code`/`createdAt` tetap, dan `roundCounter` tidak boleh turun. Pemain baru hanya boleh menambah dirinya sendiri saat `lobby`. Isi `round` dan `scores` tetap dipercaya dari anggota (tanpa server).
+- `rooms/{code}` (lanjutan): hanya field yang dipakai aplikasi (`code`, `hostUid`, `status`, `gameId`, `settings`, `players`, `playerOrder`, `round`, `roundCounter`, `scores`, `reactions`, `createdAt`, `updatedAt`); `status` hanya `lobby`/`playing`/`closed`; nama pemain 1–50 karakter; dibuat dengan `roundCounter` 0; `playerOrder` tidak boleh berisi uid ganda. Room hanya boleh dibaca per kode, daftar semua room tidak boleh diambil. Kode room `closed` boleh diambil ulang sebagai room bersih, tetapi `roundCounter` dilanjutkan agar ID catatan pertandingan tidak bentrok dengan room lama.
+- `rooms/{code}/secrets/{uid}`: hanya pemilik yang membaca dan menghapus; menulis hanya selama ia anggota room.
+- `matches/{matchId}`: ID `{kode}_{ronde}_{game}` dengan kode 4 huruf besar dan `gameId` huruf kecil/angka/strip; pembuat dan peserta harus anggota room; pemenang termasuk peserta; nomor ronde tidak melebihi `roundCounter`; `endedAt` sama dengan waktu server; tidak bisa diubah atau dihapus. Hasil yang dilaporkan tetap dipercaya dari klien.
 
 
 Reaksi disimpan dengan menimpa `reactions.{uid}`. Klien menampilkan animasi setiap kali nilai `at` berubah, sehingga data tidak menumpuk.
