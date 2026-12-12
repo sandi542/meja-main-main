@@ -1,0 +1,125 @@
+/* Nuansa Would You Rather: kartu dilema dua sisi */
+.game-would-you-rather {
+  width: 100%;
+  max-width: 440px;
+  padding: 16px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background: linear-gradient(180deg, #fce7f3 0%, #ddd6fe 100%);
+  color: #242130;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-would-you-rather__progress,
+.game-would-you-rather__hint {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-would-you-rather__title {
+  margin: 0;
+  text-align: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.game-would-you-rather__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 3px solid #2c2740;
+  background: #ffffff;
+  color: #242130;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 0 4px 0 #2c2740;
+}
+
+button.game-would-you-rather__option { cursor: pointer; }
+button.game-would-you-rather__option:active { transform: translateY(4px); box-shadow: none; }
+
+.game-would-you-rather__option.is-picked { background: #fde047; }
+
+.game-would-you-rather__letter {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2.5px solid #2c2740;
+  background: #ec4899;
+  color: #ffffff;
+  font-family: "Fredoka", sans-serif;
+}
+
+.game-would-you-rather__text { flex: 1; min-width: 0; }
+
+.game-would-you-rather__mark {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #2c2740;
+  background: #ffffff;
+  font-size: 0.75rem;
+}
+
+.game-would-you-rather__verdict {
+  text-align: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  animation: game-wyr-pop 0.4s ease-out;
+}
+
+.game-would-you-rather__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.game-would-you-rather__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2.5px solid #2c2740;
+  background: #ffffff;
+  font-size: 0.85rem;
+}
+
+.game-would-you-rather__row.is-match { background: #bbf7d0; }
+
+.game-would-you-rather__row.is-flip {
+  opacity: 0;
+  animation: game-wyr-flip 0.35s ease-out var(--delay, 0ms) forwards;
+}
+
+@keyframes game-wyr-flip {
+  from { opacity: 0; transform: rotateX(90deg); }
+  to { opacity: 1; transform: rotateX(0); }
+}
+
+@keyframes game-wyr-pop {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-would-you-rather__row.is-flip { animation: none; opacity: 1; }
+  .game-would-you-rather__verdict { animation: none; }
+}

@@ -1,1 +1,322 @@
-[]
+[
+  {
+    "id": "k001",
+    "text": "Makanan favoritku?",
+    "options": [
+      "Nasi goreng",
+      "Bakso",
+      "Sate",
+      "Mie ayam"
+    ]
+  },
+  {
+    "id": "k002",
+    "text": "Minuman favoritku?",
+    "options": [
+      "Teh manis",
+      "Kopi",
+      "Es jeruk",
+      "Susu"
+    ]
+  },
+  {
+    "id": "k003",
+    "text": "Hewan favoritku?",
+    "options": [
+      "Kucing",
+      "Anjing",
+      "Burung",
+      "Ikan"
+    ]
+  },
+  {
+    "id": "k004",
+    "text": "Warna favoritku?",
+    "options": [
+      "Merah",
+      "Biru",
+      "Hijau",
+      "Kuning"
+    ]
+  },
+  {
+    "id": "k005",
+    "text": "Liburan impianku?",
+    "options": [
+      "Pantai",
+      "Gunung",
+      "Kota besar",
+      "Desa"
+    ]
+  },
+  {
+    "id": "k006",
+    "text": "Musim/cuaca favoritku?",
+    "options": [
+      "Hujan",
+      "Cerah",
+      "Mendung",
+      "Sejuk berangin"
+    ]
+  },
+  {
+    "id": "k007",
+    "text": "Genre film favoritku?",
+    "options": [
+      "Komedi",
+      "Horor",
+      "Aksi",
+      "Romantis"
+    ]
+  },
+  {
+    "id": "k008",
+    "text": "Aku paling suka makanan yang rasanya…",
+    "options": [
+      "Pedas",
+      "Manis",
+      "Asin",
+      "Asam"
+    ]
+  },
+  {
+    "id": "k009",
+    "text": "Pelajaran favoritku saat sekolah?",
+    "options": [
+      "Matematika",
+      "Bahasa",
+      "Olahraga",
+      "Seni"
+    ]
+  },
+  {
+    "id": "k010",
+    "text": "Aku lebih suka…",
+    "options": [
+      "Pagi hari",
+      "Siang hari",
+      "Sore hari",
+      "Malam hari"
+    ]
+  },
+  {
+    "id": "k011",
+    "text": "Camilan favoritku?",
+    "options": [
+      "Keripik",
+      "Cokelat",
+      "Gorengan",
+      "Buah"
+    ]
+  },
+  {
+    "id": "k012",
+    "text": "Kendaraan favoritku?",
+    "options": [
+      "Motor",
+      "Mobil",
+      "Sepeda",
+      "Kereta"
+    ]
+  },
+  {
+    "id": "k013",
+    "text": "Hobi yang paling kusuka?",
+    "options": [
+      "Main game",
+      "Membaca",
+      "Olahraga",
+      "Memasak"
+    ]
+  },
+  {
+    "id": "k014",
+    "text": "Sarapan favoritku?",
+    "options": [
+      "Nasi uduk",
+      "Roti",
+      "Bubur ayam",
+      "Serealia"
+    ]
+  },
+  {
+    "id": "k015",
+    "text": "Aku paling takut pada…",
+    "options": [
+      "Gelap",
+      "Ketinggian",
+      "Serangga",
+      "Hantu"
+    ]
+  },
+  {
+    "id": "k016",
+    "text": "Aku lebih suka liburan bersama…",
+    "options": [
+      "Keluarga",
+      "Teman",
+      "Pasangan",
+      "Sendiri"
+    ]
+  },
+  {
+    "id": "k017",
+    "text": "Es krim rasa favoritku?",
+    "options": [
+      "Cokelat",
+      "Vanila",
+      "Stroberi",
+      "Durian"
+    ]
+  },
+  {
+    "id": "k018",
+    "text": "Olahraga favoritku?",
+    "options": [
+      "Sepak bola",
+      "Bulu tangkis",
+      "Renang",
+      "Basket"
+    ]
+  },
+  {
+    "id": "k019",
+    "text": "Aku paling suka menghabiskan akhir pekan dengan…",
+    "options": [
+      "Tidur",
+      "Jalan-jalan",
+      "Nonton",
+      "Main game"
+    ]
+  },
+  {
+    "id": "k020",
+    "text": "Buah favoritku?",
+    "options": [
+      "Mangga",
+      "Jeruk",
+      "Semangka",
+      "Pisang"
+    ]
+  },
+  {
+    "id": "k021",
+    "text": "Aku lebih sering…",
+    "options": [
+      "Telat",
+      "Tepat waktu",
+      "Datang awal",
+      "Tergantung suasana"
+    ]
+  },
+  {
+    "id": "k022",
+    "text": "Aplikasi yang paling sering kubuka?",
+    "options": [
+      "Media sosial",
+      "Pesan",
+      "Video",
+      "Game"
+    ]
+  },
+  {
+    "id": "k023",
+    "text": "Jenis musik favoritku?",
+    "options": [
+      "Pop",
+      "Rock",
+      "Dangdut",
+      "Hip hop"
+    ]
+  },
+  {
+    "id": "k024",
+    "text": "Aku lebih suka minum…",
+    "options": [
+      "Panas",
+      "Dingin",
+      "Suhu ruang",
+      "Es batu banyak"
+    ]
+  },
+  {
+    "id": "k025",
+    "text": "Bumbu/sambal pilihanku?",
+    "options": [
+      "Sambal terasi",
+      "Kecap",
+      "Saus tomat",
+      "Tanpa sambal"
+    ]
+  },
+  {
+    "id": "k026",
+    "text": "Aku adalah orang yang…",
+    "options": [
+      "Pemalu",
+      "Ramai",
+      "Santai",
+      "Perencana"
+    ]
+  },
+  {
+    "id": "k027",
+    "text": "Tempat nongkrong favoritku?",
+    "options": [
+      "Kafe",
+      "Rumah teman",
+      "Taman",
+      "Mal"
+    ]
+  },
+  {
+    "id": "k028",
+    "text": "Superpower yang kuinginkan?",
+    "options": [
+      "Terbang",
+      "Menghilang",
+      "Super kuat",
+      "Baca pikiran"
+    ]
+  },
+  {
+    "id": "k029",
+    "text": "Pekerjaan impianku saat kecil?",
+    "options": [
+      "Dokter",
+      "Guru",
+      "Pilot",
+      "Pemain bola"
+    ]
+  },
+  {
+    "id": "k030",
+    "text": "Aku paling malas…",
+    "options": [
+      "Bangun pagi",
+      "Mencuci piring",
+      "Olahraga",
+      "Belajar"
+    ]
+  },
+  {
+    "id": "k031",
+    "text": "Makan malam favoritku?",
+    "options": [
+      "Nasi dan lauk",
+      "Mi",
+      "Pizza",
+      "Sup hangat"
+    ]
+  },
+  {
+    "id": "k032",
+    "text": "Aku paling sering lupa…",
+    "options": [
+      "Tempat menaruh barang",
+      "Jadwal",
+      "Nama orang",
+      "Mengisi daya ponsel"
+    ]
+  }
+]
