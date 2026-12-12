@@ -1,0 +1,234 @@
+import { el } from "../app/dom.js";
+import { dispatchGameAction, startRound } from "../firebase/rooms.js";
+import { saveSecret, clearSecret } from "../firebase/secrets.js";
+
+// Pengelola arena bermain untuk satu modul game di dalam layar Room.
+export function createPlayController({ code, me, onRequestChangeGame, onRequestLeave }) {
+  const root = el("div", { className: "room-play stack" });
+  const scoreBar = el("div", { className: "room-scoreboard" });
+  const turnBanner = el("div", { className: "room-turn-banner" });
+  const timerSlot = el("div", { className: "room-timer-slot" });
+  const pauseBanner = el("div", { className: "alert" });
+  pauseBanner.hidden = true;
+  const boardContainer = el("div", { className: "room-board-container" });
+  const resultBox = el("div", { className: "shell-card shell-card--compact stack room-result" });
+  resultBox.hidden = true;
+  const actionError = el("div", { className: "alert alert--error" });
+  actionError.hidden = true;
+
+  const topActions = el(
+    "div",
+    { className: "row room-play-actions" },
+    el("button", {
+      className: "btn btn-secondary",
+      type: "button",
+      text: "Ganti game",
+      on: { click: () => onRequestChangeGame() }
+    }),
+    el("button", {
+      className: "btn btn-danger",
+      type: "button",
+      text: "Keluar",
+      on: { click: () => onRequestLeave() }
+    })
+  );
+
+  root.append(
+    el("div", { className: "shell-topbar" }, scoreBar, topActions),
+    turnBanner,
+    timerSlot,
+    pauseBanner,
+    boardContainer,
+    actionError,
+    resultBox
+  );
+
+  let mountedGameId = null;
+  let mountedGame = null;
+  let lastRoundNumber = null;
+  let respondingKey = null;
+
+  function renderScoreboard(room, game) {
+    const order = room.playerOrder || [];
+    const players = room.players || {};
+    const gameScores = room.scores?.[game.id] || {};
+
+    const chips = order.map((uid) => {
+      const p = players[uid] || { name: "Pemain", color: "#ff6b4a" };
+      const wins = gameScores[uid] || 0;
+      return el(
+        "div",
+        { className: "score-chip" },
+        el("span", {
+          className: "room-player__dot",
+          attrs: { style: `background:${p.color || "#ff6b4a"}` }
+        }),
+        el("span", { text: `${p.name}: ${wins}` })
+      );
+    });
+
+    if (game.kind !== "coop" && (gameScores.draw || 0) > 0) {
+      chips.push(el("div", { className: "score-chip muted", text: `Seri: ${gameScores.draw}` }));
+    }
+
+    scoreBar.replaceChildren(...chips);
+  }
+
+  function renderResult(room, game) {
+    const result = room.round?.result;
+    if (!result) {
+      resultBox.hidden = true;
+      return;
+    }
+
+    const players = room.players || {};
+    let headline = "Ronde selesai!";
+    if (game.kind === "coop" && result.coopScore) {
+      headline = `Tingkat kecocokan ${result.coopScore.matched} dari ${result.coopScore.total}!`;
+    } else if (result.draw) {
+      headline = "Hasil: Seri! 🤝";
+    } else if ((result.winnerUids || []).includes(me)) {
+      headline = "Kamu menang! 🎉";
+    } else {
+      const winnerNames = (result.winnerUids || [])
+        .map((uid) => players[uid]?.name || "Pemain")
+        .join(", ");
+      headline = `${winnerNames} menang! 🏆`;
+    }
+
+    const playAgainBtn = el("button", {
+      className: "btn btn-primary",
+      type: "button",
+      text: "Main lagi",
+      on: {
+        click: async () => {
+          playAgainBtn.disabled = true;
+          try {
+            if (game.usesSecrets) await clearSecret(code, me);
+            await startRound({ code, game });
+          } catch (err) {
+            actionError.textContent = err?.message || "Gagal memulai ronde baru.";
+            actionError.hidden = false;
+            playAgainBtn.disabled = false;
+          }
+        }
+      }
+    });
+
+    const changeBtn = el("button", {
+      className: "btn btn-secondary",
+      type: "button",
+      text: "Ganti game",
+      on: { click: () => onRequestChangeGame() }
+    });
+
+    resultBox.replaceChildren(
+      el("h2", { text: headline }),
+      el("div", { className: "row" }, playAgainBtn, changeBtn)
+    );
+    resultBox.hidden = false;
+  }
+
+  function update({ room, game, mySecret, disconnectedNames = [] }) {
+    if (!room?.round || !game) return;
+
+    const round = room.round;
+    const isMyTurn = round.turnUid === me && !round.result && !round.paused;
+    const players = room.players || {};
+
+    renderScoreboard(room, game);
+    renderResult(room, game);
+
+    if (disconnectedNames.length > 0) {
+      pauseBanner.textContent = `Menunggu ${disconnectedNames.join(", ")} tersambung kembali… Permainan dijeda.`;
+      pauseBanner.hidden = false;
+    } else {
+      pauseBanner.hidden = true;
+    }
+
+    if (round.result) {
+      turnBanner.textContent = `Ronde ${round.number} selesai`;
+      turnBanner.className = "room-turn-banner";
+    } else if (round.turnUid === null) {
+      turnBanner.textContent = `Ronde ${round.number} • Semua pemain memilih bersamaan`;
+      turnBanner.className = "room-turn-banner room-turn-banner--active";
+    } else if (isMyTurn) {
+      turnBanner.textContent = `Ronde ${round.number} • Giliranmu!`;
+      turnBanner.className = "room-turn-banner room-turn-banner--mine";
+    } else {
+      const turnName = players[round.turnUid]?.name || "Lawan";
+      turnBanner.textContent = `Ronde ${round.number} • Giliran ${turnName}`;
+      turnBanner.className = "room-turn-banner";
+    }
+
+    // Jika ronde baru dimulai pada game berahasia, bersihkan secret lama
+    if (game.usesSecrets && lastRoundNumber !== null && lastRoundNumber !== round.number) {
+      clearSecret(code, me);
+    }
+    lastRoundNumber = round.number;
+
+    const ctx = {
+      state: round.state,
+      me,
+      players,
+      mySecret,
+      settings: room.settings || {},
+      isMyTurn,
+      async dispatch(action) {
+        actionError.hidden = true;
+        const res = await dispatchGameAction({ code, game, action, uid: me });
+        if (!res.ok) {
+          actionError.textContent = res.reason || "Gerakan tidak sah.";
+          actionError.hidden = false;
+        }
+        return res;
+      },
+      async saveSecret(data) {
+        await saveSecret(code, me, { ...data, roundNumber: round.number });
+      }
+    };
+
+    if (mountedGameId !== game.id) {
+      if (mountedGame && typeof mountedGame.unmount === "function") {
+        mountedGame.unmount();
+      }
+      boardContainer.replaceChildren();
+      mountedGameId = game.id;
+      mountedGame = game;
+      game.mount(boardContainer, ctx);
+    } else {
+      game.update(ctx);
+    }
+
+    // Pola penjawab / commit-reveal otomatis untuk game yang memakai secrets
+    if (
+      game.usesSecrets &&
+      typeof game.respond === "function" &&
+      !round.result &&
+      !round.paused &&
+      mySecret &&
+      mySecret.roundNumber === round.number
+    ) {
+      const autoAction = game.respond(round.state, mySecret, me);
+      if (autoAction) {
+        const key = `${round.number}:${JSON.stringify(autoAction)}`;
+        if (respondingKey !== key) {
+          respondingKey = key;
+          dispatchGameAction({ code, game, action: autoAction, uid: me }).catch(() => {
+            respondingKey = null;
+          });
+        }
+      }
+    }
+  }
+
+  function unmount() {
+    if (mountedGame && typeof mountedGame.unmount === "function") {
+      mountedGame.unmount();
+    }
+    mountedGame = null;
+    mountedGameId = null;
+  }
+
+  return { root, timerSlot, update, unmount };
+}

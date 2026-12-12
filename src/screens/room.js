@@ -3,12 +3,16 @@ import { appState } from "../app/state.js";
 import {
   subscribeRoom,
   startRound,
+  changeRoomGame,
   leaveRoom,
   isRoomExpired,
   MAX_ROOM_PLAYERS
 } from "../firebase/rooms.js";
+import { subscribeMySecret } from "../firebase/secrets.js";
 import { updateUserProfile } from "../firebase/auth.js";
-import { getGameById, getCapacityLabel } from "../games/index.js";
+import games, { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
+import { showConfirmDialog, showGamePickerDialog } from "../components/confirm-dialog.js";
+import { createPlayController } from "./room-play.js";
 
 function buildInviteLink(code) {
   const url = new URL(window.location.href);
@@ -22,16 +26,82 @@ export default function renderRoomScreen(container, { params, navigate }) {
   const me = appState.user?.uid;
 
   const page = el("main", { className: "shell-page" });
-  const body = el("div", { className: "stack" },
+  const body = el(
+    "div",
+    { className: "stack" },
     el("section", { className: "shell-card" }, el("p", { className: "muted", text: "Memuat room…" }))
   );
 
   page.append(body);
   container.appendChild(page);
 
+  let latestRoom = null;
+  let mySecret = null;
   let copyFeedbackTimer = null;
+  let activeMode = null;
+
+  async function handleChangeGame() {
+    if (!latestRoom) return;
+    const isOngoing =
+      latestRoom.status === "playing" && latestRoom.round && !latestRoom.round.result;
+
+    if (isOngoing) {
+      const ok = await showConfirmDialog({
+        title: "Ganti game?",
+        message: "Ronde ini akan dibatalkan. Lanjut?",
+        confirmLabel: "Ya, ganti game",
+        cancelLabel: "Batal",
+        danger: true
+      });
+      if (!ok) return;
+    }
+
+    const picked = await showGamePickerDialog({
+      games,
+      currentGameId: latestRoom.gameId,
+      playerCount: (latestRoom.playerOrder || []).length,
+      getCapacityLabel
+    });
+
+    if (picked) {
+      await changeRoomGame({
+        code,
+        gameId: picked.id,
+        settings: getDefaultSettings(picked)
+      });
+    }
+  }
+
+  async function handleLeave() {
+    const isOngoing =
+      latestRoom?.status === "playing" && latestRoom.round && !latestRoom.round.result;
+
+    if (isOngoing) {
+      const ok = await showConfirmDialog({
+        title: "Keluar dari room?",
+        message: "Ronde yang sedang berjalan akan dibatalkan. Lanjut keluar?",
+        confirmLabel: "Keluar",
+        cancelLabel: "Batal",
+        danger: true
+      });
+      if (!ok) return;
+    }
+
+    await leaveRoom({ code, uid: me });
+    if (appState.profile) appState.profile.activeRoom = null;
+    navigate("/home");
+  }
+
+  const playController = createPlayController({
+    code,
+    me,
+    onRequestChangeGame: handleChangeGame,
+    onRequestLeave: handleLeave
+  });
 
   function renderMissing(message) {
+    activeMode = "missing";
+    playController.unmount();
     body.replaceChildren(
       createTopbar({ navigate, showBack: true, backTo: "/home" }),
       el(
@@ -39,7 +109,9 @@ export default function renderRoomScreen(container, { params, navigate }) {
         { className: "shell-card stack" },
         el("h1", { text: `Room ${code}` }),
         el("p", { className: "muted", text: message }),
-        el("div", { className: "row" },
+        el(
+          "div",
+          { className: "row" },
           el("button", {
             className: "btn btn-primary",
             type: "button",
@@ -52,6 +124,9 @@ export default function renderRoomScreen(container, { params, navigate }) {
   }
 
   function renderLobby(room) {
+    activeMode = "lobby";
+    playController.unmount();
+
     const game = getGameById(room.gameId);
     const order = room.playerOrder || [];
     const players = room.players || {};
@@ -122,26 +197,27 @@ export default function renderRoomScreen(container, { params, navigate }) {
     });
     startBtn.disabled = !canStart;
 
-    const leaveBtn = el("button", {
-      className: "btn btn-danger",
-      type: "button",
-      text: "Keluar Room",
-      on: {
-        click: async () => {
-          leaveBtn.disabled = true;
-          await leaveRoom({ code, uid: me });
-          if (appState.profile) appState.profile.activeRoom = null;
-          navigate("/home");
-        }
-      }
-    });
-
     body.replaceChildren(
       el(
         "header",
         { className: "shell-topbar" },
         el("div", { className: "shell-brand", text: `🎲 Room ${code}` }),
-        el("div", { className: "row" }, leaveBtn)
+        el(
+          "div",
+          { className: "row" },
+          el("button", {
+            className: "btn btn-secondary",
+            type: "button",
+            text: "Ganti game",
+            on: { click: handleChangeGame }
+          }),
+          el("button", {
+            className: "btn btn-danger",
+            type: "button",
+            text: "Keluar Room",
+            on: { click: handleLeave }
+          })
+        )
       ),
       el(
         "section",
@@ -184,28 +260,43 @@ export default function renderRoomScreen(container, { params, navigate }) {
     );
   }
 
-  const unsubscribe = subscribeRoom(
+  function renderCurrent() {
+    const room = latestRoom;
+    if (!room || isRoomExpired(room)) {
+      if (appState.profile?.activeRoom === code) {
+        appState.profile.activeRoom = null;
+        updateUserProfile(me, { activeRoom: null }).catch(() => {});
+      }
+      renderMissing("Room ini sudah tidak aktif atau kedaluwarsa.");
+      return;
+    }
+
+    if (!(room.playerOrder || []).includes(me)) {
+      if (appState.profile?.activeRoom === code) {
+        appState.profile.activeRoom = null;
+        updateUserProfile(me, { activeRoom: null }).catch(() => {});
+      }
+      renderMissing("Kamu tidak lagi terdaftar di room ini.");
+      return;
+    }
+
+    const game = getGameById(room.gameId);
+    if (room.status === "playing" && room.round && game) {
+      if (activeMode !== "playing") {
+        activeMode = "playing";
+        body.replaceChildren(playController.root);
+      }
+      playController.update({ room, game, mySecret });
+    } else {
+      renderLobby(room);
+    }
+  }
+
+  const unsubRoom = subscribeRoom(
     code,
     (room) => {
-      if (!room || isRoomExpired(room)) {
-        if (appState.profile?.activeRoom === code) {
-          appState.profile.activeRoom = null;
-          updateUserProfile(me, { activeRoom: null }).catch(() => {});
-        }
-        renderMissing("Room ini sudah tidak aktif atau kedaluwarsa.");
-        return;
-      }
-
-      if (!(room.playerOrder || []).includes(me)) {
-        if (appState.profile?.activeRoom === code) {
-          appState.profile.activeRoom = null;
-          updateUserProfile(me, { activeRoom: null }).catch(() => {});
-        }
-        renderMissing("Kamu tidak lagi terdaftar di room ini.");
-        return;
-      }
-
-      renderLobby(room);
+      latestRoom = room;
+      renderCurrent();
     },
     (err) => {
       console.error("Gagal mendengarkan room:", err);
@@ -213,8 +304,17 @@ export default function renderRoomScreen(container, { params, navigate }) {
     }
   );
 
+  const unsubSecret = subscribeMySecret(code, me, (secret) => {
+    mySecret = secret;
+    if (latestRoom && activeMode === "playing") {
+      renderCurrent();
+    }
+  });
+
   return () => {
     clearTimeout(copyFeedbackTimer);
-    unsubscribe();
+    playController.unmount();
+    unsubRoom();
+    unsubSecret();
   };
 }

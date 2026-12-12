@@ -373,6 +373,111 @@ a:focus-visible {
   flex: 1;
 }
 
+/* Arena bermain & papan skor */
+.room-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.score-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--shell-surface);
+  border: 2px solid var(--shell-border);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.room-turn-banner {
+  text-align: center;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--shell-border);
+  background: var(--shell-surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.room-turn-banner--mine {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.room-turn-banner--active {
+  background: var(--color-secondary);
+  color: var(--color-secondary-text);
+}
+
+.room-board-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Modal konfirmasi & pemilih game */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 26, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 440px;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.modal-actions {
+  justify-content: flex-end;
+}
+
+.game-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--shell-border);
+  background: var(--shell-surface);
+  cursor: pointer;
+}
+
+.game-picker-item--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--shell-surface-muted);
+}
+
+.game-picker-item__icon {
+  font-size: 1.6rem;
+}
+
+.game-picker-item__meta {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Responsif HP kecil (360px - 480px) */
 @media (max-width: 480px) {
   .shell-page {
