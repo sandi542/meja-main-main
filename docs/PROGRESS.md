@@ -58,7 +58,15 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [ ] Pembersihan room lama otomatis
 
 ## Masalah terbuka
-(belum ada)
+Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ada file tes, keluar kode 0 berkat `passWithNoTests`), `npm run build` berhasil. Tidak ada file rahasia di Git (`firestore-debug.log` dan `dist/` ada di disk tetapi diabaikan `.gitignore`; `apiKey` di `src/firebase/config.js` memang publik dan diizinkan). Temuan:
+
+1. **[Sedang] Panduan Firebase untuk pemilik belum ada.** Tugas Fase 0 nomor 3 ditandai `[x]`, tetapi tidak ada dokumen langkah demi langkah (membuat proyek Firebase, mengaktifkan Google Sign-In dan Firestore, menyalin konfigurasi web). `README.md` tidak memuatnya dan Log tidak mencatat tugas itu. Perlu ditulis (misalnya di `README.md`) atau tanda `[x]` dikoreksi.
+2. **[Sedang] Pesan commit `8293c4c` "base awal" melanggar aturan Git.** Pesannya tidak jelas dan commit itu mencampur beberapa hal: `firebase.json`, `firestore.rules`, `firestore.indexes.json`, `src/firebase/init.js`, dan perubahan `src/main.js`. Seharusnya satu tugas satu commit dengan pesan Indonesia yang jelas. Jangan ditulis ulang (riwayat sudah ada); cukup diperhatikan untuk commit berikutnya.
+3. **[Rendah] `scripts/dev-all.mjs` mungkin tidak mematikan proses anak di Windows.** Dengan `shell: true`, `child.kill()` hanya mematikan cmd pembungkus sehingga Vite atau emulator bisa tetap berjalan di latar dan port 5173/8080/9099 tetap terpakai. Belum diuji. Cek setelah `Ctrl + C` apakah port masih terpakai. Karena skrip ini dilindungi dari penulisan ulang oleh peninjau, perbaikan diserahkan ke agent berikutnya.
+4. **[Rendah] Papan progres tidak pernah memakai penanda `[~] (Agent)`.** Aturan dua agent di `AGENTS.md` meminta penanda sebelum mulai mengerjakan tugas. Tidak berbahaya saat ini, tetapi mulai Fase 1 wajib dipakai.
+5. **[Rendah] Tidak ada pembuktian "dicoba di browser" untuk Fase 0.** Syarat "Selesai berarti" butir 3 dan 4 (dicoba terhubung ke emulator, dicek di lebar 390px dan laptop) tidak tercatat di Log. Log hanya menyebut emulator berhasil dijalankan. Peninjau tidak menjalankan browser, jadi belum terverifikasi bahwa `src/main.js` benar-benar tersambung ke emulator.
+6. **[Info] Peringatan build: bundel JS 532 kB (di atas 500 kB).** Sebagian besar dari Firebase SDK yang sudah diimpor di `src/main.js`. Belum perlu ditangani; pertimbangkan impor dinamis nanti agar halaman login ringan.
+7. **[Info] `firestore.rules` masih menolak semua akses (`if false`).** Sesuai rencana Fase 0, tetapi Fase 1 harus menggantinya sebelum login dan room bisa berjalan, lalu memperbarui `docs/SPEC.md` bagian 10 jika struktur data berubah.
 
 ## Log
 | Tanggal | Agent | Catatan |
