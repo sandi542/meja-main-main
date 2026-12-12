@@ -53,7 +53,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 ## Fase 4 — Rilis
 - [x] (Claude) Tinjauan Security Rules final
 - [x] (Claude) Preview channel untuk uji coba bersama teman
-- [ ] Deploy ke Firebase Hosting (atas perintah pemilik)
+- [x] (Claude) Deploy ke Firebase Hosting (atas perintah pemilik)
 
 ## Fase 5 — Nanti
 - [ ] Template Minimalis Modern
@@ -185,3 +185,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-12 | Claude | Perbaiki aturan `coopScore` match (#51) agar riwayat Would You Rather tidak ditolak; tambah uji match coop di `scripts/test-rules.mjs` (lulus). Proyek Firebase `meja-main-main` sudah dicek: database, aplikasi web, dan situs Hosting siap. |
 | 2026-12-12 | Claude | Atas izin pemilik: deploy `firestore.rules` dan `firestore.indexes.json` ke proyek `meja-main-main`, lalu preview channel `preview` (berlaku sampai 2026-12-19): https://meja-main-main--preview-czzaqnnx.web.app. Versi utama `meja-main-main.web.app` belum di-deploy. Perlu dicek pemilik: status kedua indeks Enabled, login Google di tautan preview. |
 | 2026-12-12 | Claude | Login gagal di HP pada tautan preview. Dicek: domain preview sudah diizinkan dan login Google aktif. Pesan galat login (`src/screens/login.js`) kini menjelaskan penyebab per kode (pop-up diblokir, browser dalam aplikasi chat, koneksi) dan menampilkan kodenya. Belum di-deploy ulang ke preview. |
+| 2026-12-13 | Claude | Atas perintah pemilik: deploy Hosting ke alamat utama https://meja-main-main.web.app (aturan dan indeks tidak berubah sejak deploy sebelumnya). 96 tes lulus, build berhasil, halaman merespons 200. Pemilik sudah menguji preview bersama teman dan semuanya lancar. Fase 4 selesai. |
