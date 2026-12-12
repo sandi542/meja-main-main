@@ -42,7 +42,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] Pemberitahuan kehadiran pemain: toast saat pemain bergabung, keluar, terputus, tersambung kembali, dan dikeluarkan (`src/components/presence-toast.js`, membandingkan keadaan room sebelum/sesudah)
 - [x] Kerangka animasi pengungkapan hasil: penahan hasil di `room-play.js` (`ctx.revealing`, `skipReveal`, `revealMs`), papan skor dan tombol hasil ditahan, versi `prefers-reduced-motion`, lewati dengan sentuhan
 - [x] Animasi hasil untuk game yang sudah ada: Suit (hitungan 3 ketukan + adu tangan), Tic-Tac-Toe dan Empat Sejajar (garis/koin menyala), seri, konfeti pemenang
-- [ ] Tebak Angka (pola penjawab, timer, papan 1–100)
+- [x] Tebak Angka (pola penjawab, timer, papan 1–100)
 - [ ] Kartu Memori
 - [ ] Urutan Angka
 - [ ] Hangman Duel (pola penjawab, balon)
@@ -145,3 +145,4 @@ Hasil tinjauan Fase 2 (Claude, peninjau, 2026-12-12; pencatatan `matches` dan La
 | 2026-12-12 | Claude | Pemberitahuan kehadiran pemain: `src/app/presence-diff.js` (fungsi murni + tes), `src/components/presence-toast.js`, `src/styles/presence-toast.css`, dipasang di `room.js`. Belum dicoba di browser dua jendela. |
 | 2026-12-12 | Claude | Kerangka animasi pengungkapan: `src/components/reveal-gate.js` (+tes), dipasang di `room-play.js` (`ctx.revealing`, `ctx.skipReveal`, sentuh papan untuk melewati, skor/hasil ditahan; ronde yang sudah selesai saat dibuka tidak ditahan). Belum ada animasi per game; game lama tampil seperti biasa selama jeda ±2 dtk. `room-play.js` kini ±303 baris. |
 | 2026-12-12 | Claude | Animasi hasil game lama: Suit (3 ketukan lalu tangan terbuka, `revealMs` 2400), Tic-Tac-Toe dan Empat Sejajar (garis/koin berkedip, seri bergetar, `revealMs` 1800), konfeti pemenang (`src/components/confetti.js`), versi `prefers-reduced-motion`. Belum dicoba di browser dua jendela; `room-play.js` ±311 baris (perlu dipecah). |
+| 2026-12-12 | Claude | Game Tebak Angka (`src/games/tebak-angka/`): tahap kunci angka rahasia, pola penjawab (`respond`), papan 1–100 dengan coretan, riwayat tebakan, animasi kartu rahasia terbalik. 6 tes logika. Belum dicoba di browser dua jendela. Waktu habis saat tebakan menunggu jawaban tidak menghanguskan giliran (disengaja: lawan harus online menjawab). |

@@ -1,0 +1,121 @@
+/* Nuansa Tebak Angka: kalender sobek, rentang mustahil dicoret */
+.game-tebak-angka {
+  width: 100%;
+  max-width: 440px;
+  padding: 16px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background: #fffdf5;
+  color: #242130;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-tebak-angka__hint {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-tebak-angka__form {
+  display: flex;
+  gap: 8px;
+}
+
+.game-tebak-angka__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 3px solid #2c2740;
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.3rem;
+  text-align: center;
+  background: #ffffff;
+  color: #242130;
+}
+
+.game-tebak-angka__btn {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 3px solid #2c2740;
+  background: #fde047;
+  color: #242130;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #2c2740;
+  cursor: pointer;
+}
+
+.game-tebak-angka__btn:disabled { opacity: 0.5; }
+
+.game-tebak-angka__board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 2.5px solid #2c2740;
+  background: #ffffff;
+}
+
+.game-tebak-angka__num {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 0;
+  border-radius: 6px;
+  background: #fef3c7;
+}
+
+.game-tebak-angka__num--out {
+  background: transparent;
+  color: #a39ab8;
+  text-decoration: line-through;
+}
+
+.game-tebak-angka__history {
+  margin: 0;
+  padding-left: 22px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-weight: 600;
+}
+
+.game-tebak-angka__empty { list-style: none; margin-left: -22px; color: #615c74; }
+
+.game-tebak-angka__secret {
+  text-align: center;
+  padding: 16px;
+  border-radius: 18px;
+  border: 3px solid #2c2740;
+  background: #fde047;
+}
+
+.game-tebak-angka__secret-label { font-weight: 700; }
+
+.game-tebak-angka__secret-num {
+  font-family: "Fredoka", sans-serif;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.game-tebak-angka__secret--flip {
+  animation: game-tebak-angka-flip 1.2s ease-in-out;
+}
+
+@keyframes game-tebak-angka-flip {
+  0% { transform: rotateY(0) scale(1); }
+  40% { transform: rotateY(90deg) scale(1.1); }
+  60% { transform: rotateY(90deg) scale(1.1); }
+  100% { transform: rotateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tebak-angka__secret--flip { animation: none; }
+}

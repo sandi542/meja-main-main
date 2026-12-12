@@ -3,8 +3,9 @@
 import ticTacToe from "./tic-tac-toe/index.js";
 import empatSejajar from "./empat-sejajar/index.js";
 import suit from "./suit/index.js";
+import tebakAngka from "./tebak-angka/index.js";
 
-const games = [ticTacToe, empatSejajar, suit];
+const games = [ticTacToe, empatSejajar, suit, tebakAngka];
 
 export default games;
 
