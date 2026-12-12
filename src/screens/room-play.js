@@ -3,6 +3,7 @@ import { appState } from "../app/state.js";
 import { dispatchGameAction, handleTurnTimeout } from "../firebase/rounds.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
 import { createResultPanel } from "./room-result.js";
+import { makeResponseKey } from "../app/auto-respond.js";
 import { recordMatch } from "../firebase/matches.js";
 import { createTurnTimer } from "../components/turn-timer.js";
 import { createTurnNotifier } from "../components/turn-popup.js";
@@ -169,7 +170,8 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       turnBanner.textContent = `Ronde ${round.number} selesai`;
       turnBanner.className = "room-turn-banner";
     } else if (round.turnUid === null) {
-      turnBanner.textContent = `Ronde ${round.number} • Semua pemain memilih bersamaan`;
+      const label = game.turnLabel?.(round.state, me, players) || "Semua pemain memilih bersamaan";
+      turnBanner.textContent = `Ronde ${round.number} • ${label}`;
       turnBanner.className = "room-turn-banner room-turn-banner--active";
     } else if (isMyTurn) {
       turnBanner.textContent = `Ronde ${round.number} • Giliranmu!`;
@@ -235,7 +237,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       if (autoAction) {
         // State ikut masuk kunci: jawaban yang sama persis (misalnya "Lebih tinggi" dua kali
         // dalam satu ronde) tetap harus terkirim untuk tebakan yang berbeda.
-        const key = `${game.id}:${round.number}:${JSON.stringify(autoAction)}:${JSON.stringify(round.state)}`;
+        const key = makeResponseKey(game.id, round.number, autoAction, round.state);
         if (respondingKey !== key) {
           respondingKey = key;
           dispatchGameAction({ code, game, action: autoAction, uid: me })

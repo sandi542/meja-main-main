@@ -191,9 +191,9 @@ export default function renderRoomScreen(container, { params, navigate }) {
     code,
     uid: me,
     getRoom: () => latestRoom,
-    onPresenceChange(names) {
+    onPresenceChange(names, entries) {
       disconnectedNames = names;
-      presenceToast.updateDisconnected(names);
+      presenceToast.updateDisconnected(entries || []);
       if (latestRoom && activeMode === "playing") {
         renderCurrent();
       }

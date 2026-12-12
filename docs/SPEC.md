@@ -248,7 +248,7 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 | 4 | Tebak Angka | `tebak-angka` | ya, bisa diatur | angka rahasia |
 | 5 | Tebak Kapal | `tebak-kapal` | opsional | posisi kapal |
 | 6 | Hangman Duel | `hangman-duel` | opsional | kata rahasia |
-| 7 | Kartu Memori | `kartu-memori` | opsional | susunan kartu* |
+| 7 | Kartu Memori | `kartu-memori` | – | susunan kartu* |
 | 8 | Urutan Angka | `urutan-angka` | opsional | susunan kartu* |
 | 9 | Seberapa Kenal Aku | `kenal-aku` | – | jawaban |
 | 10 | Would You Rather | `would-you-rather` | – | pilihan |

@@ -92,7 +92,7 @@ export function startPresenceMonitor({ code, uid, getRoom, onPresenceChange }) {
     }
 
     if (typeof onPresenceChange === "function") {
-      onPresenceChange(disconnected.map((d) => d.name));
+      onPresenceChange(disconnected.map((d) => d.name), disconnected);
     }
   }, 5000);
 

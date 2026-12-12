@@ -55,7 +55,8 @@ src/
   app/                     router layar, state aplikasi, utilitas umum
   firebase/                init, auth, rooms, rounds, secrets, matches, presence, clock
   screens/                 login, home, game-detail, join, room, history, settings
-  components/              turn-popup, reactions, sticker-panel, turn-timer, confirm-dialog
+  components/              turn-popup, reactions, sticker-panel, turn-timer, confirm-dialog,
+                           presence-toast, reveal-gate, confetti
   games/
     index.js               registry: daftar semua game
     _template/             contoh kosong untuk game baru
@@ -68,6 +69,8 @@ src/
       assets/              gambar khusus game ini
   styles/
     base.css               reset dan aturan umum
+    home.css, room.css, overlays.css, responsive.css, history.css,
+    presence-toast.css, confetti.css   gaya per bagian (diimpor di src/main.js)
     shell-light.css        token warna shell mode terang
     shell-dark.css         token warna shell mode gelap
     templates/ceria.css    token template Ceria
@@ -112,6 +115,7 @@ export default {
   onTimeout(state) { /* return state baru saat waktu giliran habis */ },
   revealMs: 2000,                  // lama animasi pengungkapan hasil (1000–3000), lihat SPEC 6.6
 
+  turnLabel?(state, me, players) { /* teks banner saat getTurn null, atau null untuk teks bawaan */ },
   isWaiting?(state) { /* true jika sedang menunggu jawaban lawan: batas waktu giliran tidak berjalan */ },
 
   // ---- hanya untuk game dengan rahasia ----

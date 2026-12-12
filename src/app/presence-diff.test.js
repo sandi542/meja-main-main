@@ -44,8 +44,16 @@ describe("diffRoomPresence", () => {
 
 describe("diffDisconnected", () => {
   it("melaporkan terputus dan tersambung kembali", () => {
-    expect(diffDisconnected([], ["Budi"])).toEqual(["Budi terputus. Menunggu tersambung kembali…"]);
-    expect(diffDisconnected(["Budi"], [])).toEqual(["Budi tersambung kembali."]);
-    expect(diffDisconnected(["Budi"], ["Budi"])).toEqual([]);
+    const budi = { uid: "u1", name: "Budi" };
+    expect(diffDisconnected([], [budi])).toEqual(["Budi terputus. Menunggu tersambung kembali…"]);
+    expect(diffDisconnected([budi], [])).toEqual(["Budi tersambung kembali."]);
+    expect(diffDisconnected([budi], [budi])).toEqual([]);
+  });
+
+  it("tidak tertukar untuk dua pemain bernama sama", () => {
+    const a = { uid: "u1", name: "Budi" };
+    const b = { uid: "u2", name: "Budi" };
+    expect(diffDisconnected([a], [a, b])).toEqual(["Budi terputus. Menunggu tersambung kembali…"]);
+    expect(diffDisconnected([a, b], [a])).toEqual(["Budi tersambung kembali."]);
   });
 });

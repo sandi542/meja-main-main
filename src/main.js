@@ -2,6 +2,10 @@ import "./styles/shell-light.css";
 import "./styles/shell-dark.css";
 import "./styles/templates/ceria.css";
 import "./styles/base.css";
+import "./styles/home.css";
+import "./styles/room.css";
+import "./styles/overlays.css";
+import "./styles/responsive.css";
 import "./styles/presence-toast.css";
 import "./styles/confetti.css";
 

@@ -173,3 +173,7 @@ export function getResult(state) {
 export function isWaiting(state) {
   return state.pending !== null;
 }
+
+export function turnLabel(state) {
+  return state.phase === "setup" ? "Semua pemain menyusun kapal" : null;
+}

@@ -37,15 +37,15 @@ export function createPresenceToast() {
       lastSeenMs: (r, uid) => toMillis(r.players?.[uid]?.lastSeen) || 0
     });
     // Pemain yang sudah keluar tidak perlu dilaporkan "tersambung kembali"
-    const stillHere = new Set((room.playerOrder || []).map((uid) => room.players?.[uid]?.name));
-    prevDisconnected = prevDisconnected.filter((name) => stillHere.has(name));
+    const stillHere = new Set(room.playerOrder || []);
+    prevDisconnected = prevDisconnected.filter((p) => stillHere.has(p.uid));
     prevRoom = room;
     messages.forEach(show);
   }
 
-  function updateDisconnected(names) {
-    const messages = diffDisconnected(prevDisconnected, names);
-    prevDisconnected = names.slice();
+  function updateDisconnected(entries) {
+    const messages = diffDisconnected(prevDisconnected, entries);
+    prevDisconnected = entries.map((p) => ({ uid: p.uid, name: p.name }));
     messages.forEach(show);
   }
 

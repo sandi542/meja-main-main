@@ -206,3 +206,13 @@ export function getResult(state) {
 export function isWaiting(state) {
   return state.pending !== null;
 }
+
+// Teks banner saat tidak ada giliran tunggal (lihat room-play.js).
+export function turnLabel(state, me, players) {
+  if (state.phase === "setup") {
+    const uid = setterUid(state);
+    return uid === me ? "Buat kata rahasiamu" : `${players?.[uid]?.name || "Lawan"} sedang membuat kata`;
+  }
+  if (state.phase === "needword") return "Nyawa habis, kata dibuka";
+  return null;
+}

@@ -133,3 +133,7 @@ export function possibleRange(state, uid) {
 export function isWaiting(state) {
   return state.pending !== null && state.pending !== undefined;
 }
+
+export function turnLabel(state) {
+  return state.phase === "setup" ? "Semua pemain memilih angka rahasia" : null;
+}

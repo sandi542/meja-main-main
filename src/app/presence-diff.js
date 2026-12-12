@@ -40,14 +40,17 @@ export function diffRoomPresence(prev, next, myUid, { nowMs = 0, lastSeenMs = ()
   return messages;
 }
 
-// Perubahan daftar nama pemain yang sedang terputus (dari pemantau kehadiran).
-export function diffDisconnected(prevNames, nextNames) {
+// Perubahan daftar pemain yang sedang terputus ({ uid, name }), dibandingkan lewat uid
+// agar dua pemain bernama sama tidak tertukar.
+export function diffDisconnected(prev, next) {
+  const prevIds = new Set(prev.map((p) => p.uid));
+  const nextIds = new Set(next.map((p) => p.uid));
   const messages = [];
-  for (const name of nextNames) {
-    if (!prevNames.includes(name)) messages.push(`${name} terputus. Menunggu tersambung kembali…`);
+  for (const p of next) {
+    if (!prevIds.has(p.uid)) messages.push(`${p.name} terputus. Menunggu tersambung kembali…`);
   }
-  for (const name of prevNames) {
-    if (!nextNames.includes(name)) messages.push(`${name} tersambung kembali.`);
+  for (const p of prev) {
+    if (!nextIds.has(p.uid)) messages.push(`${p.name} tersambung kembali.`);
   }
   return messages;
 }

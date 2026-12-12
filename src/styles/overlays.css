@@ -1,0 +1,172 @@
+/* Reaksi mengambang & panel stiker */
+.reactions-widget {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 800;
+}
+
+.reactions-panel {
+  width: min(320px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reactions-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.reactions-quick-btn {
+  font-size: 0.9rem;
+  padding: 8px 10px;
+}
+
+.reactions-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.reactions-sticker-btn {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--shell-border-soft);
+  background: var(--shell-surface-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reactions-sticker-btn:hover {
+  border-color: var(--shell-border);
+}
+
+.reactions-float-layer {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 900;
+}
+
+.reaction-bubble {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 18px;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--shell-border);
+  background: var(--shell-surface);
+  box-shadow: 0 6px 0 var(--shell-shadow-hard);
+  animation: reaction-float 2.5s ease-out forwards;
+}
+
+.reaction-bubble__sender {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--sender-color, var(--color-primary));
+}
+
+.reaction-bubble__text {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.reaction-bubble__sticker {
+  width: 72px;
+  height: 72px;
+}
+
+@keyframes reaction-float {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-24px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-44px) scale(0.95);
+  }
+}
+
+/* Modal konfirmasi & pemilih game */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 26, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 440px;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.modal-actions {
+  justify-content: flex-end;
+}
+
+.game-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--shell-border);
+  background: var(--shell-surface);
+  cursor: pointer;
+}
+
+.game-picker-item--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--shell-surface-muted);
+}
+
+.game-picker-item__icon {
+  font-size: 1.6rem;
+}
+
+.game-picker-item__meta {
+  display: flex;
+  flex-direction: column;
+}

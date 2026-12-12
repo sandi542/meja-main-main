@@ -122,3 +122,13 @@ describe("Hangman Duel: isWaiting", () => {
     expect(isWaiting(applyAction(s, { type: "guess", letter: "A" }, "b"))).toBe(true);
   });
 });
+
+describe("Hangman Duel: turnLabel", () => {
+  it("memberi teks banner sesuai tahap", async () => {
+    const { turnLabel } = await import("./logic.js");
+    const s = start();
+    expect(turnLabel(s, "a", {})).toBe("Buat kata rahasiamu");
+    expect(turnLabel(s, "b", { a: { name: "Ani" } })).toBe("Ani sedang membuat kata");
+    expect(turnLabel(applyAction(s, { type: "lock", length: 3 }, "a"), "a", {})).toBeNull();
+  });
+});

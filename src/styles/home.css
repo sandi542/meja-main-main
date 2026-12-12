@@ -1,0 +1,48 @@
+/* Grid kartu game di Beranda */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  text-align: left;
+  width: 100%;
+  background: var(--shell-surface);
+  border: var(--border-width) solid var(--shell-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-lg);
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.game-card:hover {
+  transform: translateY(-2px);
+}
+
+.game-card:active {
+  transform: translateY(var(--btn-depth));
+  box-shadow: 0 0 0 var(--shell-shadow-hard);
+}
+
+.game-card__icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.game-card__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.game-card__desc {
+  font-size: 0.95rem;
+  color: var(--shell-text-muted);
+  flex: 1;
+}
