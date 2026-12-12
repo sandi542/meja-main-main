@@ -1,0 +1,7 @@
+/* Semua selector wajib diawali .game-template agar tidak mengganggu game lain */
+.game-template {
+  padding: 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #242130;
+}

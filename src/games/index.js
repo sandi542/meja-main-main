@@ -1,5 +1,5 @@
 // Registry daftar semua game yang tersedia.
-// Tambahkan satu baris impor dan masukkan ke array ini saat menambah game baru.
+// Untuk menambah game baru, cukup impor modul game dan masukkan ke array `games`.
 
 const games = [];
 
@@ -7,4 +7,19 @@ export default games;
 
 export function getGameById(id) {
   return games.find((game) => game.id === id) || null;
+}
+
+export function getCapacityLabel(game) {
+  if (game.minPlayers === game.maxPlayers) {
+    return `${game.minPlayers} pemain`;
+  }
+  return `${game.minPlayers}–${game.maxPlayers} pemain`;
+}
+
+export function getDefaultSettings(game) {
+  const result = {};
+  for (const item of game.settings || []) {
+    result[item.key] = item.default;
+  }
+  return result;
 }
