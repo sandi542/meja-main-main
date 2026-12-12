@@ -52,7 +52,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 
 ## Fase 4 — Rilis
 - [x] (Claude) Tinjauan Security Rules final
-- [ ] Preview channel untuk uji coba bersama teman
+- [x] (Claude) Preview channel untuk uji coba bersama teman
 - [ ] Deploy ke Firebase Hosting (atas perintah pemilik)
 
 ## Fase 5 — Nanti
@@ -105,7 +105,7 @@ Hasil tinjauan Fase 2 (Claude, peninjau, 2026-12-12; pencatatan `matches` dan La
 30. ~~**[Sedang] Laman Riwayat membaca semua pertandingan setiap dibuka.**~~ (Teratasi 2026-12-12: statistik dibaca dari maksimal 200 pertandingan terbaru per filter (`HISTORY_MAX`), daftar 20 per halaman dipotong dari data yang sama, hasil disimpan per filter selama layar terbuka. `docs/SPEC.md` 7.2 diperbarui. Batas 7 hari tidak dipilih karena merusak rekor jangka panjang dan head-to-head.)
 31. ~~**[Rendah] Balapan data saat filter diganti cepat.**~~ (Teratasi 2026-12-12: nomor permintaan mengabaikan hasil usang; pesan galat dibedakan (indeks belum siap, izin, koneksi) dengan tombol "Coba lagi".)
 32. **[Rendah] (Teratasi 2026-12-12: percobaan ulang saat gagal dan `getDoc` sia-sia dihapus.) Pencatatan tidak diulang jika gagal.** Di `room-play.js`, `recordedMatchKey` diisi sebelum `recordMatch()` selesai, sehingga galat jaringan membuat ronde itu tidak dicatat oleh klien tersebut sampai ronde lain (dan jika kedua klien gagal, hilang selamanya). Kosongkan `recordedMatchKey` pada `.catch`. Pemeriksaan `getDoc` sebelum `setDoc` di `matches.js` juga selalu ditolak aturan untuk dokumen yang belum ada (aturan baca memakai `resource.data`), jadi hanya menambah satu permintaan sia-sia; cukup andalkan `setDoc` dan tangkap `permission-denied`.
-33. **[Rendah] Indeks belum terpasang di produksi.** `firestore.indexes.json` sudah benar untuk dua kueri, tetapi emulator tidak memerlukan indeks sehingga kegagalan baru terlihat setelah rilis. Tambahkan langkah `firebase deploy --only firestore:indexes` (atas perintah pemilik) ke tugas "Deploy" di Fase 4 dan tunggu indeks berstatus siap sebelum mencoba Riwayat.
+33. ~~**[Rendah] Indeks belum terpasang di produksi.**~~ (Teratasi 2026-12-12: aturan dan indeks di-deploy atas izin pemilik.) `firestore.indexes.json` sudah benar untuk dua kueri, tetapi emulator tidak memerlukan indeks sehingga kegagalan baru terlihat setelah rilis. Tambahkan langkah `firebase deploy --only firestore:indexes` (atas perintah pemilik) ke tugas "Deploy" di Fase 4 dan tunggu indeks berstatus siap sebelum mencoba Riwayat.
 34. ~~**[Rendah] Berkas melebihi 300 baris**~~ (Teratasi 2026-12-12: `history.js` kini 123 baris; bagian tampilan dipindah ke `src/screens/history-sections.js`.)
 35. ~~**[Info] Skrip uji aturan belum jadi perintah `npm`.**~~ (Teratasi 2026-12-12: ditambah `npm run test:rules` dan dicatat di `README.md`; kode room uji dibuat acak.)
 36. ~~**[Info] Belum ada tes untuk `matches.js`.**~~ (Teratasi 2026-12-12: logika dipisah ke `src/app/match-payload.js` dan dites (`buildMatchId`, `buildMatchPayload`).)
@@ -183,3 +183,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-12 | Claude | Rapikan navbar di HP (≤480px) di `src/styles/responsive.css`: merek di baris sendiri, tiga tombol menu dibagi rata, tinggi minimal 44px. Sudah dicoba pemilik di browser lebar 390px dan lulus. |
 | 2026-12-12 | Claude | Tinjauan Security Rules final (Fase 4): perbaiki bentrok ID match saat kode room dipakai ulang (#46, `createRoom` melanjutkan `roundCounter`), secret hanya untuk anggota (#47), larang daftar room (#48), batasi field/nilai room dan match (#49). `scripts/test-rules.mjs` ditambah 11 uji penolakan dan 1 uji jalur sah; lulus di emulator, 96 tes lulus, build berhasil. Belum dicoba lewat aplikasi di browser: buat room, gabung, main satu ronde sampai hasil, lalu buka Riwayat. |
 | 2026-12-12 | Claude | Perbaiki aturan `coopScore` match (#51) agar riwayat Would You Rather tidak ditolak; tambah uji match coop di `scripts/test-rules.mjs` (lulus). Proyek Firebase `meja-main-main` sudah dicek: database, aplikasi web, dan situs Hosting siap. |
+| 2026-12-12 | Claude | Atas izin pemilik: deploy `firestore.rules` dan `firestore.indexes.json` ke proyek `meja-main-main`, lalu preview channel `preview` (berlaku sampai 2026-12-19): https://meja-main-main--preview-czzaqnnx.web.app. Versi utama `meja-main-main.web.app` belum di-deploy. Perlu dicek pemilik: status kedua indeks Enabled, login Google di tautan preview. |
