@@ -1,0 +1,95 @@
+/* Nuansa Kartu Memori: meja kayu, kartu bergambar hewan lucu */
+.game-kartu-memori {
+  width: 100%;
+  max-width: 440px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background: linear-gradient(180deg, #d9a066 0%, #b97a3f 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-kartu-memori__score {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.game-kartu-memori__chip {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 2.5px solid #2c2740;
+  background: #ffffff;
+  color: #242130;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.game-kartu-memori__chip--p0 { background: #fecaca; }
+.game-kartu-memori__chip--p1 { background: #bfdbfe; }
+.game-kartu-memori__chip.is-turn { outline: 3px solid #fde047; }
+
+.game-kartu-memori__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
+  gap: 6px;
+}
+
+.game-kartu-memori__card {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 12px;
+  border: 2.5px solid #2c2740;
+  background: repeating-linear-gradient(45deg, #7c3aed, #7c3aed 6px, #a78bfa 6px, #a78bfa 12px);
+  font-size: clamp(1.2rem, 7vw, 2rem);
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.game-kartu-memori__card:disabled { cursor: default; }
+
+.game-kartu-memori__card--up {
+  background: #ffffff;
+  animation: game-kartu-memori-flip 0.25s ease-out;
+}
+
+.game-kartu-memori__card--p0 { background: #fecaca; }
+.game-kartu-memori__card--p1 { background: #bfdbfe; }
+.game-kartu-memori__card--miss { background: #fde68a; }
+
+.game-kartu-memori__card--pulse {
+  animation: game-kartu-memori-pulse 0.45s ease-in-out infinite alternate;
+}
+
+.game-kartu-memori__grid--shake {
+  animation: game-kartu-memori-shake 0.4s ease-in-out 2;
+}
+
+@keyframes game-kartu-memori-flip {
+  from { transform: rotateY(90deg); }
+  to { transform: rotateY(0); }
+}
+
+@keyframes game-kartu-memori-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+@keyframes game-kartu-memori-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-kartu-memori__card--up,
+  .game-kartu-memori__card--pulse,
+  .game-kartu-memori__grid--shake { animation: none; }
+}

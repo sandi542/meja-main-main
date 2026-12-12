@@ -43,7 +43,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] Kerangka animasi pengungkapan hasil: penahan hasil di `room-play.js` (`ctx.revealing`, `skipReveal`, `revealMs`), papan skor dan tombol hasil ditahan, versi `prefers-reduced-motion`, lewati dengan sentuhan
 - [x] Animasi hasil untuk game yang sudah ada: Suit (hitungan 3 ketukan + adu tangan), Tic-Tac-Toe dan Empat Sejajar (garis/koin menyala), seri, konfeti pemenang
 - [x] Tebak Angka (pola penjawab, timer, papan 1–100)
-- [ ] Kartu Memori
+- [x] Kartu Memori
 - [ ] Urutan Angka
 - [ ] Hangman Duel (pola penjawab, balon)
 - [ ] Would You Rather + bank soal awal (minimal 30)
@@ -147,3 +147,4 @@ Hasil tinjauan Fase 2 (Claude, peninjau, 2026-12-12; pencatatan `matches` dan La
 | 2026-12-12 | Claude | Animasi hasil game lama: Suit (3 ketukan lalu tangan terbuka, `revealMs` 2400), Tic-Tac-Toe dan Empat Sejajar (garis/koin berkedip, seri bergetar, `revealMs` 1800), konfeti pemenang (`src/components/confetti.js`), versi `prefers-reduced-motion`. Belum dicoba di browser dua jendela; `room-play.js` ±311 baris (perlu dipecah). |
 | 2026-12-12 | Claude | Game Tebak Angka (`src/games/tebak-angka/`): tahap kunci angka rahasia, pola penjawab (`respond`), papan 1–100 dengan coretan, riwayat tebakan, animasi kartu rahasia terbalik. 6 tes logika. Belum dicoba di browser dua jendela. Waktu habis saat tebakan menunggu jawaban tidak menghanguskan giliran (disengaja: lawan harus online menjawab). |
 | 2026-12-12 | Claude | Perbaiki macet Tebak Angka: kunci jawaban otomatis di `room-play.js` kini memuat state, sehingga jawaban identik (mis. "Lebih tinggi" dua kali) tetap terkirim; percobaan ulang jika ditolak. |
+| 2026-12-12 | Claude | Game Kartu Memori (`src/games/kartu-memori/`): ukuran 4×4/4×5/6×6, kartu salah ditutup otomatis setelah 1,5 dtk (klien pemilik giliran mengirim aksi `hide`, pemain lain sebagai cadangan 4 dtk), animasi kartu pemenang berdenyut / seri bergetar. 5 tes. Tanpa timer giliran. Belum dicoba di browser dua jendela. |
