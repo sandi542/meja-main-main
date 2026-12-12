@@ -1,4 +1,5 @@
 import { el } from "../app/dom.js";
+import { safeColor } from "../app/colors.js";
 import { appState } from "../app/state.js";
 import { dispatchGameAction, handleTurnTimeout } from "../firebase/rounds.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
@@ -99,7 +100,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
         { className: "score-chip" },
         el("span", {
           className: "room-player__dot",
-          attrs: { style: `background:${p.color || "#ff6b4a"}` }
+          attrs: { style: `background:${safeColor(p.color)}` }
         }),
         el("span", { text: `${p.name}: ${wins}` })
       );

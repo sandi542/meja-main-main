@@ -1,3 +1,4 @@
+import { safeColor } from "../app/colors.js";
 import { el } from "../app/dom.js";
 import { sendRoomReaction, toMillis } from "../firebase/rooms.js";
 import quickMessages from "../data/quick-messages.json";
@@ -124,7 +125,7 @@ export function createReactionsWidget({ code, me }) {
   function spawnBubble(player, reaction) {
     const bubble = el("div", {
       className: "reaction-bubble",
-      attrs: { style: `--sender-color:${player?.color || "#ff6b4a"}` }
+      attrs: { style: `--sender-color:${safeColor(player?.color)}` }
     });
 
     const sender = el("span", {

@@ -171,4 +171,7 @@ export default function renderSettingsScreen(container, { navigate }) {
   );
 
   container.appendChild(page);
+
+  // Pratinjau tema yang belum disimpan dibatalkan saat meninggalkan layar ini.
+  return () => applyShellAppearance(appState.profile?.settings);
 }

@@ -10,18 +10,11 @@ import "./styles/presence-toast.css";
 import "./styles/confetti.css";
 
 import "./firebase/init.js";
-import { subscribeAuth, ensureUserProfile } from "./firebase/auth.js";
-import { createRouter } from "./app/router.js";
+import { subscribeAuth, ensureUserProfile, updateUserProfile } from "./firebase/auth.js";
+import { isActiveRoomValid } from "./firebase/rooms.js";
+import { createRouter, parseRoute } from "./app/router.js";
 import { appState, applyShellAppearance } from "./app/state.js";
 import { el } from "./app/dom.js";
-
-import renderLoginScreen from "./screens/login.js";
-import renderHomeScreen from "./screens/home.js";
-import renderGameDetailScreen from "./screens/game-detail.js";
-import renderJoinScreen from "./screens/join.js";
-import renderRoomScreen from "./screens/room.js";
-import renderHistoryScreen from "./screens/history.js";
-import renderSettingsScreen from "./screens/settings.js";
 
 applyShellAppearance();
 
@@ -33,6 +26,34 @@ if (invitedRoom) {
 }
 
 const appContainer = document.getElementById("app");
+
+// Layar dimuat saat dibutuhkan agar halaman pertama (login) lebih ringan.
+function lazy(loader) {
+  return (container, ctx) => {
+    let cleanup = null;
+    let cancelled = false;
+    loader()
+      .then((mod) => {
+        if (cancelled) return;
+        const result = mod.default(container, ctx);
+        if (typeof result === "function") cleanup = result;
+      })
+      .catch((err) => {
+        console.error("Gagal memuat layar:", err);
+        if (!cancelled) {
+          container.replaceChildren(
+            el("main", { className: "shell-page shell-page--narrow" },
+              el("section", { className: "shell-card" },
+                el("p", { className: "muted", text: "Gagal memuat halaman. Periksa koneksi lalu muat ulang." })))
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+      if (typeof cleanup === "function") cleanup();
+    };
+  };
+}
 
 function renderLoading() {
   if (!appContainer) return;
@@ -49,42 +70,52 @@ function renderLoading() {
   appContainer.replaceChildren(page);
 }
 
+// Mengambil kode undangan sekali pakai dan membersihkan ?room= dari address bar.
+function takePendingRoom() {
+  const code = appState.pendingRoomCode;
+  if (!code) return null;
+  appState.pendingRoomCode = null;
+  if (window.location.search) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+  }
+  return code;
+}
+
+// Tujuan setelah masuk: undangan lebih dulu, lalu room aktif, lalu Beranda.
+function landingPath() {
+  const invited = takePendingRoom();
+  if (invited) return `/join/${invited}`;
+  if (appState.profile?.activeRoom) return `/room/${appState.profile.activeRoom}`;
+  return "/home";
+}
+
 if (appContainer) {
   renderLoading();
 
   const router = createRouter({
     container: appContainer,
     screens: {
-      login: renderLoginScreen,
-      home: renderHomeScreen,
-      "game-detail": renderGameDetailScreen,
-      join: renderJoinScreen,
-      room: renderRoomScreen,
-      history: renderHistoryScreen,
-      settings: renderSettingsScreen
+      login: lazy(() => import("./screens/login.js")),
+      home: lazy(() => import("./screens/home.js")),
+      "game-detail": lazy(() => import("./screens/game-detail.js")),
+      join: lazy(() => import("./screens/join.js")),
+      room: lazy(() => import("./screens/room.js")),
+      history: lazy(() => import("./screens/history.js")),
+      settings: lazy(() => import("./screens/settings.js"))
     },
     onBeforeRender(route) {
       if (!appState.authReady) return null;
 
+      // Pengalihan memakai replaceState agar tidak memicu hashchange (render dua kali).
       if (!appState.user && route.name !== "login") {
-        window.location.hash = "#/login";
+        window.history.replaceState(null, "", "#/login");
         return { name: "login", params: {} };
       }
 
       if (appState.user && route.name === "login") {
-        if (appState.profile?.activeRoom) {
-          const code = appState.profile.activeRoom;
-          window.location.hash = `#/room/${code}`;
-          return { name: "room", params: { code } };
-        }
-        if (appState.pendingRoomCode) {
-          const code = appState.pendingRoomCode;
-          appState.pendingRoomCode = null;
-          window.location.hash = `#/join/${code}`;
-          return { name: "join", params: { code } };
-        }
-        window.location.hash = "#/home";
-        return { name: "home", params: {} };
+        const path = landingPath();
+        window.history.replaceState(null, "", `#${path}`);
+        return parseRoute(`#${path}`);
       }
 
       return null;
@@ -98,6 +129,12 @@ if (appContainer) {
       try {
         appState.profile = await ensureUserProfile(user);
         applyShellAppearance(appState.profile.settings);
+        // Room aktif yang sudah tidak berlaku (dikeluarkan, kedaluwarsa) dibersihkan di sini.
+        const active = appState.profile.activeRoom;
+        if (active && !(await isActiveRoomValid(active, user.uid))) {
+          appState.profile.activeRoom = null;
+          updateUserProfile(user.uid, { activeRoom: null }).catch(() => {});
+        }
       } catch (err) {
         console.error("Gagal memuat profil pemain:", err);
         appState.profile = {
@@ -116,16 +153,8 @@ if (appContainer) {
 
     if (!user) {
       router.navigate("/login");
-    } else if (!window.location.hash || window.location.hash === "#/login") {
-      if (appState.profile?.activeRoom) {
-        router.navigate(`/room/${appState.profile.activeRoom}`);
-      } else if (appState.pendingRoomCode) {
-        const code = appState.pendingRoomCode;
-        appState.pendingRoomCode = null;
-        router.navigate(`/join/${code}`);
-      } else {
-        router.navigate("/home");
-      }
+    } else if (appState.pendingRoomCode || !window.location.hash || window.location.hash === "#/login") {
+      router.navigate(landingPath());
     } else {
       router.render();
     }

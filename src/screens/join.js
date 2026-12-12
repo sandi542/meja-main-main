@@ -38,6 +38,12 @@ export default function renderJoinScreen(container, { params, navigate }) {
       return;
     }
 
+    if (/[IO]/.test(code)) {
+      errorBox.textContent = "Kode room tidak memakai huruf I dan O. Periksa lagi kodenya.";
+      errorBox.hidden = false;
+      return;
+    }
+
     errorBox.hidden = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Bergabung…";

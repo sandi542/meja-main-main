@@ -8,6 +8,8 @@ import {
   onTimeout
 } from "./logic.js";
 
+// CATATAN: ini hanya contoh minimal. Game sungguhan WAJIB menguji (AGENTS.md): keadaan awal,
+// gerakan sah, gerakan tidak sah, kondisi menang, kondisi seri (jika ada), dan timeout (jika ada).
 describe("template game logic", () => {
   it("membuat state awal dan menggilir pemain", () => {
     const state = createInitialState({ playerUids: ["u1", "u2"], settings: {}, seed: "1" });

@@ -1,5 +1,6 @@
 import {
   doc,
+  getDoc,
   onSnapshot,
   runTransaction,
   updateDoc,
@@ -7,9 +8,9 @@ import {
 } from "firebase/firestore";
 import { db } from "./init.js";
 import { updateUserProfile } from "./auth.js";
+import { PLAYER_COLORS } from "../app/colors.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-const PLAYER_COLORS = ["#ff6b4a", "#38bdf8", "#22c55e", "#a855f7", "#f59e0b"];
 export const MAX_ROOM_PLAYERS = 5;
 export const ROOM_EXPIRE_MS = 24 * 60 * 60 * 1000;
 
@@ -48,39 +49,45 @@ export async function createRoom({ uid, displayName, gameId, settings }) {
     const code = generateRoomCode();
     const ref = doc(db, "rooms", code);
 
-    const created = await runTransaction(db, async (tx) => {
-      const snap = await tx.get(ref);
-      if (snap.exists() && !isRoomExpired(snap.data())) {
-        return false;
-      }
+    let created = false;
+    try {
+      created = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (snap.exists() && !isRoomExpired(snap.data())) {
+          return false;
+        }
 
-      const now = serverTimestamp();
-      tx.set(ref, {
-        code,
-        hostUid: uid,
-        status: "lobby",
-        gameId,
-        settings: settings || {},
-        players: {
-          [uid]: {
-            name: displayName || "Pemain",
-            color: PLAYER_COLORS[0],
-            order: 0,
-            joinedAt: now,
-            lastSeen: now
-          }
-        },
-        playerOrder: [uid],
-        round: null,
-        roundCounter: 0,
-        scores: {},
-        reactions: {},
-        createdAt: now,
-        updatedAt: now
+        const now = serverTimestamp();
+        tx.set(ref, {
+          code,
+          hostUid: uid,
+          status: "lobby",
+          gameId,
+          settings: settings || {},
+          players: {
+            [uid]: {
+              name: displayName || "Pemain",
+              color: PLAYER_COLORS[0],
+              order: 0,
+              joinedAt: now,
+              lastSeen: now
+            }
+          },
+          playerOrder: [uid],
+          round: null,
+          roundCounter: 0,
+          scores: {},
+          reactions: {},
+          createdAt: now,
+          updatedAt: now
+        });
+
+        return true;
       });
-
-      return true;
-    });
+    } catch (err) {
+      // Kode bertabrakan dengan room lama yang belum closed: aturan menolak, coba kode lain.
+      if (err?.code !== "permission-denied") throw err;
+    }
 
     if (created) {
       await updateUserProfile(uid, { activeRoom: code });
@@ -150,6 +157,19 @@ export async function joinRoom({ code, uid, displayName }) {
 
   await updateUserProfile(uid, { activeRoom: normalized });
   return normalized;
+}
+
+// Apakah room aktif milik pemain masih berlaku? Galat jaringan dianggap masih berlaku
+// agar profil tidak terhapus hanya karena koneksi putus.
+export async function isActiveRoomValid(code, uid) {
+  try {
+    const snap = await getDoc(doc(db, "rooms", code));
+    if (!snap.exists()) return false;
+    const room = snap.data();
+    return room.status !== "closed" && !isRoomExpired(room) && (room.playerOrder || []).includes(uid);
+  } catch {
+    return true;
+  }
 }
 
 export function subscribeRoom(code, onData, onError) {

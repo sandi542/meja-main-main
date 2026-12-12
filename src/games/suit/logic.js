@@ -1,4 +1,13 @@
+import { sha256Hex } from "../../app/sha256.js";
+
 export const CHOICES = ["rock", "scissors", "paper"];
+
+// Kunci pilihan: hash(pilihan:nonce) disimpan di room saat commit; saat reveal pilihan dan
+// nonce harus cocok dengan hash itu, sehingga pilihan tidak bisa diganti setelah melihat lawan.
+export function commitHash(choice, nonce) {
+  return sha256Hex(`${choice}:${nonce}`);
+}
+
 
 const BEATS = {
   rock: "scissors",
@@ -11,6 +20,7 @@ export function createInitialState({ playerUids }) {
     playerUids: [...playerUids],
     phase: "choose", // "choose" -> "reveal" -> "done"
     ready: {},
+    hashes: {},
     revealed: {},
     winnerUid: null,
     draw: false
@@ -23,7 +33,7 @@ export function getTurn() {
 }
 
 export function createSecret(_settings, input) {
-  return { choice: input?.choice || null };
+  return { choice: input?.choice || null, nonce: input?.nonce || null };
 }
 
 export function validateAction(state, action, uid) {
@@ -41,6 +51,9 @@ export function validateAction(state, action, uid) {
     if (state.ready[uid]) {
       return { ok: false, reason: "Kamu sudah mengunci pilihan." };
     }
+    if (typeof action.hash !== "string" || !/^[0-9a-f]{64}$/.test(action.hash)) {
+      return { ok: false, reason: "Kunci pilihan tidak valid." };
+    }
     return { ok: true };
   }
 
@@ -54,6 +67,9 @@ export function validateAction(state, action, uid) {
     if (!CHOICES.includes(action.choice)) {
       return { ok: false, reason: "Pilihan tangan tidak valid." };
     }
+    if (typeof action.nonce !== "string" || commitHash(action.choice, action.nonce) !== state.hashes[uid]) {
+      return { ok: false, reason: "Pilihan tidak sama dengan yang kamu kunci." };
+    }
     return { ok: true };
   }
 
@@ -63,10 +79,12 @@ export function validateAction(state, action, uid) {
 export function applyAction(state, action, uid) {
   if (action.type === "commit") {
     const nextReady = { ...state.ready, [uid]: true };
+    const nextHashes = { ...state.hashes, [uid]: action.hash };
     const allReady = state.playerUids.every((id) => Boolean(nextReady[id]));
     return {
       ...state,
       ready: nextReady,
+      hashes: nextHashes,
       phase: allReady ? "reveal" : "choose"
     };
   }
@@ -114,9 +132,10 @@ export function respond(state, mySecret, myUid) {
     state.phase === "reveal" &&
     !state.revealed[myUid] &&
     mySecret &&
-    CHOICES.includes(mySecret.choice)
+    CHOICES.includes(mySecret.choice) &&
+    typeof mySecret.nonce === "string"
   ) {
-    return { type: "reveal", choice: mySecret.choice };
+    return { type: "reveal", choice: mySecret.choice, nonce: mySecret.nonce };
   }
   return null;
 }

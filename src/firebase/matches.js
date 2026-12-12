@@ -11,9 +11,9 @@ import {
 } from "firebase/firestore";
 import { db } from "./init.js";
 
-export function buildMatchId(roomCode, roundNumber, gameId) {
-  return `${roomCode}_${roundNumber}_${gameId}`;
-}
+import { buildMatchId, buildMatchPayload } from "../app/match-payload.js";
+
+export { buildMatchId };
 
 export async function recordMatch({ room, game }) {
   if (!room?.code || !room?.round?.result || !game?.id) return false;
@@ -23,26 +23,7 @@ export async function recordMatch({ room, game }) {
   const matchId = buildMatchId(room.code, round.number, game.id);
   const ref = doc(db, "matches", matchId);
 
-  const playerUids = Array.isArray(room.playerOrder) ? [...room.playerOrder] : [];
-  const players = {};
-  for (const uid of playerUids) {
-    players[uid] = {
-      name: room.players?.[uid]?.name || "Pemain"
-    };
-  }
-
-  const payload = {
-    gameId: game.id,
-    roomCode: room.code,
-    playerUids,
-    players,
-    kind: game.kind === "coop" ? "coop" : "versus",
-    winnerUids: Array.isArray(result.winnerUids) ? [...result.winnerUids] : [],
-    draw: Boolean(result.draw),
-    coopScore: result.coopScore || null,
-    startedAt: round.startedAt || serverTimestamp(),
-    endedAt: serverTimestamp()
-  };
+  const payload = buildMatchPayload({ room, game, now: serverTimestamp() });
 
   try {
     await setDoc(ref, payload);

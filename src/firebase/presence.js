@@ -74,6 +74,12 @@ export function startPresenceMonitor({ code, uid, getRoom, onPresenceChange }) {
     sendHeartbeat(code, uid).catch(() => {});
   }, HEARTBEAT_MS);
 
+  // Tab latar di HP dibekukan; saat kembali aktif, kirim detak segera agar tidak dikira terputus.
+  const handleVisible = () => {
+    if (document.visibilityState === "visible") sendHeartbeat(code, uid).catch(() => {});
+  };
+  document.addEventListener("visibilitychange", handleVisible);
+
   const checkId = setInterval(async () => {
     const room = getRoom();
     if (!room || !isClockSynced()) return;
@@ -100,5 +106,6 @@ export function startPresenceMonitor({ code, uid, getRoom, onPresenceChange }) {
     clearInterval(heartbeatId);
     clearInterval(checkId);
     clearInterval(resyncId);
+    document.removeEventListener("visibilitychange", handleVisible);
   };
 }

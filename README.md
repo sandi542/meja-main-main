@@ -78,6 +78,12 @@ Untuk mencoba permainan dua orang di satu komputer:
 
 ---
 
+## Batasan yang Perlu Diketahui
+
+- **Aplikasi harus tetap terbuka saat bermain.** Jika pemain berpindah aplikasi di HP, peramban bisa membekukan tab sehingga detak koneksi berhenti. Lebih dari 45 detik permainan dijeda, lebih dari 2 menit pemain dikeluarkan dari room. Kembali ke tab mengirim detak lagi seketika.
+- **Game dengan jawaban rahasia (Tebak Angka, Hangman Duel, Tebak Kapal)** membutuhkan perangkat pemilik rahasia tetap online untuk menjawab.
+- **Aturan keamanan tanpa server** tidak bisa membuktikan kejujuran hasil yang dilaporkan klien (lihat `docs/SPEC.md` bagian 9). Cocok untuk bermain dengan teman, bukan untuk turnamen.
+
 ## Setup Proyek Firebase dari Awal (Referensi)
 
 Proyek ini sudah terhubung ke proyek Firebase `meja-main-main`. Jika suatu saat ingin membuat ulang proyek Firebase di akun lain (tetap di paket **Spark / gratis**):

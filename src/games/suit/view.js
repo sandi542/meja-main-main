@@ -1,3 +1,5 @@
+import { commitHash } from "./logic.js";
+
 let rootEl = null;
 let beatTimers = [];
 let revealKey = null;
@@ -135,8 +137,10 @@ export function update(ctx) {
       btn.textContent = `${meta.emoji} ${meta.label}`;
       btn.addEventListener("click", async () => {
         btn.disabled = true;
-        await ctx.saveSecret({ choice: key });
-        await ctx.dispatch({ type: "commit" });
+        // Nonce acak membuat hash tidak bisa ditebak dari tiga kemungkinan pilihan
+        const nonce = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+        await ctx.saveSecret({ choice: key, nonce });
+        await ctx.dispatch({ type: "commit", hash: commitHash(key, nonce) });
       });
       controls.appendChild(btn);
     }

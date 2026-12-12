@@ -1,4 +1,5 @@
 import { el } from "../app/dom.js";
+import { safeColor } from "../app/colors.js";
 import { MAX_ROOM_PLAYERS } from "../firebase/rooms.js";
 import { startRound } from "../firebase/rounds.js";
 import { getGameById, getCapacityLabel } from "../games/index.js";
@@ -47,7 +48,7 @@ export function buildLobby({ room, code, me, onChangeGame, onLeave }) {
           { className: "room-player" },
           el("span", {
             className: "room-player__dot",
-            attrs: { style: `background:${p.color || "#ff6b4a"}` }
+            attrs: { style: `background:${safeColor(p.color)}` }
           }),
           el("span", { className: "room-player__name", text: p.name || "Pemain" }),
           uid === me ? el("span", { className: "badge", text: "Kamu" }) : null,
