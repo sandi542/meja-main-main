@@ -17,6 +17,7 @@ export default {
   kind: "versus",
   usesSecrets: true,
   settings: [],
+  revealMs: 2400, // 3 ketukan + tangan terbuka, lihat docs/SPEC.md 6.6
   ...logic,
   ...view
 };

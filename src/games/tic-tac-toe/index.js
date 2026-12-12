@@ -25,6 +25,7 @@ export default {
       default: 0
     }
   ],
+  revealMs: 1800, // garis kemenangan berkedip, lihat docs/SPEC.md 6.6
   ...logic,
   ...view
 };

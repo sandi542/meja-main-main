@@ -3,6 +3,7 @@ import "./styles/shell-dark.css";
 import "./styles/templates/ceria.css";
 import "./styles/base.css";
 import "./styles/presence-toast.css";
+import "./styles/confetti.css";
 
 import "./firebase/init.js";
 import { subscribeAuth, ensureUserProfile } from "./firebase/auth.js";

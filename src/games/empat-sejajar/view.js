@@ -45,6 +45,8 @@ export function update(ctx) {
   const rack = document.createElement("div");
   rack.className = "game-empat-sejajar__rack";
   const winSet = new Set(state.winCells || []);
+  const finished = winSet.size > 0 || state.draw === true;
+  if (ctx.revealing && state.draw) rack.classList.add("game-empat-sejajar__rack--shake");
 
   for (let r = 0; r < ROWS; r += 1) {
     for (let c = 0; c < COLS; c += 1) {
@@ -60,8 +62,15 @@ export function update(ctx) {
       if (val !== null) {
         const coin = document.createElement("span");
         coin.className = `game-empat-sejajar__coin game-empat-sejajar__coin--p${val}`;
-        if (idx === state.lastMove) coin.classList.add("game-empat-sejajar__coin--drop");
-        if (winSet.has(idx)) coin.classList.add("game-empat-sejajar__coin--win");
+        // Koin terakhir jatuh saat ditaruh (atau saat animasi pengungkapan), bukan saat hasil diumumkan
+        if (idx === state.lastMove && (ctx.revealing || !finished)) {
+          coin.classList.add("game-empat-sejajar__coin--drop");
+        }
+        if (winSet.has(idx)) {
+          coin.classList.add(
+            ctx.revealing ? "game-empat-sejajar__coin--blink" : "game-empat-sejajar__coin--win"
+          );
+        }
         slot.appendChild(coin);
       }
 

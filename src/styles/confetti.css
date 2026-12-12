@@ -1,0 +1,27 @@
+/* Konfeti pemenang (docs/SPEC.md 6.6) */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  left: var(--x);
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--color);
+  animation: confetti-fall 2.4s ease-in var(--delay) forwards;
+}
+
+@keyframes confetti-fall {
+  to { transform: translate(var(--drift), 105vh) rotate(540deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-layer { display: none; }
+}

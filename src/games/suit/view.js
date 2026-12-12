@@ -1,4 +1,24 @@
 let rootEl = null;
+let beatTimers = [];
+let revealKey = null;
+
+const BEATS = ["Batu…", "Gunting…", "Kertas!"];
+const BEAT_MS = 600;
+const OPEN_AT_MS = 1750;
+
+function clearBeats() {
+  beatTimers.forEach(clearTimeout);
+  beatTimers = [];
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+}
+
+function outcomeClass(state, uid) {
+  if (state.draw) return "game-suit__corner--draw";
+  return state.winnerUid === uid ? "game-suit__corner--winner" : "game-suit__corner--loser";
+}
 
 const HAND_META = {
   rock: { emoji: "✊", label: "Batu" },
@@ -24,25 +44,40 @@ export function update(ctx) {
   const myReady = Boolean(state.ready?.[me]);
   const oppReady = Boolean(state.ready?.[opponentUid]);
 
+  // Selama animasi pengungkapan, tangan belum diperlihatkan (hitungan 3 ketukan dulu)
+  const animate = ctx.revealing && state.phase === "done" && !prefersReducedMotion();
+  const showHands = state.phase === "done" && !animate;
+
+  if (ctx.revealing && state.phase === "done" && revealKey === JSON.stringify(state.revealed)) {
+    return; // animasi sedang berjalan, jangan diulang dari awal
+  }
+  clearBeats();
+  revealKey = animate ? JSON.stringify(state.revealed) : null;
+
   const myHand =
-    state.phase === "done"
+    showHands
       ? HAND_META[state.revealed?.[me]]?.emoji || "❓"
-      : myReady
-        ? HAND_META[mySecret?.choice]?.emoji || "🔒"
-        : "❔";
+      : state.phase === "done"
+        ? "✊"
+        : myReady
+          ? HAND_META[mySecret?.choice]?.emoji || "🔒"
+          : "❔";
 
   const oppHand =
-    state.phase === "done"
+    showHands
       ? HAND_META[state.revealed?.[opponentUid]]?.emoji || "❓"
-      : oppReady
-        ? "🔒"
-        : "❔";
+      : state.phase === "done"
+        ? "✊"
+        : oppReady
+          ? "🔒"
+          : "❔";
 
   const ring = document.createElement("div");
   ring.className = "game-suit__ring";
 
   const leftCorner = document.createElement("div");
   leftCorner.className = "game-suit__corner";
+  if (showHands) leftCorner.classList.add(outcomeClass(state, me));
   const leftHandEl = document.createElement("div");
   leftHandEl.className = "game-suit__hand";
   leftHandEl.textContent = myHand;
@@ -52,11 +87,13 @@ export function update(ctx) {
   const leftStatusEl = document.createElement("div");
   leftStatusEl.className = "game-suit__status";
   leftStatusEl.textContent =
-    state.phase === "done"
+    showHands
       ? HAND_META[state.revealed?.[me]]?.label || ""
-      : myReady
-        ? "Sudah siap!"
-        : "Memilih…";
+      : state.phase === "done"
+        ? ""
+        : myReady
+          ? "Sudah siap!"
+          : "Memilih…";
   leftCorner.append(leftHandEl, leftNameEl, leftStatusEl);
 
   const vsEl = document.createElement("div");
@@ -65,6 +102,7 @@ export function update(ctx) {
 
   const rightCorner = document.createElement("div");
   rightCorner.className = "game-suit__corner";
+  if (showHands) rightCorner.classList.add(outcomeClass(state, opponentUid));
   const rightHandEl = document.createElement("div");
   rightHandEl.className = "game-suit__hand";
   rightHandEl.textContent = oppHand;
@@ -74,11 +112,13 @@ export function update(ctx) {
   const rightStatusEl = document.createElement("div");
   rightStatusEl.className = "game-suit__status";
   rightStatusEl.textContent =
-    state.phase === "done"
+    showHands
       ? HAND_META[state.revealed?.[opponentUid]]?.label || ""
-      : oppReady
-        ? "Sudah siap!"
-        : "Memilih…";
+      : state.phase === "done"
+        ? ""
+        : oppReady
+          ? "Sudah siap!"
+          : "Memilih…";
   rightCorner.append(rightHandEl, rightNameEl, rightStatusEl);
 
   ring.append(leftCorner, vsEl, rightCorner);
@@ -113,9 +153,38 @@ export function update(ctx) {
   }
 
   rootEl.replaceChildren(ring, controls);
+
+  if (animate) {
+    const beat = document.createElement("p");
+    beat.className = "game-suit__beat";
+    beat.setAttribute("aria-live", "polite");
+    controls.replaceChildren(beat);
+    ring.classList.add("game-suit__ring--shaking");
+    BEATS.forEach((text, i) => {
+      beatTimers.push(setTimeout(() => (beat.textContent = text), i * BEAT_MS));
+    });
+    beatTimers.push(
+      setTimeout(() => {
+        ring.classList.remove("game-suit__ring--shaking");
+        ring.classList.add("game-suit__ring--open");
+        beat.textContent = "";
+        const sides = [
+          [leftCorner, leftHandEl, leftStatusEl, me],
+          [rightCorner, rightHandEl, rightStatusEl, opponentUid]
+        ];
+        for (const [corner, handEl, statusEl, uid] of sides) {
+          handEl.textContent = HAND_META[state.revealed?.[uid]]?.emoji || "❓";
+          statusEl.textContent = HAND_META[state.revealed?.[uid]]?.label || "";
+          corner.classList.add(outcomeClass(state, uid));
+        }
+      }, OPEN_AT_MS)
+    );
+  }
 }
 
 export function unmount() {
+  clearBeats();
+  revealKey = null;
   if (rootEl) {
     rootEl.remove();
     rootEl = null;

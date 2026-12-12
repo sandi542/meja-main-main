@@ -91,3 +91,31 @@
   background: #fde047;
   transform: scale(1.04);
 }
+
+/* Animasi pengungkapan: garis kemenangan berkedip, seri bergetar */
+.game-tic-tac-toe__cell--blink {
+  animation: game-ttt-blink 0.45s ease-in-out infinite alternate;
+}
+
+.game-tic-tac-toe__grid--shake {
+  animation: game-ttt-shake 0.4s ease-in-out 2;
+}
+
+@keyframes game-ttt-blink {
+  from { background: #fde047; transform: scale(1.08); }
+  to { background: #ffffff; transform: scale(1); }
+}
+
+@keyframes game-ttt-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tic-tac-toe__cell--blink {
+    animation: none;
+    background: #fde047;
+  }
+  .game-tic-tac-toe__grid--shake { animation: none; }
+}

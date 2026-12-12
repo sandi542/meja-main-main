@@ -6,6 +6,7 @@ import { recordMatch } from "../firebase/matches.js";
 import { createTurnTimer } from "../components/turn-timer.js";
 import { createTurnNotifier } from "../components/turn-popup.js";
 import { createRevealGate } from "../components/reveal-gate.js";
+import { burstConfetti } from "../components/confetti.js";
 
 // Pengelola arena bermain untuk satu modul game di dalam layar Room.
 export function createPlayController({ code, me, onRequestChangeGame, onRequestLeave }) {
@@ -54,6 +55,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   let respondingKey = null;
   let recordedMatchKey = null;
   let lastArgs = null;
+  let wasRevealing = false;
 
   // Menahan hasil selama animasi pengungkapan (docs/SPEC.md 6.6)
   const revealGate = createRevealGate({
@@ -171,6 +173,11 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     if (!revealing || scoreBar.childElementCount === 0) renderScoreboard(room, game);
     if (revealing) resultBox.hidden = true;
     else renderResult(room, game);
+    // Konfeti hanya untuk pemenang, tepat saat hasil diumumkan setelah animasi
+    if (wasRevealing && !revealing && round.result && !round.result.draw) {
+      if ((round.result.winnerUids || []).includes(me)) burstConfetti();
+    }
+    wasRevealing = revealing;
 
     if (round.result) {
       const matchKey = `${code}_${round.number}_${game.id}`;
@@ -296,6 +303,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     respondingKey = null;
     lastRoundNumber = null;
     lastArgs = null;
+    wasRevealing = false;
     revealGate.reset();
   }
 

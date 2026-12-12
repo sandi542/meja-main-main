@@ -25,6 +25,7 @@ export function update(ctx) {
 
   const grid = document.createElement("div");
   grid.className = "game-tic-tac-toe__grid";
+  if (ctx.revealing && state.draw) grid.classList.add("game-tic-tac-toe__grid--shake");
 
   const winSet = new Set(state.winLine || []);
 
@@ -34,7 +35,10 @@ export function update(ctx) {
     btn.className = "game-tic-tac-toe__cell";
     if (cell === 0) btn.classList.add("game-tic-tac-toe__cell--x");
     if (cell === 1) btn.classList.add("game-tic-tac-toe__cell--o");
-    if (winSet.has(idx)) btn.classList.add("game-tic-tac-toe__cell--win");
+    if (winSet.has(idx)) {
+      // Selama animasi pengungkapan garis berkedip; setelah itu menyala tetap
+      btn.classList.add(ctx.revealing ? "game-tic-tac-toe__cell--blink" : "game-tic-tac-toe__cell--win");
+    }
     btn.textContent = cell === null ? "" : SYMBOLS[cell];
     btn.disabled = !isMyTurn || cell !== null;
     btn.setAttribute("aria-label", `Kotak ${idx + 1}`);

@@ -130,3 +130,31 @@
     transform: translateY(0);
   }
 }
+
+/* Animasi pengungkapan: empat koin penentu berkedip, seri bergetar */
+.game-empat-sejajar__coin--blink {
+  animation: empat-sejajar-blink 0.45s ease-in-out infinite alternate;
+}
+
+.game-empat-sejajar__rack--shake {
+  animation: empat-sejajar-shake 0.4s ease-in-out 2;
+}
+
+@keyframes empat-sejajar-blink {
+  from { box-shadow: 0 0 0 4px #ffffff, 0 0 16px #fde047; transform: scale(1.1); }
+  to { box-shadow: none; transform: scale(1); }
+}
+
+@keyframes empat-sejajar-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-empat-sejajar__coin--blink {
+    animation: none;
+    box-shadow: 0 0 0 4px #ffffff, 0 0 12px #fde047;
+  }
+  .game-empat-sejajar__rack--shake { animation: none; }
+}
