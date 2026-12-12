@@ -8,6 +8,7 @@ import {
 } from "firebase/firestore";
 import { db } from "./init.js";
 import { updateUserProfile } from "./auth.js";
+import { serverNow } from "./clock.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const PLAYER_COLORS = ["#ff6b4a", "#38bdf8", "#22c55e", "#a855f7", "#f59e0b"];
@@ -73,6 +74,7 @@ export async function createRoom({ uid, displayName, gameId, settings }) {
         },
         playerOrder: [uid],
         round: null,
+        roundCounter: 0,
         scores: {},
         reactions: {},
         createdAt: now,
@@ -166,23 +168,34 @@ export function subscribeRoom(code, onData, onError) {
 function buildDeadline(turnUid, settings) {
   const seconds = Number(settings?.turnSeconds || 0);
   if (!turnUid || seconds <= 0) return null;
-  return Timestamp.fromMillis(Date.now() + seconds * 1000);
+  return Timestamp.fromMillis(serverNow() + seconds * 1000);
 }
 
+// Mengembalikan true jika ronde baru dimulai, false jika sudah ada ronde yang berjalan.
 export async function startRound({ code, game }) {
   const ref = doc(db, "rooms", code);
 
-  await runTransaction(db, async (tx) => {
+  return runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists()) throw new Error("Room tidak ditemukan.");
     const room = snap.data();
     const order = room.playerOrder || [];
 
+    if (room.gameId !== game.id) {
+      throw new Error("Game di room sudah berganti. Coba lagi.");
+    }
     if (order.length < game.minPlayers || order.length > game.maxPlayers) {
       throw new Error(`Game ini membutuhkan ${game.minPlayers}–${game.maxPlayers} pemain.`);
     }
 
-    const nextNumber = (room.round?.number || 0) + 1;
+    // Ronde yang masih berjalan tidak boleh ditimpa (mis. dua pemain menekan
+    // "Main lagi" bersamaan): permintaan kedua diabaikan.
+    if (room.status === "playing" && room.round && !room.round.result) {
+      return false;
+    }
+
+    // Penghitung ronde disimpan di level room agar tidak kembali ke 1 saat ganti game.
+    const nextNumber = (room.roundCounter ?? room.round?.number ?? 0) + 1;
     // Pemain yang jalan duluan bergantian setiap ronde
     const shift = (nextNumber - 1) % order.length;
     const rotated = [...order.slice(shift), ...order.slice(0, shift)];
@@ -199,6 +212,7 @@ export async function startRound({ code, game }) {
 
     tx.update(ref, {
       status: "playing",
+      roundCounter: nextNumber,
       round: {
         number: nextNumber,
         state: initialState,
@@ -209,6 +223,7 @@ export async function startRound({ code, game }) {
       },
       updatedAt: serverTimestamp()
     });
+    return true;
   });
 }
 
@@ -279,7 +294,7 @@ export async function handleTurnTimeout({ code, game }) {
     }
 
     const deadlineMs = toMillis(room.round.turnDeadline);
-    if (!deadlineMs || Date.now() < deadlineMs) {
+    if (!deadlineMs || serverNow() < deadlineMs) {
       return false;
     }
 

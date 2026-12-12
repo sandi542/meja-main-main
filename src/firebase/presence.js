@@ -1,12 +1,14 @@
 import { doc, updateDoc, runTransaction, serverTimestamp, Timestamp } from "firebase/firestore";
 import { db } from "./init.js";
 import { toMillis, leaveRoom } from "./rooms.js";
+import { serverNow, isClockSynced, syncServerClock } from "./clock.js";
 
 export const HEARTBEAT_MS = 15_000;
 export const DISCONNECT_MS = 45_000;
 export const EVICT_MS = 120_000;
+const CLOCK_RESYNC_MS = 300_000;
 
-export function analyzePresence(room, myUid, nowMs = Date.now()) {
+export function analyzePresence(room, myUid, nowMs = serverNow()) {
   const disconnected = [];
   const toEvict = [];
 
@@ -50,7 +52,7 @@ export async function syncRoomPauseState(code, shouldPause) {
     // Saat permainan lanjut kembali, beri ulang batas waktu giliran agar adil
     if (!shouldPause && room.round.turnUid && Number(room.settings?.turnSeconds || 0) > 0) {
       updates["round.turnDeadline"] = Timestamp.fromMillis(
-        Date.now() + Number(room.settings.turnSeconds) * 1000
+        serverNow() + Number(room.settings.turnSeconds) * 1000
       );
     }
 
@@ -59,6 +61,12 @@ export async function syncRoomPauseState(code, shouldPause) {
 }
 
 export function startPresenceMonitor({ code, uid, getRoom, onPresenceChange }) {
+  // Samakan jam dengan server dulu; sebelum itu pemain lain tidak dinilai terputus.
+  syncServerClock(uid).catch(() => {});
+  const resyncId = setInterval(() => {
+    syncServerClock(uid).catch(() => {});
+  }, CLOCK_RESYNC_MS);
+
   // Kirim detak pertama segera saat masuk room
   sendHeartbeat(code, uid).catch(() => {});
 
@@ -68,7 +76,7 @@ export function startPresenceMonitor({ code, uid, getRoom, onPresenceChange }) {
 
   const checkId = setInterval(async () => {
     const room = getRoom();
-    if (!room) return;
+    if (!room || !isClockSynced()) return;
 
     const { disconnected, toEvict } = analyzePresence(room, uid);
 
@@ -91,5 +99,6 @@ export function startPresenceMonitor({ code, uid, getRoom, onPresenceChange }) {
   return () => {
     clearInterval(heartbeatId);
     clearInterval(checkId);
+    clearInterval(resyncId);
   };
 }

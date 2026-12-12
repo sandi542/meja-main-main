@@ -1,5 +1,6 @@
 import { el } from "../app/dom.js";
 import { toMillis } from "../firebase/rooms.js";
+import { serverNow } from "../firebase/clock.js";
 
 // Komponen timer giliran: bar menyusut + angka detik berdasarkan turnDeadline.
 export function createTurnTimer({ onTimeout }) {
@@ -27,7 +28,7 @@ export function createTurnTimer({ onTimeout }) {
       return;
     }
 
-    const remainingMs = Math.max(0, activeDeadlineMs - Date.now());
+    const remainingMs = Math.max(0, activeDeadlineMs - serverNow());
     const secondsLeft = Math.ceil(remainingMs / 1000);
     const ratio = Math.max(0, Math.min(1, remainingMs / totalMs));
 

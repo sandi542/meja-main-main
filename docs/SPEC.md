@@ -163,7 +163,7 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 - Game yang mendukung timer menyediakan pengaturan waktu per giliran: **Mati, 10, 15, 30, 60 detik**.
 - Waktu ditampilkan sebagai bar yang menyusut dan angka detik.
 - Jika waktu habis, giliran **hangus** dan pindah ke lawan. Tidak ada gerakan otomatis.
-- Batas waktu disimpan sebagai waktu server (`turnDeadline`) supaya sama di semua perangkat.
+- Batas waktu disimpan sebagai waktu server (`turnDeadline`) supaya sama di semua perangkat. Setiap klien memperkirakan selisih jamnya dengan server (menulis `users/{uid}.clockProbe` lalu membacanya kembali) dan memakai selisih itu untuk menghitung, mengecek timer giliran, dan menilai putus koneksi.
 
 ---
 
@@ -335,6 +335,7 @@ users/{uid}
   photoURL: string
   settings: { theme: "light" | "dark", template: "ceria", sound: boolean }
   activeRoom: string | null          // kode room aktif, untuk masuk kembali
+  clockProbe: timestamp              // cap waktu server untuk menyamakan jam perangkat (lihat 5.8)
   createdAt, updatedAt: timestamp
 
 rooms/{code}                          // code = 4 huruf
@@ -344,6 +345,7 @@ rooms/{code}                          // code = 4 huruf
   settings: { ...pengaturan game }
   players: { [uid]: { name, color, order, joinedAt, lastSeen } }
   playerOrder: [uid, ...]
+  roundCounter: number               // nomor ronde terakhir di room; tidak direset saat ganti game
   round: {
     number: number,
     state: { ...state milik game },   // dikelola modul game
@@ -406,3 +408,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-12 | Versi 1.0 disusun dari sesi perencanaan. |
+| 2026-12-12 | Tambah `roundCounter` (room) dan `clockProbe` (users) serta penjelasan penyamaan jam server di 5.8. |

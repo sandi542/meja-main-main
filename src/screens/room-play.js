@@ -118,7 +118,8 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
           playAgainBtn.disabled = true;
           try {
             if (game.usesSecrets) await clearSecret(code, me);
-            await startRound({ code, game });
+            const started = await startRound({ code, game });
+            if (!started) playAgainBtn.disabled = false;
           } catch (err) {
             actionError.textContent = err?.message || "Gagal memulai ronde baru.";
             actionError.hidden = false;
@@ -236,7 +237,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     ) {
       const autoAction = game.respond(round.state, mySecret, me);
       if (autoAction) {
-        const key = `${round.number}:${JSON.stringify(autoAction)}`;
+        const key = `${game.id}:${round.number}:${JSON.stringify(autoAction)}`;
         if (respondingKey !== key) {
           respondingKey = key;
           dispatchGameAction({ code, game, action: autoAction, uid: me }).catch(() => {
@@ -255,6 +256,9 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     }
     mountedGame = null;
     mountedGameId = null;
+    // Reset agar ronde bernomor sama pada game lain/ronde berikutnya tidak dianggap sudah dijawab
+    respondingKey = null;
+    lastRoundNumber = null;
   }
 
   return { root, timerSlot, update, unmount };

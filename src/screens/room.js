@@ -193,7 +193,8 @@ export default function renderRoomScreen(container, { params, navigate }) {
           if (!game) return;
           startBtn.disabled = true;
           try {
-            await startRound({ code, game });
+            const started = await startRound({ code, game });
+            if (!started) startBtn.disabled = false;
           } catch (err) {
             feedback.textContent = err?.message || "Gagal memulai ronde.";
             startBtn.disabled = false;

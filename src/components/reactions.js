@@ -21,10 +21,11 @@ export function createReactionsWidget({ code, me }) {
   const seenReactionAt = new Map();
 
   async function triggerSend(kind, id) {
+    // Panel selalu menutup setelah memilih, walaupun kiriman ditahan oleh batas 1 per detik
+    panel.hidden = true;
     const now = Date.now();
     if (now - lastSentAt < COOLDOWN_MS) return;
     lastSentAt = now;
-    panel.hidden = true;
     await sendRoomReaction({ code, uid: me, kind, id }).catch(() => {});
   }
 
@@ -108,6 +109,16 @@ export function createReactionsWidget({ code, me }) {
   });
 
   const root = el("div", { className: "reactions-widget" }, panel, toggleBtn);
+
+  // Tutup panel saat menyentuh area di luar panel atau menekan Esc
+  function handleOutsideClick(event) {
+    if (!panel.hidden && !root.contains(event.target)) panel.hidden = true;
+  }
+  function handleKeydown(event) {
+    if (event.key === "Escape") panel.hidden = true;
+  }
+  document.addEventListener("pointerdown", handleOutsideClick);
+  document.addEventListener("keydown", handleKeydown);
   document.body.appendChild(floatLayer);
 
   function spawnBubble(player, reaction) {
@@ -160,6 +171,8 @@ export function createReactionsWidget({ code, me }) {
   }
 
   function destroy() {
+    document.removeEventListener("pointerdown", handleOutsideClick);
+    document.removeEventListener("keydown", handleKeydown);
     root.remove();
     floatLayer.remove();
   }

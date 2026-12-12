@@ -5,6 +5,11 @@
   box-sizing: border-box;
 }
 
+/* Atribut hidden harus selalu menang atas display: flex/grid milik komponen */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
