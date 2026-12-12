@@ -91,6 +91,7 @@ Setiap game adalah satu folder di `src/games/<game-id>/` yang mengekspor objek d
 export default {
   id: "tebak-angka",               // sama dengan nama folder
   name: "Tebak Angka",
+  icon: "🔢",                       // emoji untuk kartu menu
   description: "Tebak angka rahasia lawan dari 1 sampai 100.",
   howToPlay: ["...", "..."],       // 3–5 poin untuk layar Detail game
   minPlayers: 2,
@@ -109,6 +110,7 @@ export default {
   getTurn(state) { /* return uid yang sedang jalan, atau null jika serentak */ },
   getResult(state) { /* return null jika belum selesai, atau { winnerUids, draw, coopScore? } */ },
   onTimeout(state) { /* return state baru saat waktu giliran habis */ },
+  revealMs: 2000,                  // lama animasi pengungkapan hasil (1000–3000), lihat SPEC 6.6
 
   // ---- hanya untuk game dengan rahasia ----
   createSecret?(settings, input) { /* data rahasia awal milik pemain */ },
@@ -121,7 +123,9 @@ export default {
 };
 ```
 
-`ctx` berisi: `state`, `me` (uid), `players`, `mySecret`, `settings`, `dispatch(action)`, `saveSecret(data)`, `isMyTurn`.
+`ctx` berisi: `state`, `me` (uid), `players`, `mySecret`, `settings`, `dispatch(action)`, `saveSecret(data)`, `isMyTurn`, `revealing`, `skipReveal()`.
+
+`ctx.revealing` bernilai `true` selama animasi pengungkapan hasil (`docs/SPEC.md` bagian 6.6). Selama itu `view.js` memutar animasinya dan **belum** boleh menampilkan siapa yang menang. Saat animasi selesai atau dilewati, `update(ctx)` dipanggil lagi dengan `revealing: false`. Animasi memakai CSS (tanpa pustaka) dan menghormati `prefers-reduced-motion`.
 
 ### Aturan modul game
 

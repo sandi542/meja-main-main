@@ -190,6 +190,29 @@ Daftar awal (tersimpan di `src/data/quick-messages.json`, bisa ditambah):
 - Bersamaan dengan itu: judul tab berubah menjadi "● Giliranmu! — Meja Main Main", suara pendek diputar jika diizinkan di Pengaturan, dan HP bergetar sebentar jika perangkat mendukung.
 - Notifikasi push (saat aplikasi tertutup) **tidak** termasuk rilis awal.
 
+### 6.5 Pemberitahuan kehadiran pemain
+Berlaku di semua game. Saat keadaan pemain lain di room berubah, semua pemain yang tersisa melihat **pemberitahuan singkat** (toast) di bagian atas layar selama sekitar 4 detik, bisa disentuh untuk ditutup, tidak menutupi papan permainan, dan dibacakan pembaca layar (`aria-live`):
+- Bergabung: "Budi bergabung ke room."
+- Keluar lewat tombol Keluar: "Budi keluar dari room."
+- Terputus (lewat batas 45 detik di 5.6): "Budi terputus. Menunggu tersambung kembali…"
+- Tersambung kembali: "Budi tersambung kembali."
+- Dikeluarkan karena melewati 2 menit: "Budi dikeluarkan karena terlalu lama terputus."
+- Jika ronde ikut batal karena hal di atas, ditambahkan "Ronde dibatalkan."
+Spanduk "Menunggu … tersambung kembali" di 5.6 tetap tampil selama permainan dijeda; pemberitahuan ini hanya penanda peristiwanya. Pemain tidak diberi pemberitahuan tentang dirinya sendiri. Tidak ada perubahan struktur data: klien membandingkan keadaan room sebelum dan sesudah setiap pembaruan.
+
+### 6.6 Animasi pengungkapan hasil
+Hasil ronde tidak boleh muncul seketika. Setelah gerakan penentu (atau setelah semua pilihan serentak terkumpul), tampilan menahan pengumuman dan memutar **animasi pengungkapan** dulu, baru menampilkan "Kamu menang!/Seri/…", papan skor room, dan tombol **Main lagi**.
+- Berlaku di semua game; setiap game menentukan animasinya sendiri sesuai nuansanya (lihat 4.3), dan game baru wajib menyertakan satu.
+- Durasi bawaan 2 detik (game boleh mengatur 1–3 detik). Pemain boleh menyentuh layar untuk melewati animasi. Pemain yang menekan lewati hanya mempercepat tampilannya sendiri.
+- Animasi murni urusan tampilan di setiap perangkat, dimulai begitu hasil diterima; tidak mengubah data room, riwayat, atau aturan timer. Selama animasi, papan skor dan label hasil belum diperbarui agar tidak membocorkan hasil.
+- Pemain dengan `prefers-reduced-motion` mendapat versi singkat tanpa gerakan (sekitar 0,4 detik).
+- Contoh bawaan:
+  - **Suit:** kedua pemain menjadi dua kepalan yang mengayun naik-turun dengan hitungan "Batu… Gunting… Kertas!" (3 ketukan), lalu tangan pilihan terbuka bersamaan dengan efek kilat. Pemenang membesar, yang kalah bergoyang.
+  - **Tic-Tac-Toe dan Empat Sejajar:** garis atau empat koin penentu menyala berkedip bergantian sebelum hasil diumumkan.
+  - **Seri:** kedua sisi bergetar sebentar lalu tampil lencana "Seri".
+  - **Menang:** konfeti sederhana (CSS) untuk pemenang, tanpa pustaka tambahan.
+  - Game lain: Tebak Angka (angka rahasia terbuka), Tebak Kapal (kapal tersisa terbuka), Hangman (kata terungkap huruf demi huruf), Kartu Memori dan Urutan Angka (kartu terakhir terbuka), Seberapa Kenal Aku dan Would You Rather (kartu jawaban dibalik satu per satu).
+
 ---
 
 ## 7. Riwayat
@@ -408,5 +431,6 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-12 | Versi 1.0 disusun dari sesi perencanaan. |
+| 2026-12-12 | Tambah 6.5 (pemberitahuan kehadiran pemain) dan 6.6 (animasi pengungkapan hasil) atas permintaan pemilik, dikerjakan di awal Fase 3. |
 | 2026-12-12 | Bagian 7.2: statistik dibatasi 200 pertandingan terbaru. |
 | 2026-12-12 | Tambah `roundCounter` (room) dan `clockProbe` (users) serta penjelasan penyamaan jam server di 5.8. |

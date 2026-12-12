@@ -38,6 +38,10 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Laman Riwayat: ringkasan, per game, head-to-head, daftar terbaru, filter game
 
 ## Fase 3 — Game baru
+Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permintaan pemilik, lihat `docs/SPEC.md` 6.5 dan 6.6). Setiap game baru wajib menyertakan animasi pengungkapan hasilnya sendiri.
+- [ ] Pemberitahuan kehadiran pemain: toast saat pemain bergabung, keluar, terputus, tersambung kembali, dan dikeluarkan (`src/components/presence-toast.js`, membandingkan keadaan room sebelum/sesudah)
+- [ ] Kerangka animasi pengungkapan hasil: penahan hasil di `room-play.js` (`ctx.revealing`, `skipReveal`, `revealMs`), papan skor dan tombol hasil ditahan, versi `prefers-reduced-motion`, lewati dengan sentuhan
+- [ ] Animasi hasil untuk game yang sudah ada: Suit (hitungan 3 ketukan + adu tangan), Tic-Tac-Toe dan Empat Sejajar (garis/koin menyala), seri, konfeti pemenang
 - [ ] Tebak Angka (pola penjawab, timer, papan 1–100)
 - [ ] Kartu Memori
 - [ ] Urutan Angka
@@ -78,7 +82,7 @@ Hasil tinjauan Fase 1 bagian pertama (Claude, peninjau, 2026-12-12; tugas yang s
 13. **[Rendah] Layar Pengaturan: pratinjau tema tidak dibatalkan.** Memilih "Gelap" langsung menerapkan tema, tetapi jika pemain pergi tanpa menekan Simpan, tema tetap gelap sampai halaman dimuat ulang padahal tidak tersimpan. Kembalikan ke tema tersimpan saat meninggalkan layar (fungsi pembersih router sudah tersedia).
 14. **[Rendah] Layar Gabung belum rapi.** Input kode bukan `<form>` sehingga tombol Enter tidak menggabung; kode tidak dicek terhadap huruf yang dipakai (tanpa I dan O, lihat `docs/SPEC.md` 5.1); tidak ada pesan jika kode kurang dari 4 huruf. Layar ini masih kerangka, jadi cukup ditangani saat tugas Room.
 15. **[Rendah] Tes `_template` kurang lengkap.** `AGENTS.md` meminta tes untuk keadaan awal, gerakan sah, tidak sah, menang, seri, dan timeout. Template hanya punya satu tes dan tidak bisa menang/seri. Wajar untuk contoh, tetapi tambahkan komentar di `logic.test.js` bahwa game sungguhan harus menguji semuanya.
-16. **[Info] Kontrak modul game belum memuat field `icon`.** `home.js` dan `game-detail.js` membaca `game.icon`, dan `_template` mengisinya, tetapi `AGENTS.md` (bagian Kontrak modul game) tidak menyebutnya. Tambahkan di `AGENTS.md` agar agent berikutnya tidak lupa.
+16. ~~**[Info] Kontrak modul game belum memuat field `icon`.**~~ (Teratasi 2026-12-12: field `icon` ditambahkan ke kontrak modul game di `AGENTS.md`.)
 17. **[Info] Belum ada catatan uji browser untuk Fase 1.** Log tugas Fase 1 hanya menyebut `npm run build`/`npm test`. Login lewat emulator, ganti tema, dan tampilan 390px belum tercatat pernah dicoba. Peninjau tidak menjalankan browser, jadi belum terverifikasi. Penanda `[~] (Agent)` (temuan 4) juga masih tidak dipakai.
 
 Hasil tinjauan Fase 1 bagian kedua (Claude, peninjau, 2026-12-12; Room, mesin ronde, timer, presence, pop-up giliran, reaksi, stiker, Tic-Tac-Toe, Empat Sejajar, Suit, `firestore.rules`). `npm test` lulus (6 file, 22 tes), `npm run build` berhasil. Stiker SVG bersih dari skrip, tidak ada `innerHTML`/`alert`/`confirm`. Peninjau tidak menjalankan browser atau emulator, jadi temuan di bawah berasal dari membaca kode. Status temuan lama: #8 (aturan `users` longgar), #10, #11, #13, #14-sebagian (Enter dan validasi sudah diperbaiki di `join.js`), dan #15 masih terbuka; #9 memburuk (lihat #22). Temuan baru:
