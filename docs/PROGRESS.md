@@ -39,7 +39,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 
 ## Fase 3 — Game baru
 Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permintaan pemilik, lihat `docs/SPEC.md` 6.5 dan 6.6). Setiap game baru wajib menyertakan animasi pengungkapan hasilnya sendiri.
-- [ ] Pemberitahuan kehadiran pemain: toast saat pemain bergabung, keluar, terputus, tersambung kembali, dan dikeluarkan (`src/components/presence-toast.js`, membandingkan keadaan room sebelum/sesudah)
+- [x] Pemberitahuan kehadiran pemain: toast saat pemain bergabung, keluar, terputus, tersambung kembali, dan dikeluarkan (`src/components/presence-toast.js`, membandingkan keadaan room sebelum/sesudah)
 - [ ] Kerangka animasi pengungkapan hasil: penahan hasil di `room-play.js` (`ctx.revealing`, `skipReveal`, `revealMs`), papan skor dan tombol hasil ditahan, versi `prefers-reduced-motion`, lewati dengan sentuhan
 - [ ] Animasi hasil untuk game yang sudah ada: Suit (hitungan 3 ketukan + adu tangan), Tic-Tac-Toe dan Empat Sejajar (garis/koin menyala), seri, konfeti pemenang
 - [ ] Tebak Angka (pola penjawab, timer, papan 1–100)
@@ -142,3 +142,4 @@ Hasil tinjauan Fase 2 (Claude, peninjau, 2026-12-12; pencatatan `matches` dan La
 | 2026-12-12 | Antigravity | Bangun Laman Riwayat (`src/screens/history.js`, `src/styles/history.css`) dengan filter game, ringkasan, tabel per game, head-to-head, dan daftar terbaru 20 per halaman. Tambah uji rules `matches` di `scripts/test-rules.mjs` (lulus di emulator). Seluruh Fase 2 selesai. |
 | 2026-12-12 | Claude | Perbaiki temuan penting #18–#20 (jam server, penghitung ronde level room, penjagaan `startRound`) dan panel reaksi yang tidak menutup (`[hidden]` kalah oleh `display: flex`; tambah tutup saat klik di luar dan Esc). `npm test` dan `npm run build` lulus; belum dicoba di browser dua jendela. `docs/SPEC.md` diperbarui (`roundCounter`, `clockProbe`). |
 | 2026-12-12 | Claude | Perbaiki temuan #29 (aturan `matches` ketat + uji penolakan), #30 (statistik maks. 200 pertandingan terbaru), #31 (balapan filter dan pesan galat), sebagian #32, dan #35 (`npm run test:rules`). `npm test`, `npm run build`, dan uji aturan di emulator lulus; belum dicoba di browser. |
+| 2026-12-12 | Claude | Pemberitahuan kehadiran pemain: `src/app/presence-diff.js` (fungsi murni + tes), `src/components/presence-toast.js`, `src/styles/presence-toast.css`, dipasang di `room.js`. Belum dicoba di browser dua jendela. |

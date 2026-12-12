@@ -14,6 +14,7 @@ import { updateUserProfile } from "../firebase/auth.js";
 import games, { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
 import { showConfirmDialog, showGamePickerDialog } from "../components/confirm-dialog.js";
 import { createReactionsWidget } from "../components/reactions.js";
+import { createPresenceToast } from "../components/presence-toast.js";
 import { createPlayController } from "./room-play.js";
 
 function buildInviteLink(code) {
@@ -104,6 +105,9 @@ export default function renderRoomScreen(container, { params, navigate }) {
 
   const reactionsWidget = createReactionsWidget({ code, me });
   page.appendChild(reactionsWidget.root);
+
+  const presenceToast = createPresenceToast();
+  page.appendChild(presenceToast.root);
 
   function renderMissing(message) {
     activeMode = "missing";
@@ -288,6 +292,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
     }
 
     reactionsWidget.update(room);
+    presenceToast.updateRoom(room, me);
 
     const game = getGameById(room.gameId);
     if (room.status === "playing" && room.round && game) {
@@ -326,6 +331,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
     getRoom: () => latestRoom,
     onPresenceChange(names) {
       disconnectedNames = names;
+      presenceToast.updateDisconnected(names);
       if (latestRoom && activeMode === "playing") {
         renderCurrent();
       }
@@ -336,6 +342,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
     clearTimeout(copyFeedbackTimer);
     stopPresence();
     reactionsWidget.destroy();
+    presenceToast.destroy();
     playController.unmount();
     unsubRoom();
     unsubSecret();
