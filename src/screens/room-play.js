@@ -161,6 +161,8 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
         recordedMatchKey = matchKey;
         recordMatch({ room, game }).catch((err) => {
           console.error("Gagal mencatat riwayat pertandingan:", err);
+          // Izinkan percobaan ulang pada pembaruan room berikutnya
+          if (recordedMatchKey === matchKey) recordedMatchKey = null;
         });
       }
     }

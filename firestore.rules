@@ -6,6 +6,27 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Catatan pertandingan hanya sah jika ID-nya {kodeRoom}_{ronde}_{game}, dibuat oleh
+    // pemain yang sedang ada di room itu, pesertanya hanya pemain room, dan pemenangnya
+    // termasuk peserta. Tanpa server, hasil yang dilaporkan tetap dipercaya dari klien.
+    function isValidMatch(matchId, data) {
+      return data.keys().hasOnly(['gameId', 'roomCode', 'playerUids', 'players', 'kind',
+                                  'winnerUids', 'draw', 'coopScore', 'startedAt', 'endedAt'])
+        && data.keys().hasAll(['gameId', 'roomCode', 'playerUids', 'kind', 'winnerUids', 'draw'])
+        && data.roomCode is string && data.roomCode.size() == 4
+        && data.gameId is string
+        && matchId.matches('^' + data.roomCode + '_[0-9]+_' + data.gameId + '$')
+        && data.kind in ['versus', 'coop']
+        && data.draw is bool
+        && data.playerUids is list && data.playerUids.size() >= 1 && data.playerUids.size() <= 5
+        && request.auth.uid in data.playerUids
+        && data.winnerUids is list && data.winnerUids.hasOnly(data.playerUids)
+        && exists(/databases/$(database)/documents/rooms/$(data.roomCode))
+        && request.auth.uid in get(/databases/$(database)/documents/rooms/$(data.roomCode)).data.playerOrder
+        && data.playerUids.hasOnly(get(/databases/$(database)/documents/rooms/$(data.roomCode)).data.playerOrder)
+        && int(matchId.split('_')[1]) <= get(/databases/$(database)/documents/rooms/$(data.roomCode)).data.roundCounter;
+    }
+
     // Profil pemain: hanya pemilik akun yang bisa membaca dan mengubah.
     match /users/{uid} {
       allow read, write: if isSignedIn() && request.auth.uid == uid;
@@ -51,7 +72,7 @@ service cloud.firestore {
     // Riwayat pertandingan: hanya peserta yang boleh membaca & mencatat (immutable).
     match /matches/{matchId} {
       allow read: if isSignedIn() && request.auth.uid in resource.data.playerUids;
-      allow create: if isSignedIn() && request.auth.uid in request.resource.data.playerUids;
+      allow create: if isSignedIn() && isValidMatch(matchId, request.resource.data);
       allow update, delete: if false;
     }
   }

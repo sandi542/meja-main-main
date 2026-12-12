@@ -55,6 +55,7 @@ Untuk mencoba permainan dua orang di satu komputer:
 | `npm run dev` | Menjalankan aplikasi web saja (tanpa emulator). |
 | `npm run emulators` | Menjalankan Firebase Emulator (Auth + Firestore) saja. |
 | `npm test` | Menjalankan tes otomatis untuk logika game. |
+| `npm run test:rules` | Menguji aturan keamanan Firestore (menyalakan emulator sendiri; jika emulator sudah berjalan, pakai `node scripts/test-rules.mjs`). |
 | `npm run build` | Membangun versi siap rilis ke folder `dist/`. |
 | `npm run deploy` | Membangun lalu mengunggah ke Firebase Hosting (hanya dijalankan saat siap merilis). |
 

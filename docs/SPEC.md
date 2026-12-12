@@ -206,7 +206,7 @@ Satu halaman dengan filter game di bagian atas ("Semua game" atau satu game tert
 3. **Head-to-head:** rekor melawan setiap lawan, misalnya "vs Budi: 12 menang, 8 kalah, 3 seri".
 4. **Daftar pertandingan terbaru:** tanggal, game, lawan, hasil. Dimuat bertahap (20 per halaman).
 
-Statistik dihitung dari dokumen `matches` milik pemain, bukan disimpan sebagai penghitung terpisah.
+Statistik dihitung dari dokumen `matches` milik pemain, bukan disimpan sebagai penghitung terpisah. Agar biaya baca tetap kecil di paket gratis, yang dihitung adalah **200 pertandingan terbaru** (per filter game); jika mencapai batas itu, halaman menampilkan keterangan "Statistik dihitung dari 200 pertandingan terakhir". Daftar pertandingan terbaru dipotong 20 per halaman dari data yang sama.
 
 ### 7.3 Game yang tidak kompetitif
 Would You Rather tidak punya pemenang. Hasilnya dicatat dengan `kind: "coop"` dan skor kecocokan, tampil di riwayat sebagai "Cocok 7 dari 10", dan **tidak** dihitung ke menang/kalah/seri.
@@ -408,4 +408,5 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-12 | Versi 1.0 disusun dari sesi perencanaan. |
+| 2026-12-12 | Bagian 7.2: statistik dibatasi 200 pertandingan terbaru. |
 | 2026-12-12 | Tambah `roundCounter` (room) dan `clockProbe` (users) serta penjelasan penyamaan jam server di 5.8. |

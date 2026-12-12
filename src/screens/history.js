@@ -2,7 +2,7 @@ import "../styles/history.css";
 import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { toMillis } from "../firebase/rooms.js";
-import { fetchAllUserMatches, fetchUserMatchesPage } from "../firebase/matches.js";
+import { fetchRecentMatches, HISTORY_MAX } from "../firebase/matches.js";
 import {
   computeSummary,
   computePerGame,
@@ -13,6 +13,19 @@ import {
 import games, { getGameById } from "../games/index.js";
 
 const PAGE_SIZE = 20;
+
+function describeLoadError(err) {
+  if (err?.code === "failed-precondition") {
+    return "Indeks database untuk Riwayat belum siap. Coba lagi beberapa menit lagi.";
+  }
+  if (err?.code === "permission-denied") {
+    return "Kamu tidak punya izin membaca riwayat ini. Coba keluar lalu masuk lagi.";
+  }
+  if (err?.code === "unavailable") {
+    return "Tidak ada koneksi ke database. Periksa internet atau emulator, lalu coba lagi.";
+  }
+  return "Gagal memuat riwayat pertandingan. Coba lagi sebentar.";
+}
 
 function formatMatchDate(ts) {
   const ms = toMillis(ts);
@@ -41,9 +54,13 @@ function getOpponentLabel(match, me) {
 export default function renderHistoryScreen(container, { navigate }) {
   const me = appState.user?.uid;
   let selectedGameId = "all";
-  let pageCursor = null;
-  let loadedItems = [];
+  let allItems = [];
+  let visibleCount = PAGE_SIZE;
   let destroyed = false;
+  // Nomor permintaan terbaru: hasil dari permintaan yang sudah usang diabaikan.
+  let requestSeq = 0;
+  // Hasil per filter disimpan selama layar ini terbuka agar pindah filter tidak membaca ulang.
+  const cache = new Map();
 
   const filterSelect = el(
     "select",
@@ -106,6 +123,12 @@ export default function renderHistoryScreen(container, { navigate }) {
           el("span", { className: "history-stat__label", text: "Persentase Menang" })
         )
       ),
+      allMatches.length >= HISTORY_MAX
+        ? el("p", {
+            className: "field-hint",
+            text: `Statistik dihitung dari ${HISTORY_MAX} pertandingan terakhir.`
+          })
+        : null,
       summary.coopSessions > 0
         ? el("p", {
             className: "field-hint",
@@ -199,15 +222,17 @@ export default function renderHistoryScreen(container, { navigate }) {
   }
 
   function renderRecentList() {
-    if (loadedItems.length === 0) {
+    if (allItems.length === 0) {
       listSlot.replaceChildren();
       return;
     }
 
+    const shown = allItems.slice(0, visibleCount);
+
     const listEl = el(
       "ul",
       { className: "history-match-list" },
-      ...loadedItems.map((m) => {
+      ...shown.map((m) => {
         const outcome = getMatchOutcome(m, me);
         const badgeClass =
           outcome === "win"
@@ -232,35 +257,21 @@ export default function renderHistoryScreen(container, { navigate }) {
       })
     );
 
-    const loadMoreBtn = pageCursor
-      ? el("button", {
-          className: "btn btn-secondary btn-full",
-          type: "button",
-          text: "Muat lebih banyak",
-          on: {
-            click: async () => {
-              loadMoreBtn.disabled = true;
-              loadMoreBtn.textContent = "Memuat…";
-              try {
-                const page = await fetchUserMatchesPage({
-                  uid: me,
-                  gameId: selectedGameId,
-                  pageSize: PAGE_SIZE,
-                  cursor: pageCursor
-                });
-                if (destroyed) return;
-                loadedItems = [...loadedItems, ...page.items];
-                pageCursor = page.nextCursor;
+    // Halaman berikutnya dipotong dari data yang sudah dimuat, tanpa membaca database lagi.
+    const loadMoreBtn =
+      visibleCount < allItems.length
+        ? el("button", {
+            className: "btn btn-secondary btn-full",
+            type: "button",
+            text: "Muat lebih banyak",
+            on: {
+              click: () => {
+                visibleCount += PAGE_SIZE;
                 renderRecentList();
-              } catch (err) {
-                console.error("Gagal memuat halaman riwayat berikutnya:", err);
-                loadMoreBtn.disabled = false;
-                loadMoreBtn.textContent = "Coba muat lagi";
               }
             }
-          }
-        })
-      : null;
+          })
+        : null;
 
     listSlot.replaceChildren(
       el(
@@ -273,37 +284,54 @@ export default function renderHistoryScreen(container, { navigate }) {
     );
   }
 
+  function showMatches(items) {
+    allItems = items;
+    visibleCount = PAGE_SIZE;
+    renderStats(allItems);
+    renderRecentList();
+  }
+
+  function showLoadError(err) {
+    statsSlot.replaceChildren(
+      el(
+        "section",
+        { className: "shell-card stack" },
+        el("div", { className: "alert alert--error", text: describeLoadError(err) }),
+        el("button", {
+          className: "btn btn-secondary",
+          type: "button",
+          text: "Coba lagi",
+          on: { click: () => loadHistory() }
+        })
+      )
+    );
+    listSlot.replaceChildren();
+  }
+
   async function loadHistory() {
-    pageCursor = null;
-    loadedItems = [];
+    const seq = (requestSeq += 1);
+    const gameId = selectedGameId;
+
+    if (cache.has(gameId)) {
+      showMatches(cache.get(gameId));
+      return;
+    }
+
     statsSlot.replaceChildren(
       el("section", { className: "shell-card" }, el("p", { className: "muted", text: "Memuat riwayat…" }))
     );
     listSlot.replaceChildren();
 
     try {
-      const [allMatches, firstPage] = await Promise.all([
-        fetchAllUserMatches({ uid: me, gameId: selectedGameId }),
-        fetchUserMatchesPage({ uid: me, gameId: selectedGameId, pageSize: PAGE_SIZE })
-      ]);
-      if (destroyed) return;
-      loadedItems = firstPage.items;
-      pageCursor = firstPage.nextCursor;
-      renderStats(allMatches);
-      renderRecentList();
+      const items = await fetchRecentMatches({ uid: me, gameId });
+      // Abaikan hasil jika layar ditutup atau filter sudah berganti saat menunggu.
+      if (destroyed || seq !== requestSeq) return;
+      cache.set(gameId, items);
+      showMatches(items);
     } catch (err) {
       console.error("Gagal memuat riwayat:", err);
-      if (destroyed) return;
-      statsSlot.replaceChildren(
-        el(
-          "section",
-          { className: "shell-card" },
-          el("div", {
-            className: "alert alert--error",
-            text: "Gagal memuat riwayat pertandingan. Pastikan emulator atau koneksi aktif."
-          })
-        )
-      );
+      if (destroyed || seq !== requestSeq) return;
+      showLoadError(err);
     }
   }
 

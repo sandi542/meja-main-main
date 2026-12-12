@@ -9,6 +9,7 @@
     "dev:all": "node scripts/dev-all.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rules": "firebase emulators:exec --only auth,firestore \"node scripts/test-rules.mjs\"",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "npm run build && firebase deploy"
