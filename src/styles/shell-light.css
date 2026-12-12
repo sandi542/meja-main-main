@@ -1,0 +1,38 @@
+/* Token warna layar shell — mode terang (bawaan) */
+:root,
+html[data-theme="light"] {
+  --shell-bg: #fff8eb;
+  --shell-bg-accent: #ffe9c7;
+  --shell-surface: #ffffff;
+  --shell-surface-muted: #f7f1e5;
+  --shell-text: #242130;
+  --shell-text-muted: #615c74;
+  --shell-border: #2c2740;
+  --shell-border-soft: #e2d8c5;
+  --shell-shadow-color: rgba(44, 39, 64, 0.16);
+  --shell-shadow-hard: #2c2740;
+
+  --color-primary: #ff6b4a;
+  --color-primary-hover: #ff5430;
+  --color-primary-shadow: #c73c1f;
+  --color-primary-text: #ffffff;
+
+  --color-secondary: #38bdf8;
+  --color-secondary-hover: #1eaef0;
+  --color-secondary-shadow: #0c7fb3;
+  --color-secondary-text: #102433;
+
+  --color-accent: #fbbf24;
+  --color-accent-shadow: #c28508;
+  --color-accent-text: #2c2105;
+
+  --color-success: #22c55e;
+  --color-success-shadow: #15803d;
+  --color-success-text: #ffffff;
+
+  --color-danger: #ef4444;
+  --color-danger-shadow: #b91c1c;
+  --color-danger-text: #ffffff;
+
+  --color-focus: #2563eb;
+}

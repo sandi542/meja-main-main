@@ -1,0 +1,37 @@
+/* Token warna layar shell — mode gelap */
+html[data-theme="dark"] {
+  --shell-bg: #181726;
+  --shell-bg-accent: #222038;
+  --shell-surface: #25233a;
+  --shell-surface-muted: #1e1c30;
+  --shell-text: #f7f5ff;
+  --shell-text-muted: #b5b0cc;
+  --shell-border: #4a456e;
+  --shell-border-soft: #353252;
+  --shell-shadow-color: rgba(0, 0, 0, 0.4);
+  --shell-shadow-hard: #0d0c17;
+
+  --color-primary: #ff7a5c;
+  --color-primary-hover: #ff6745;
+  --color-primary-shadow: #a83219;
+  --color-primary-text: #ffffff;
+
+  --color-secondary: #38bdf8;
+  --color-secondary-hover: #56cbfa;
+  --color-secondary-shadow: #0a6b96;
+  --color-secondary-text: #0b1c29;
+
+  --color-accent: #facc15;
+  --color-accent-shadow: #a17904;
+  --color-accent-text: #1f1703;
+
+  --color-success: #34d399;
+  --color-success-shadow: #0f7653;
+  --color-success-text: #06281c;
+
+  --color-danger: #f87171;
+  --color-danger-shadow: #991b1b;
+  --color-danger-text: #2a0707;
+
+  --color-focus: #60a5fa;
+}

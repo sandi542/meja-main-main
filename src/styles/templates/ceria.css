@@ -1,0 +1,31 @@
+/* Template Ceria: kartun, sudut membulat besar, tombol tebal dengan efek tekan */
+html[data-template="ceria"] {
+  --font-display: "Fredoka", "Nunito", system-ui, -apple-system, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --border-width: 2.5px;
+  --shadow-card: 0 5px 0 var(--shell-shadow-hard);
+  --shadow-card-soft: 0 8px 20px var(--shell-shadow-color);
+  --btn-depth: 4px;
+
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --touch-min: 44px;
+  --transition-fast: 120ms ease;
+}
+
+/* Latar halus bergaya ceria khusus di layar shell */
+html[data-template="ceria"] body {
+  background-color: var(--shell-bg);
+  background-image: radial-gradient(var(--shell-bg-accent) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}

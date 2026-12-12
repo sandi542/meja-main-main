@@ -1,0 +1,301 @@
+/* Reset dan gaya dasar antarmuka shell */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--shell-text);
+  background-color: var(--shell-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Tata letak layar shell */
+.shell-page {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.shell-page--narrow {
+  max-width: 520px;
+  justify-content: center;
+}
+
+.shell-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.shell-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+/* Kartu */
+.shell-card {
+  background: var(--shell-surface);
+  border: var(--border-width) solid var(--shell-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-lg);
+}
+
+.shell-card--compact {
+  padding: var(--space-md);
+}
+
+/* Tombol dengan efek tekan dan target sentuh minimal 44x44px */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 10px 18px;
+  border: var(--border-width) solid var(--shell-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  box-shadow: 0 var(--btn-depth) 0 var(--shell-shadow-hard);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(var(--btn-depth));
+  box-shadow: 0 0 0 var(--shell-shadow-hard);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  box-shadow: 0 var(--btn-depth) 0 var(--color-primary-shadow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--color-secondary);
+  color: var(--color-secondary-text);
+  box-shadow: 0 var(--btn-depth) 0 var(--color-secondary-shadow);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--color-secondary-hover);
+}
+
+.btn-accent {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: 0 var(--btn-depth) 0 var(--color-accent-shadow);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: var(--color-danger-text);
+  box-shadow: 0 var(--btn-depth) 0 var(--color-danger-shadow);
+}
+
+.btn-ghost {
+  background: var(--shell-surface-muted);
+  color: var(--shell-text);
+  border-color: var(--shell-border-soft);
+  box-shadow: none;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Input & formulir */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.field-hint {
+  font-size: 0.85rem;
+  color: var(--shell-text-muted);
+}
+
+.input,
+.select {
+  min-height: var(--touch-min);
+  padding: 10px 14px;
+  border: var(--border-width) solid var(--shell-border);
+  border-radius: var(--radius-sm);
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  width: 100%;
+}
+
+/* Label kecil / badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--shell-surface-muted);
+  border: 1.5px solid var(--shell-border-soft);
+  color: var(--shell-text);
+}
+
+.badge--accent {
+  background: var(--color-accent);
+  border-color: var(--shell-border);
+  color: var(--color-accent-text);
+}
+
+/* Grid kartu game di Beranda */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+
+/* Pesan status / galat */
+.alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--shell-border);
+  background: var(--shell-surface-muted);
+  font-weight: 600;
+}
+
+.alert--error {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.alert--success {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.muted {
+  color: var(--shell-text-muted);
+}
+
+/* Responsif HP kecil (360px - 480px) */
+@media (max-width: 480px) {
+  .shell-page {
+    padding: var(--space-sm);
+  }
+
+  .shell-card {
+    padding: var(--space-md);
+  }
+
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Hormati preferensi pengurangan gerak */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
