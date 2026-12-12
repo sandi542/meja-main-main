@@ -74,3 +74,15 @@ Untuk mencoba permainan dua orang di satu komputer:
 - `docs/SPEC.md` — spesifikasi lengkap fitur dan aturan game.
 - `docs/PROGRESS.md` — daftar tugas dan papan progres.
 - `AGENTS.md` — panduan kerja untuk AI agent di proyek ini.
+
+---
+
+## Setup Proyek Firebase dari Awal (Referensi)
+
+Proyek ini sudah terhubung ke proyek Firebase `meja-main-main`. Jika suatu saat ingin membuat ulang proyek Firebase di akun lain (tetap di paket **Spark / gratis**):
+
+1. Buka https://console.firebase.google.com/ lalu masuk dengan akun Google.
+2. Klik **Create a Firebase project**, beri nama proyek (misalnya `meja-main-main`), dan matikan Google Analytics jika tidak diperlukan.
+3. Di menu **Build → Authentication**, klik **Get started**, aktifkan metode **Google**, pilih **Support email**, lalu **Save**.
+4. Di menu **Build → Firestore Database**, klik **Create database**, pilih lokasi terdekat (misalnya `asia-southeast2` Jakarta atau `asia-southeast1` Singapura), lalu pilih **Start in production mode**.
+5. Kembali ke **Project Overview**, klik ikon Web (`</>`), daftarkan aplikasi web, lalu salin `firebaseConfig` ke `src/firebase/config.js` dan perbarui ID proyek di `.firebaserc`.
