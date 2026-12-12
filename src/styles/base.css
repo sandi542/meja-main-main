@@ -315,6 +315,64 @@ a:focus-visible {
   color: var(--shell-text-muted);
 }
 
+/* Gaya Room & Lobby */
+.room-code-input {
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.room-code-big {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--shell-surface-muted);
+  border: 2px dashed var(--shell-border);
+}
+
+.room-player-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.room-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--shell-border-soft);
+  background: var(--shell-surface);
+}
+
+.room-player--empty {
+  border-style: dashed;
+  background: var(--shell-surface-muted);
+}
+
+.room-player__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--shell-border);
+  flex-shrink: 0;
+}
+
+.room-player__name {
+  font-weight: 700;
+  flex: 1;
+}
+
 /* Responsif HP kecil (360px - 480px) */
 @media (max-width: 480px) {
   .shell-page {

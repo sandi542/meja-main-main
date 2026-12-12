@@ -1,4 +1,6 @@
 import { el, createTopbar } from "../app/dom.js";
+import { appState } from "../app/state.js";
+import { createRoom } from "../firebase/rooms.js";
 import { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
 
 function formatSettingOption(setting, opt) {
@@ -84,10 +86,27 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
     type: "button",
     text: "Buat Room",
     on: {
-      click: () => {
-        statusBox.textContent = "Fitur pembuatan room sedang disiapkan di langkah berikutnya.";
-        statusBox.className = "alert";
-        statusBox.hidden = false;
+      click: async () => {
+        statusBox.hidden = true;
+        createRoomBtn.disabled = true;
+        createRoomBtn.textContent = "Membuat room…";
+        try {
+          const code = await createRoom({
+            uid: appState.user.uid,
+            displayName: appState.profile?.displayName || appState.user.displayName || "Pemain",
+            gameId: game.id,
+            settings: { ...selectedSettings }
+          });
+          if (appState.profile) appState.profile.activeRoom = code;
+          navigate(`/room/${code}`);
+        } catch (err) {
+          console.error("Gagal membuat room:", err);
+          statusBox.textContent = err?.message || "Gagal membuat room. Coba lagi.";
+          statusBox.className = "alert alert--error";
+          statusBox.hidden = false;
+          createRoomBtn.disabled = false;
+          createRoomBtn.textContent = "Buat Room";
+        }
       }
     }
   });
