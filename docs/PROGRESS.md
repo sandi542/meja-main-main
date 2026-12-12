@@ -31,7 +31,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Pindahkan Tic-Tac-Toe dari prototipe ke modul game + tes
 - [x] Pindahkan Empat Sejajar dari prototipe ke modul game + tes
 - [x] Pindahkan Suit ke modul game dengan pola commit-reveal + tes
-- [ ] `firestore.rules` versi pertama + uji di emulator
+- [x] `firestore.rules` versi pertama + uji di emulator
 
 ## Fase 2 — Riwayat
 - [ ] Pencatatan hasil ronde ke `matches`
@@ -66,7 +66,7 @@ Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ad
 4. **[Rendah] Papan progres tidak pernah memakai penanda `[~] (Agent)`.** Aturan dua agent di `AGENTS.md` meminta penanda sebelum mulai mengerjakan tugas. Tidak berbahaya saat ini, tetapi mulai Fase 1 wajib dipakai.
 5. **[Rendah] Tidak ada pembuktian "dicoba di browser" untuk Fase 0.** Syarat "Selesai berarti" butir 3 dan 4 (dicoba terhubung ke emulator, dicek di lebar 390px dan laptop) tidak tercatat di Log. Log hanya menyebut emulator berhasil dijalankan. Peninjau tidak menjalankan browser, jadi belum terverifikasi bahwa `src/main.js` benar-benar tersambung ke emulator.
 6. **[Info] Peringatan build: bundel JS 532 kB (di atas 500 kB).** Sebagian besar dari Firebase SDK yang sudah diimpor di `src/main.js`. Belum perlu ditangani; pertimbangkan impor dinamis nanti agar halaman login ringan.
-7. **[Info] `firestore.rules` masih menolak semua akses (`if false`).** Sesuai rencana Fase 0, tetapi Fase 1 harus menggantinya sebelum login dan room bisa berjalan, lalu memperbarui `docs/SPEC.md` bagian 10 jika struktur data berubah.
+7. ~~**[Info] `firestore.rules` masih menolak semua akses (`if false`).**~~ (Teratasi 2026-12-12: `firestore.rules` versi pertama selesai untuk `users`, `rooms`, `secrets`, dan `matches`, serta lolos uji `node scripts/test-rules.mjs` di emulator.)
 
 Hasil tinjauan Fase 1 bagian pertama (Claude, peninjau, 2026-12-12; tugas yang sudah `[x]` sampai Detail game). `npm test` lulus (2 file, 5 tes), `npm run build` berhasil. Tidak ada `innerHTML`, `alert`, `confirm`, `prompt`, `Date.now`, atau `Math.random` di `src/`; tidak ada file rahasia baru. Temuan:
 
@@ -108,3 +108,4 @@ Hasil tinjauan Fase 1 bagian pertama (Claude, peninjau, 2026-12-12; tugas yang s
 | 2026-12-12 | Antigravity | Pindahkan game Tic-Tac-Toe ke `src/games/tic-tac-toe/` dengan nuansa kertas krayon + 5 tes unit dan daftarkan di registry. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Pindahkan game Empat Sejajar ke `src/games/empat-sejajar/` dengan papan datar 42 kotak, nuansa rak biru koin memantul + 6 tes unit dan daftarkan di registry. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Pindahkan game Suit ke `src/games/suit/` dengan pola commit-reveal (`rooms/{code}/secrets/{uid}`), nuansa arena tinju + 4 tes unit dan daftarkan di registry. `npm test` (22 tes) dan `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Finalisasi `firestore.rules` versi pertama (`users`, `rooms`, `secrets`, `matches`) dan uji di emulator lewat `scripts/test-rules.mjs` (semua kasus izin & penolakan lulus). Seluruh Fase 1 selesai. |
