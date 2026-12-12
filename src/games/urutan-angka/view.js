@@ -52,7 +52,15 @@ function scheduleHide(ctx) {
   const mine = state.playerUids[state.turnIndex] === me;
   hideTimer = setTimeout(() => {
     if (latest && latest.state.wrong !== null && `${latest.state.wrong}:${latest.state.revealed.length}` === key) {
-      latest.dispatch({ type: "hide" });
+      // Ditolak (mis. permainan dijeda): kosongkan kunci agar dijadwalkan lagi pada pembaruan berikutnya
+      latest
+        .dispatch({ type: "hide" }, { silent: true })
+        .then((res) => {
+          if (!res?.ok && hideKey === key) hideKey = null;
+        })
+        .catch(() => {
+          if (hideKey === key) hideKey = null;
+        });
     }
   }, mine ? HIDE_DELAY_MS : BACKUP_HIDE_MS);
 }

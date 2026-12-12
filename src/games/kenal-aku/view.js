@@ -87,7 +87,15 @@ function scheduleNext(ctx) {
   const first = state.playerUids[0] === me;
   nextTimer = setTimeout(() => {
     if (latest?.state.phase === "show" && String(latest.state.index) === key) {
-      latest.dispatch({ type: "next" });
+      // Ditolak (mis. permainan dijeda): kosongkan kunci agar dijadwalkan lagi pada pembaruan berikutnya
+      latest
+        .dispatch({ type: "next" }, { silent: true })
+        .then((res) => {
+          if (!res?.ok && nextKey === key) nextKey = null;
+        })
+        .catch(() => {
+          if (nextKey === key) nextKey = null;
+        });
     }
   }, first ? NEXT_MS : NEXT_BACKUP_MS);
 }

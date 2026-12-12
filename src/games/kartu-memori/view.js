@@ -56,7 +56,15 @@ function scheduleHide(ctx) {
   hideTimer = setTimeout(() => {
     // Cek state terbaru agar tidak mengirim aksi yang sudah tidak berlaku
     if (latest?.state.mismatch && latest.state.open.join(",") === key) {
-      latest.dispatch({ type: "hide" });
+      // Ditolak (mis. permainan dijeda): kosongkan kunci agar dijadwalkan lagi pada pembaruan berikutnya
+      latest
+        .dispatch({ type: "hide" }, { silent: true })
+        .then((res) => {
+          if (!res?.ok && hideKey === key) hideKey = null;
+        })
+        .catch(() => {
+          if (hideKey === key) hideKey = null;
+        });
     }
   }, mine ? HIDE_DELAY_MS : BACKUP_HIDE_MS);
 }

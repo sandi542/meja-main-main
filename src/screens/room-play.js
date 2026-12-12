@@ -243,10 +243,11 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       isMyTurn,
       revealing,
       skipReveal: () => revealGate.skip(),
-      async dispatch(action) {
-        actionError.hidden = true;
+      // silent: untuk aksi otomatis (tutup kartu, lanjut soal) yang boleh ditolak tanpa pesan galat
+      async dispatch(action, { silent = false } = {}) {
+        if (!silent) actionError.hidden = true;
         const res = await dispatchGameAction({ code, game, action, uid: me });
-        if (!res.ok) {
+        if (!res.ok && !silent) {
           actionError.textContent = res.reason || "Gerakan tidak sah.";
           actionError.hidden = false;
         }
