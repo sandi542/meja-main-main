@@ -2,8 +2,9 @@
 // Untuk menambah game baru, cukup impor modul game dan masukkan ke array `games`.
 import ticTacToe from "./tic-tac-toe/index.js";
 import empatSejajar from "./empat-sejajar/index.js";
+import suit from "./suit/index.js";
 
-const games = [ticTacToe, empatSejajar];
+const games = [ticTacToe, empatSejajar, suit];
 
 export default games;
 
