@@ -17,7 +17,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Router layar sederhana dan kerangka semua layar shell
 - [x] Login Google, pembuatan profil `users/{uid}`, keluar akun
 - [x] Beranda: kartu game dari registry, label kapasitas
-- [ ] Layar Detail game dengan pengaturan game
+- [x] Layar Detail game dengan pengaturan game
 - [x] Pengaturan: nama tampilan, gelap/terang, suara, template
 - [x] Registry game, folder `_template`, dan `src/app/rng.js`
 - [ ] Room: buat (kode unik), gabung via kode dan link `?room=`, lobby, host, kapasitas
@@ -84,3 +84,4 @@ Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ad
 | 2026-12-12 | Antigravity | Lengkapi layar Pengaturan (`src/screens/settings.js`): nama tampilan, mode gelap/terang (pratinjau langsung + simpan ke profil), suara notifikasi, template Ceria, dan keluar akun. `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Buat `src/app/rng.js` + tes, lengkapi registry `src/games/index.js`, dan folder contoh `src/games/_template/` + tes sesuai kontrak modul game. `npm test` (5 tes) dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Bangun layar Beranda (`src/screens/home.js`) membaca kartu game dari registry dengan ikon, deskripsi, dan label kapasitas, plus gaya `.game-card`. `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Bangun layar Detail game (`src/screens/game-detail.js`) dengan cara bermain, pengaturan game dinamis, dan tombol Buat Room. `npm test` dan `npm run build` lulus. |
