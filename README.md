@@ -1,0 +1,76 @@
+# Meja Main Main
+
+Aplikasi web untuk bermain game ringan secara online bersama teman yang berada di tempat berbeda. Dibangun menggunakan JavaScript, Vite, dan Firebase paket Spark (gratis).
+
+---
+
+## Yang Perlu Terpasang di Komputer
+
+Sebelum menjalankan proyek ini di komputer baru, pastikan sudah terpasang:
+- **Node.js** (sudah membawa `npm`)
+- **Java (JDK)** — dibutuhkan oleh Firebase Emulator untuk menjalankan database lokal (Firestore)
+
+Jika pertama kali menyalin proyek ini, pasang dulu paket-paketnya:
+
+```bash
+npm install
+```
+
+---
+
+## Cara Menjalankan di Komputer (Mode Pengembangan)
+
+Saat pengembangan, aplikasi **selalu terhubung ke Firebase Emulator lokal** (bukan ke Firebase sungguhan), jadi aman untuk dicoba sepuasnya tanpa memengaruhi data asli.
+
+Jalankan satu perintah ini di terminal VS Code:
+
+```bash
+npm run dev:all
+```
+
+Perintah tersebut akan menyalakan dua hal sekaligus:
+1. **Aplikasi web (Vite):** buka di browser pada alamat `http://localhost:5173`
+2. **Firebase Emulator UI:** buka di browser pada alamat `http://127.0.0.1:4000` untuk melihat akun tiruan (Auth) dan isi database lokal (Firestore)
+
+Untuk menghentikan server, tekan `Ctrl + C` di terminal.
+
+---
+
+## Cara Mencoba dengan 2 Pemain
+
+Untuk mencoba permainan dua orang di satu komputer:
+1. Jalankan `npm run dev:all`.
+2. Buka `http://localhost:5173` di **jendela browser biasa** (Pemain 1).
+3. Buka `http://localhost:5173` di **jendela penyamaran / Incognito** (Pemain 2).
+4. Saat login di emulator, Anda bisa membuat akun Google tiruan yang berbeda di masing-masing jendela.
+
+---
+
+## Daftar Perintah
+
+| Perintah | Kegunaan |
+|---|---|
+| `npm install` | Memasang paket proyek (cukup sekali di awal atau saat ada paket baru). |
+| `npm run dev:all` | Menjalankan aplikasi web dan Firebase Emulator bersamaan (paling sering dipakai). |
+| `npm run dev` | Menjalankan aplikasi web saja (tanpa emulator). |
+| `npm run emulators` | Menjalankan Firebase Emulator (Auth + Firestore) saja. |
+| `npm test` | Menjalankan tes otomatis untuk logika game. |
+| `npm run build` | Membangun versi siap rilis ke folder `dist/`. |
+| `npm run deploy` | Membangun lalu mengunggah ke Firebase Hosting (hanya dijalankan saat siap merilis). |
+
+---
+
+## Menambah Konten Tanpa Mengubah Kode
+
+- **Pesan cepat:** tambahkan teks di `src/data/quick-messages.json`.
+- **Stiker baru:** taruh gambar (SVG/PNG/WebP persegi, latar transparan) di `public/stickers/`, lalu daftarkan di `src/data/stickers.json`.
+- **Soal Seberapa Kenal Aku:** tambahkan entri di `src/data/questions/kenal-aku.json`.
+- **Soal Would You Rather:** tambahkan entri di `src/data/questions/would-you-rather.json`.
+
+---
+
+## Dokumen Proyek
+
+- `docs/SPEC.md` — spesifikasi lengkap fitur dan aturan game.
+- `docs/PROGRESS.md` — daftar tugas dan papan progres.
+- `AGENTS.md` — panduan kerja untuk AI agent di proyek ini.

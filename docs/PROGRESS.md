@@ -10,7 +10,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Pasang Firebase SDK, Firebase CLI, Vitest; buat skrip `npm` sesuai `AGENTS.md`
 - [x] Panduan langkah demi langkah untuk pemilik: membuat proyek Firebase, mengaktifkan Google Sign-In dan Firestore, menyalin konfigurasi web
 - [x] Konfigurasi emulator (Auth + Firestore) dan koneksi otomatis saat mode pengembangan
-- [ ] `README.md` berisi cara menjalankan untuk pemilik proyek
+- [x] `README.md` berisi cara menjalankan untuk pemilik proyek
 
 ## Fase 1 — Fondasi
 - [ ] Token gaya: `base.css`, `shell-light.css`, `shell-dark.css`, `templates/ceria.css`
@@ -68,3 +68,4 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 | 2026-12-12 | Antigravity | Pasang `firebase`, `firebase-tools`, `vitest`, tambah `vite.config.js`, `scripts/dev-all.mjs`, dan skrip `npm` sesuai `AGENTS.md`. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Proyek Firebase `meja-main-main` dibuat pemilik; simpan konfigurasi web di `src/firebase/config.js` dan `.firebaserc`. |
 | 2026-12-12 | Antigravity | Konfigurasi emulator Firebase (`firebase.json`, `firestore.rules` awal, `firestore.indexes.json`) dan koneksi otomatis di `src/firebase/init.js` saat `import.meta.env.DEV`. Emulator Auth + Firestore berhasil dijalankan. |
+| 2026-12-12 | Antigravity | Buat `README.md` berisi panduan menjalankan aplikasi, uji 2 pemain, daftar perintah, dan cara menambah konten. Seluruh Fase 0 selesai. |
