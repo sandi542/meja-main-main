@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <circle cx="128" cy="128" r="104" fill="#A5B4FC" stroke="#2C2740" stroke-width="12"/>
+  <path d="M74 116 Q92 128 110 116" fill="none" stroke="#2C2740" stroke-width="10" stroke-linecap="round"/>
+  <path d="M146 116 Q164 128 182 116" fill="none" stroke="#2C2740" stroke-width="10" stroke-linecap="round"/>
+  <ellipse cx="128" cy="164" rx="16" ry="20" fill="#2C2740"/>
+  <text x="170" y="76" font-family="sans-serif" font-weight="900" font-size="38" fill="#2C2740">Z</text>
+  <text x="200" y="52" font-family="sans-serif" font-weight="900" font-size="28" fill="#2C2740">z</text>
+</svg>

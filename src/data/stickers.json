@@ -1,1 +1,14 @@
-[]
+[
+  { "id": "senang", "file": "senang.svg", "label": "Senang" },
+  { "id": "ketawa", "file": "ketawa.svg", "label": "Ketawa" },
+  { "id": "sedih", "file": "sedih.svg", "label": "Sedih" },
+  { "id": "kaget", "file": "kaget.svg", "label": "Kaget" },
+  { "id": "marah", "file": "marah.svg", "label": "Marah lucu" },
+  { "id": "jempol", "file": "jempol.svg", "label": "Jempol" },
+  { "id": "tepuk", "file": "tepuk.svg", "label": "Tepuk tangan" },
+  { "id": "malu", "file": "malu.svg", "label": "Malu" },
+  { "id": "berpikir", "file": "berpikir.svg", "label": "Berpikir" },
+  { "id": "cinta", "file": "cinta.svg", "label": "Cinta" },
+  { "id": "ngantuk", "file": "ngantuk.svg", "label": "Ngantuk" },
+  { "id": "keren", "file": "keren.svg", "label": "Keren" }
+]

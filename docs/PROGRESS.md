@@ -27,7 +27,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 - [x] Keluar room: ronde batal, pindah host
 - [x] Pop-up "Giliranmu!" + judul tab + suara + getar
 - [ ] Reaksi mengambang: panel pesan cepat dan stiker, batas satu per detik
-- [ ] Paket 12 stiker ekspresi awal (SVG gaya Ceria) + `stickers.json`
+- [x] Paket 12 stiker ekspresi awal (SVG gaya Ceria) + `stickers.json`
 - [ ] Pindahkan Tic-Tac-Toe dari prototipe ke modul game + tes
 - [ ] Pindahkan Empat Sejajar dari prototipe ke modul game + tes
 - [ ] Pindahkan Suit ke modul game dengan pola commit-reveal + tes
@@ -103,3 +103,4 @@ Hasil tinjauan Fase 1 bagian pertama (Claude, peninjau, 2026-12-12; tugas yang s
 | 2026-12-12 | Antigravity | Tambah komponen Timer giliran (`src/components/turn-timer.js`) dengan bar menyusut, angka detik, dan pemanggilan `handleTurnTimeout` saat `turnDeadline` habis. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Implementasi Presence (`src/firebase/presence.js` + tes): detak `lastSeen` 15 dtk, jeda >45 dtk, keluarkan & batal ronde >2 mnt, serta keluar room dengan pindah host. `npm test` dan `npm run build` lulus. |
 | 2026-12-12 | Antigravity | Tambah Pop-up "Giliranmu!" (`src/components/turn-popup.js`) dengan animasi 2,5 detik, judul tab `● Giliranmu!`, suara Web Audio API (sesuai pengaturan), dan getar HP. `npm run build` lulus. |
+| 2026-12-12 | Antigravity | Buat 12 stiker SVG ekspresi gaya Ceria di `public/stickers/` dan daftarkan di `src/data/stickers.json`. |
