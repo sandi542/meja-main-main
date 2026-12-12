@@ -22,7 +22,9 @@ service cloud.firestore {
         && request.auth.uid in data.playerUids
         && data.winnerUids is list && data.winnerUids.hasOnly(data.playerUids)
         && (!('players' in data) || (data.players is map && data.players.keys().hasOnly(data.playerUids)))
-        && (!('coopScore' in data) || data.coopScore == null || data.coopScore is number)
+        && (!('coopScore' in data) || data.coopScore == null
+            || (data.coopScore is map && data.coopScore.keys().hasOnly(['matched', 'total'])
+                && data.coopScore.matched is int && data.coopScore.total is int))
         && (!('startedAt' in data) || data.startedAt is timestamp)
         && data.get('endedAt', null) == request.time
         && exists(/databases/$(database)/documents/rooms/$(data.roomCode))

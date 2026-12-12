@@ -173,6 +173,15 @@ await expectDenied("nomor ronde melebihi roundCounter room", () =>
 await expectDenied("u3 (bukan anggota room) membuat match", () =>
   setDoc(doc(c3.db, "matches", `${code}_4_tic-tac-toe`), validMatch({ playerUids: [u3], winnerUids: [] }))
 );
+await setDoc(doc(c1.db, "matches", `${code}_4_would-you-rather`), validMatch({
+  gameId: "would-you-rather", kind: "coop", winnerUids: [], coopScore: { matched: 3, total: 5 }
+}));
+console.log("OK: mencatat match coop dengan coopScore { matched, total }");
+await expectDenied("coopScore berisi field asing", () =>
+  setDoc(doc(c1.db, "matches", `${code}_5_would-you-rather`), validMatch({
+    gameId: "would-you-rather", kind: "coop", winnerUids: [], coopScore: { matched: 3, total: 5, bonus: 9 }
+  }))
+);
 await expectDenied("gameId match berisi pola regex", () =>
   setDoc(doc(c1.db, "matches", `${code}_4_xx`), validMatch({ gameId: ".*" }))
 );
