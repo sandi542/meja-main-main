@@ -5,6 +5,7 @@ import { saveSecret, clearSecret } from "../firebase/secrets.js";
 import { recordMatch } from "../firebase/matches.js";
 import { createTurnTimer } from "../components/turn-timer.js";
 import { createTurnNotifier } from "../components/turn-popup.js";
+import { createRevealGate } from "../components/reveal-gate.js";
 
 // Pengelola arena bermain untuk satu modul game di dalam layar Room.
 export function createPlayController({ code, me, onRequestChangeGame, onRequestLeave }) {
@@ -52,6 +53,17 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   let lastRoundNumber = null;
   let respondingKey = null;
   let recordedMatchKey = null;
+  let lastArgs = null;
+
+  // Menahan hasil selama animasi pengungkapan (docs/SPEC.md 6.6)
+  const revealGate = createRevealGate({
+    onChange: () => {
+      if (lastArgs) update(lastArgs);
+    }
+  });
+  boardContainer.addEventListener("pointerdown", () => {
+    if (revealGate.isActive()) revealGate.skip();
+  });
 
   const turnTimer = createTurnTimer({
     onTimeout: () => {
@@ -145,15 +157,20 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     resultBox.hidden = false;
   }
 
-  function update({ room, game, mySecret, disconnectedNames = [] }) {
+  function update(args) {
+    const { room, game, mySecret, disconnectedNames = [] } = args;
     if (!room?.round || !game) return;
+    lastArgs = args;
 
     const round = room.round;
     const isMyTurn = round.turnUid === me && !round.result && !round.paused;
     const players = room.players || {};
 
-    renderScoreboard(room, game);
-    renderResult(room, game);
+    const revealing = revealGate.observe(round, game.revealMs);
+    // Selama animasi, skor dan hasil belum diperbarui agar tidak membocorkan hasil
+    if (!revealing || scoreBar.childElementCount === 0) renderScoreboard(room, game);
+    if (revealing) resultBox.hidden = true;
+    else renderResult(room, game);
 
     if (round.result) {
       const matchKey = `${code}_${round.number}_${game.id}`;
@@ -186,7 +203,10 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       pauseBanner.hidden = true;
     }
 
-    if (round.result) {
+    if (revealing) {
+      turnBanner.textContent = `Ronde ${round.number} • Hasilnya…`;
+      turnBanner.className = "room-turn-banner room-turn-banner--active";
+    } else if (round.result) {
       turnBanner.textContent = `Ronde ${round.number} selesai`;
       turnBanner.className = "room-turn-banner";
     } else if (round.turnUid === null) {
@@ -214,6 +234,8 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       mySecret,
       settings: room.settings || {},
       isMyTurn,
+      revealing,
+      skipReveal: () => revealGate.skip(),
       async dispatch(action) {
         actionError.hidden = true;
         const res = await dispatchGameAction({ code, game, action, uid: me });
@@ -273,6 +295,8 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     // Reset agar ronde bernomor sama pada game lain/ronde berikutnya tidak dianggap sudah dijawab
     respondingKey = null;
     lastRoundNumber = null;
+    lastArgs = null;
+    revealGate.reset();
   }
 
   return { root, timerSlot, update, unmount };

@@ -26,6 +26,7 @@ export default {
       default: 0
     }
   ],
+  revealMs: 2000, // lama animasi pengungkapan hasil (1000–3000), lihat docs/SPEC.md 6.6
   ...logic,
   ...view
 };
