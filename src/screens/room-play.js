@@ -1,6 +1,7 @@
 import { el } from "../app/dom.js";
-import { dispatchGameAction, startRound } from "../firebase/rooms.js";
+import { dispatchGameAction, startRound, handleTurnTimeout } from "../firebase/rooms.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
+import { createTurnTimer } from "../components/turn-timer.js";
 
 // Pengelola arena bermain untuk satu modul game di dalam layar Room.
 export function createPlayController({ code, me, onRequestChangeGame, onRequestLeave }) {
@@ -47,6 +48,15 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   let mountedGame = null;
   let lastRoundNumber = null;
   let respondingKey = null;
+
+  const turnTimer = createTurnTimer({
+    onTimeout: () => {
+      if (mountedGame) {
+        handleTurnTimeout({ code, game: mountedGame }).catch(() => {});
+      }
+    }
+  });
+  timerSlot.appendChild(turnTimer.root);
 
   function renderScoreboard(room, game) {
     const order = room.playerOrder || [];
@@ -139,6 +149,13 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
     renderScoreboard(room, game);
     renderResult(room, game);
 
+    turnTimer.update({
+      turnDeadline: round.turnDeadline,
+      turnSeconds: room.settings?.turnSeconds,
+      paused: round.paused,
+      finished: Boolean(round.result)
+    });
+
     if (disconnectedNames.length > 0) {
       pauseBanner.textContent = `Menunggu ${disconnectedNames.join(", ")} tersambung kembali… Permainan dijeda.`;
       pauseBanner.hidden = false;
@@ -223,6 +240,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   }
 
   function unmount() {
+    turnTimer.destroy();
     if (mountedGame && typeof mountedGame.unmount === "function") {
       mountedGame.unmount();
     }

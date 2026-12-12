@@ -420,6 +420,39 @@ a:focus-visible {
   width: 100%;
 }
 
+/* Timer giliran */
+.turn-timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.turn-timer__track {
+  flex: 1;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--shell-border);
+  background: var(--shell-surface-muted);
+  overflow: hidden;
+}
+
+.turn-timer__fill {
+  height: 100%;
+  background: var(--color-secondary);
+  transition: width 180ms linear;
+}
+
+.turn-timer__fill--urgent {
+  background: var(--color-danger);
+}
+
+.turn-timer__label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  min-width: 56px;
+  text-align: right;
+}
+
 /* Modal konfirmasi & pemilih game */
 .modal-backdrop {
   position: fixed;
