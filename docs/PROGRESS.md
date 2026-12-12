@@ -48,7 +48,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] Hangman Duel (pola penjawab, balon)
 - [x] Would You Rather + bank soal awal (minimal 30)
 - [x] Seberapa Kenal Aku + bank soal awal (minimal 30)
-- [ ] Tebak Kapal (pola penjawab, penyusunan kapal)
+- [x] Tebak Kapal (pola penjawab, penyusunan kapal)
 
 ## Fase 4 — Rilis
 - [ ] Tinjauan Security Rules final
@@ -152,3 +152,4 @@ Hasil tinjauan Fase 2 (Claude, peninjau, 2026-12-12; pencatatan `matches` dan La
 | 2026-12-12 | Claude | Game Hangman Duel (`src/games/hangman-duel/`): dua babak bertukar peran, kata rahasia di `secrets/{uid}` dengan pola penjawab, balon sebagai nyawa (4–8), papan huruf A–Z, kata terungkap huruf demi huruf di akhir. Waktu habis = satu nyawa hilang; jika nyawa habis kata dibuka lewat aksi `reveal`. 8 tes. Belum dicoba di browser. |
 | 2026-12-12 | Claude | Game Would You Rather (`src/games/would-you-rather/`, kind coop) + bank soal 34 dilema di `src/data/questions/would-you-rather.json`; pola commit-reveal per dilema, lanjut otomatis setelah 3,2 dtk, ringkasan dibalik satu per satu. Bank soal Seberapa Kenal Aku (32 soal) juga sudah diisi. 4 tes. Belum dicoba di browser. |
 | 2026-12-12 | Claude | Game Seberapa Kenal Aku (`src/games/kenal-aku/`, id sesuai SPEC) memakai bank 32 soal, subjek bergantian, commit-reveal per soal, poin untuk penebak yang tepat, ringkasan dibalik satu per satu. 5 tes. Belum dicoba di browser. |
+| 2026-12-12 | Claude | Game Tebak Kapal (`src/games/tebak-kapal/`): papan 6×6, kapal 3+2+2 lurus dan tidak bersentuhan (termasuk diagonal), penyusunan dengan sentuh/putar/acak, pola penjawab untuk meleset/kena/tenggelam, kapal terakhir berkedip saat menang. 7 tes. Seluruh game Fase 3 selesai; belum satu pun dicoba di browser dua jendela. |

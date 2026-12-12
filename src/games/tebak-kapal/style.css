@@ -1,0 +1,99 @@
+/* Nuansa Tebak Kapal: layar radar hijau dan laut biru */
+.game-tebak-kapal {
+  width: 100%;
+  max-width: 440px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 3px solid #2c2740;
+  box-shadow: 0 6px 0 #2c2740;
+  background: linear-gradient(180deg, #0f3d5e 0%, #0b2a44 100%);
+  color: #e6fff3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-tebak-kapal__hint,
+.game-tebak-kapal__label,
+.game-tebak-kapal__error {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-tebak-kapal__error { color: #fecaca; }
+.game-tebak-kapal__label { font-size: 0.85rem; }
+
+.game-tebak-kapal__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--size, 6), 1fr);
+  gap: 3px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 3px solid #2c2740;
+  background: #0a3a2a;
+}
+
+.game-tebak-kapal__grid--big { width: min(100%, 300px); }
+.game-tebak-kapal__grid--mini { width: 150px; }
+
+.game-tebak-kapal__cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 6px;
+  border: 1.5px solid #1d6b4f;
+  background: #14805c;
+  color: #ffffff;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.game-tebak-kapal__cell:disabled { cursor: default; }
+.game-tebak-kapal__grid--mini .game-tebak-kapal__cell { cursor: default; border-radius: 3px; font-size: 0.6rem; }
+
+.game-tebak-kapal__cell.is-ship { background: #94a3b8; border-color: #e2e8f0; }
+.game-tebak-kapal__cell.is-miss { background: #1e5a8a; }
+.game-tebak-kapal__cell.is-hit { background: #dc2626; }
+.game-tebak-kapal__cell.is-sunk { background: #7f1d1d; }
+.game-tebak-kapal__cell.is-pending { background: #fde047; }
+
+.game-tebak-kapal__cell.is-sinking {
+  animation: game-kapal-sink 0.5s ease-in-out infinite alternate;
+}
+
+.game-tebak-kapal__palette,
+.game-tebak-kapal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.game-tebak-kapal__tool,
+.game-tebak-kapal__btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2.5px solid #2c2740;
+  background: #e6fff3;
+  color: #0b2a44;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-tebak-kapal__tool.is-active { background: #fde047; }
+.game-tebak-kapal__btn { background: #4ade80; box-shadow: 0 4px 0 #2c2740; }
+.game-tebak-kapal__btn:disabled { opacity: 0.45; }
+
+@keyframes game-kapal-sink {
+  from { background: #dc2626; transform: scale(1); }
+  to { background: #fde047; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tebak-kapal__cell.is-sinking { animation: none; background: #fde047; }
+}

@@ -9,8 +9,9 @@ import urutanAngka from "./urutan-angka/index.js";
 import hangmanDuel from "./hangman-duel/index.js";
 import wouldYouRather from "./would-you-rather/index.js";
 import kenalAku from "./kenal-aku/index.js";
+import tebakKapal from "./tebak-kapal/index.js";
 
-const games = [ticTacToe, empatSejajar, suit, tebakAngka, kartuMemori, urutanAngka, hangmanDuel, wouldYouRather, kenalAku];
+const games = [ticTacToe, empatSejajar, suit, tebakAngka, kartuMemori, urutanAngka, hangmanDuel, wouldYouRather, kenalAku, tebakKapal];
 
 export default games;
 
