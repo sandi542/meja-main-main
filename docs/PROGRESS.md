@@ -7,7 +7,7 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 
 ## Fase 0 — Persiapan
 - [x] Inisialisasi proyek Vite (JavaScript), struktur folder sesuai `AGENTS.md`, `.gitignore`, `git init`
-- [ ] Pasang Firebase SDK, Firebase CLI, Vitest; buat skrip `npm` sesuai `AGENTS.md`
+- [x] Pasang Firebase SDK, Firebase CLI, Vitest; buat skrip `npm` sesuai `AGENTS.md`
 - [ ] Panduan langkah demi langkah untuk pemilik: membuat proyek Firebase, mengaktifkan Google Sign-In dan Firestore, menyalin konfigurasi web
 - [ ] Konfigurasi emulator (Auth + Firestore) dan koneksi otomatis saat mode pengembangan
 - [ ] `README.md` berisi cara menjalankan untuk pemilik proyek
@@ -65,3 +65,4 @@ Ambil tugas dari atas ke bawah kecuali pemilik proyek meminta lain.
 |---|---|---|
 | 2026-12-12 | Claude (perencanaan) | Spesifikasi, panduan agent, dan papan progres dibuat. Prototipe lama ada di `reference/`. |
 | 2026-12-12 | Antigravity | Inisialisasi proyek Vite, struktur folder sesuai `AGENTS.md`, `.gitignore`, dan `git init`. `npm run build` berhasil. |
+| 2026-12-12 | Antigravity | Pasang `firebase`, `firebase-tools`, `vitest`, tambah `vite.config.js`, `scripts/dev-all.mjs`, dan skrip `npm` sesuai `AGENTS.md`. `npm test` dan `npm run build` lulus. |
