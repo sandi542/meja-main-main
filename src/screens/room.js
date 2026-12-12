@@ -13,6 +13,7 @@ import { startPresenceMonitor } from "../firebase/presence.js";
 import { updateUserProfile } from "../firebase/auth.js";
 import games, { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
 import { showConfirmDialog, showGamePickerDialog } from "../components/confirm-dialog.js";
+import { createReactionsWidget } from "../components/reactions.js";
 import { createPlayController } from "./room-play.js";
 
 function buildInviteLink(code) {
@@ -100,6 +101,9 @@ export default function renderRoomScreen(container, { params, navigate }) {
     onRequestChangeGame: handleChangeGame,
     onRequestLeave: handleLeave
   });
+
+  const reactionsWidget = createReactionsWidget({ code, me });
+  page.appendChild(reactionsWidget.root);
 
   function renderMissing(message) {
     activeMode = "missing";
@@ -282,6 +286,8 @@ export default function renderRoomScreen(container, { params, navigate }) {
       return;
     }
 
+    reactionsWidget.update(room);
+
     const game = getGameById(room.gameId);
     if (room.status === "playing" && room.round && game) {
       if (activeMode !== "playing") {
@@ -328,6 +334,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
   return () => {
     clearTimeout(copyFeedbackTimer);
     stopPresence();
+    reactionsWidget.destroy();
     playController.unmount();
     unsubRoom();
     unsubSecret();
