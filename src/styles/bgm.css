@@ -1,0 +1,17 @@
+/* Tombol cepat nyala/mati musik latar — memakai token shell agar serasi di semua template */
+.bgm-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 750;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.bgm-toggle--off {
+  opacity: 0.72;
+}

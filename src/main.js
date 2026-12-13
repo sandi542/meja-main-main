@@ -11,6 +11,7 @@ import "./styles/overlays.css";
 import "./styles/responsive.css";
 import "./styles/presence-toast.css";
 import "./styles/confetti.css";
+import "./styles/bgm.css";
 
 import "./firebase/init.js";
 import { subscribeAuth, ensureUserProfile, updateUserProfile, verifySession } from "./firebase/auth.js";
@@ -19,9 +20,13 @@ import { createRouter, parseRoute } from "./app/router.js";
 import { appState, applyShellAppearance } from "./app/state.js";
 import { el } from "./app/dom.js";
 import { mountCeriaBackground } from "./components/ceria-bg.js";
+import { initBgm } from "./app/bgm.js";
+import { mountBgmToggle } from "./components/bgm-toggle.js";
 
 applyShellAppearance();
 mountCeriaBackground();
+initBgm();
+mountBgmToggle();
 
 // Tangkap parameter ?room=ABCD dari link undangan
 const urlParams = new URLSearchParams(window.location.search);

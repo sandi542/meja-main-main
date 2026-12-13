@@ -2,6 +2,7 @@ import { el, createTopbar } from "../app/dom.js";
 import { appState, applyShellAppearance, SHELL_TEMPLATES, safeTemplate } from "../app/state.js";
 import { logout, updateUserProfile, DEFAULT_USER_SETTINGS } from "../firebase/auth.js";
 import { withTimeout, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
+import { isBgmEnabled, setBgmEnabled, onBgmChange } from "../app/bgm.js";
 
 const SAVE_TIMEOUT_MS = 10000;
 
@@ -51,6 +52,20 @@ export default function renderSettingsScreen(container, { navigate }) {
     el("option", { text: "Mati", attrs: { value: "off" } })
   );
   soundSelect.value = currentSettings.sound ? "on" : "off";
+
+  const bgmSelect = el(
+    "select",
+    { className: "select", id: "settings-bgm" },
+    el("option", { text: "Nyala (bawaan)", attrs: { value: "on" } }),
+    el("option", { text: "Mati", attrs: { value: "off" } })
+  );
+  bgmSelect.value = isBgmEnabled() ? "on" : "off";
+  bgmSelect.addEventListener("change", () => {
+    setBgmEnabled(bgmSelect.value === "on");
+  });
+  const unsubBgm = onBgmChange((on) => {
+    bgmSelect.value = on ? "on" : "off";
+  });
 
   const templateSelect = el(
     "select",
@@ -141,6 +156,16 @@ export default function renderSettingsScreen(container, { navigate }) {
     el(
       "div",
       { className: "field" },
+      el("label", { className: "field-label", text: "Musik latar", attrs: { for: "settings-bgm" } }),
+      bgmSelect,
+      el("span", {
+        className: "field-hint",
+        text: "Tersimpan khusus di perangkat ini agar mudah dimatikan saat video call."
+      })
+    ),
+    el(
+      "div",
+      { className: "field" },
       el("label", { className: "field-label", text: "Template tampilan", attrs: { for: "settings-template" } }),
       templateSelect,
       el("span", { className: "field-hint", text: "Gaya menu dan lobby: Ceria (kartun, membulat) atau Minimalis (datar, tegas)." })
@@ -186,5 +211,8 @@ export default function renderSettingsScreen(container, { navigate }) {
   container.appendChild(page);
 
   // Pratinjau tema yang belum disimpan dibatalkan saat meninggalkan layar ini.
-  return () => applyShellAppearance(appState.profile?.settings);
+  return () => {
+    unsubBgm();
+    applyShellAppearance(appState.profile?.settings);
+  };
 }
