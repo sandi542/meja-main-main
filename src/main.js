@@ -12,7 +12,7 @@ import "./styles/presence-toast.css";
 import "./styles/confetti.css";
 
 import "./firebase/init.js";
-import { subscribeAuth, ensureUserProfile, updateUserProfile } from "./firebase/auth.js";
+import { subscribeAuth, ensureUserProfile, updateUserProfile, verifySession } from "./firebase/auth.js";
 import { isActiveRoomValid } from "./firebase/rooms.js";
 import { createRouter, parseRoute } from "./app/router.js";
 import { appState, applyShellAppearance } from "./app/state.js";
@@ -127,6 +127,8 @@ if (appContainer) {
   });
 
   subscribeAuth(async (user) => {
+    // Sesi basi dikeluarkan; onAuthStateChanged lalu terpanggil lagi dengan user null.
+    if (user && !(await verifySession(user))) return;
     appState.user = user;
 
     if (user) {

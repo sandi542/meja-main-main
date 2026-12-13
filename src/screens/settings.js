@@ -1,7 +1,7 @@
 import { el, createTopbar } from "../app/dom.js";
 import { appState, applyShellAppearance, SHELL_TEMPLATES, safeTemplate } from "../app/state.js";
 import { logout, updateUserProfile, DEFAULT_USER_SETTINGS } from "../firebase/auth.js";
-import { withTimeout } from "../app/with-timeout.js";
+import { withTimeout, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
 const SAVE_TIMEOUT_MS = 10000;
 
@@ -107,7 +107,7 @@ export default function renderSettingsScreen(container, { navigate }) {
             console.error("Gagal menyimpan pengaturan:", err);
             showStatus(
               err?.code === "timeout"
-                ? "Tidak tersambung ke server. Periksa koneksi, lalu muat ulang halaman atau keluar akun dan masuk lagi."
+                ? CONNECT_TIMEOUT_MESSAGE
                 : "Gagal menyimpan pengaturan. Coba lagi sebentar.",
               "error"
             );

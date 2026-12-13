@@ -2,6 +2,7 @@ import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { createRoom } from "../firebase/rooms.js";
 import { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
+import { withTimeout, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
 function formatSettingOption(setting, opt) {
   if (opt && typeof opt === "object" && "label" in opt) {
@@ -91,18 +92,19 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
         createRoomBtn.disabled = true;
         createRoomBtn.textContent = "Membuat room…";
         try {
-          const code = await createRoom({
+          const code = await withTimeout(createRoom({
             uid: appState.user.uid,
             displayName: appState.profile?.displayName || appState.user.displayName || "Pemain",
             avatar: appState.profile?.avatar,
             gameId: game.id,
             settings: { ...selectedSettings }
-          });
+          }), CONNECT_TIMEOUT_MS);
           if (appState.profile) appState.profile.activeRoom = code;
           navigate(`/room/${code}`);
         } catch (err) {
           console.error("Gagal membuat room:", err);
-          statusBox.textContent = err?.message || "Gagal membuat room. Coba lagi.";
+          statusBox.textContent =
+            err?.code === "timeout" ? CONNECT_TIMEOUT_MESSAGE : err?.message || "Gagal membuat room. Coba lagi.";
           statusBox.className = "alert alert--error";
           statusBox.hidden = false;
           createRoomBtn.disabled = false;

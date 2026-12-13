@@ -2,7 +2,7 @@ import "../styles/avatar-editor.css";
 import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { normalizeAvatar, randomAvatar, selectableFaces } from "../app/avatar.js";
-import { withTimeout } from "../app/with-timeout.js";
+import { withTimeout, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 import { createAvatar } from "../components/avatar.js";
 import { saveAvatar } from "../firebase/avatar.js";
 import parts from "../data/avatar/parts.json";
@@ -152,7 +152,7 @@ export default function renderAvatarEditorScreen(container, { navigate }) {
           console.error("Gagal menyimpan avatar:", err);
           showStatus(
             err?.code === "timeout"
-              ? "Tidak tersambung ke server. Periksa koneksi, lalu muat ulang halaman atau keluar akun dan masuk lagi."
+              ? CONNECT_TIMEOUT_MESSAGE
               : "Gagal menyimpan avatar. Coba lagi sebentar.",
             "error"
           );

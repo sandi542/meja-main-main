@@ -11,3 +11,8 @@ export function withTimeout(promise, ms) {
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
+
+// Batas dan pesan bersama untuk aksi yang menunggu server (gabung/buat room).
+export const CONNECT_TIMEOUT_MS = 15000;
+export const CONNECT_TIMEOUT_MESSAGE =
+  "Tidak tersambung ke server. Periksa koneksi, lalu muat ulang halaman atau keluar akun dan masuk lagi.";

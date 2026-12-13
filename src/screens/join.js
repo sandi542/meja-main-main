@@ -1,6 +1,7 @@
 import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { joinRoom } from "../firebase/rooms.js";
+import { withTimeout, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
 export default function renderJoinScreen(container, { params, navigate }) {
   const initialCode = (params.code || "").toUpperCase();
@@ -49,12 +50,12 @@ export default function renderJoinScreen(container, { params, navigate }) {
     submitBtn.textContent = "Bergabung…";
 
     try {
-      const joinedCode = await joinRoom({
+      const joinedCode = await withTimeout(joinRoom({
         code,
         uid: appState.user.uid,
         displayName: appState.profile?.displayName || appState.user.displayName || "Pemain",
         avatar: appState.profile?.avatar
-      });
+      }), CONNECT_TIMEOUT_MS);
       if (appState.profile) appState.profile.activeRoom = joinedCode;
       // Bersihkan query ?room= dari address bar agar tidak berulang
       if (window.location.search.includes("room=")) {
@@ -62,7 +63,8 @@ export default function renderJoinScreen(container, { params, navigate }) {
       }
       navigate(`/room/${joinedCode}`);
     } catch (err) {
-      errorBox.textContent = err?.message || "Gagal bergabung ke room.";
+      errorBox.textContent =
+        err?.code === "timeout" ? CONNECT_TIMEOUT_MESSAGE : err?.message || "Gagal bergabung ke room.";
       errorBox.hidden = false;
       submitBtn.disabled = false;
       submitBtn.textContent = "Gabung Room";

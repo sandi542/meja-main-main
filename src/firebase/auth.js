@@ -11,7 +11,7 @@ import {
   updateDoc,
   serverTimestamp
 } from "firebase/firestore";
-import { auth, db } from "./init.js";
+import { auth, db, isEmulatorMode } from "./init.js";
 
 const googleProvider = new GoogleAuthProvider();
 
@@ -24,6 +24,32 @@ export const DEFAULT_USER_SETTINGS = {
 export async function loginWithGoogle() {
   const credential = await signInWithPopup(auth, googleProvider);
   return credential.user;
+}
+
+// Kode galat yang berarti login tersimpan sudah tidak berlaku (akun dihapus atau emulator
+// dimulai ulang sehingga semua akun hilang).
+const STALE_SESSION_CODES = new Set([
+  "auth/user-not-found",
+  "auth/user-token-expired",
+  "auth/invalid-user-token",
+  "auth/invalid-refresh-token",
+  "auth/user-disabled"
+]);
+
+// Saat pengembangan, emulator kehilangan semua akun setiap dimulai ulang, tetapi browser masih
+// mengingat login lama. Tanpa pengecekan ini Firestore diam-diam tidak tersambung dan
+// simpanan/gabung room menunggu tanpa batas. Mengembalikan false jika sesi dikeluarkan.
+export async function verifySession(user) {
+  if (!isEmulatorMode) return true;
+  try {
+    await user.getIdToken(true);
+    return true;
+  } catch (err) {
+    if (!STALE_SESSION_CODES.has(err?.code)) return true;
+    console.warn("Login tersimpan tidak dikenal emulator; keluar otomatis.", err.code);
+    await signOut(auth);
+    return false;
+  }
 }
 
 export async function logout() {
