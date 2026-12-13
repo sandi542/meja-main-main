@@ -6,7 +6,11 @@ import {
   variantLabel,
   mergeSoloRecord,
   formatSoloScore,
-  listSoloRecords
+  listSoloRecords,
+  mergeBotRecord,
+  botOutcome,
+  buildSoloEntry,
+  formatBotTally
 } from "./solo-records.js";
 
 const memory = {
@@ -32,6 +36,12 @@ const order = {
   ]
 };
 const versusOnly = { id: "suit", settings: [] };
+const ttt = {
+  id: "tic-tac-toe",
+  solo: { mode: "bot", levels: [{ value: "mudah", label: "Mudah" }, { value: "sulit", label: "Sulit" }] },
+  settings: [{ key: "turnSeconds", options: [0, 10], default: 10 }]
+};
+const suit = { id: "suit", solo: { mode: "bot" }, settings: [] };
 
 describe("rekor Main sendiri", () => {
   it("pengaturan: hanya yang diizinkan, timer selalu mati", () => {
@@ -84,5 +94,50 @@ describe("rekor Main sendiri", () => {
     ]);
     expect(list[0].label).toBe("4×4 (8 pasang)");
     expect(listSoloRecords(undefined, [memory])).toEqual([]);
+  });
+
+  it("lawan komputer: tingkat, varian, dan label", () => {
+    expect(soloSettings(ttt, { level: "sulit", turnSeconds: 10 })).toEqual({ turnSeconds: 0, level: "sulit" });
+    expect(soloSettings(ttt, { level: "curang" }).level).toBe("mudah");
+    expect(soloVariant(ttt, { level: "sulit" })).toBe("sulit");
+    expect(variantLabel(ttt, "sulit")).toBe("Sulit");
+    expect(soloSettings(suit)).toEqual({});
+    expect(soloVariant(suit, {})).toBe("bawaan");
+    expect(variantLabel(suit, "bawaan")).toBe("");
+  });
+
+  it("lawan komputer: hasil dan catatan menang/kalah/seri", () => {
+    expect(botOutcome({ winnerUids: ["me"], draw: false }, "me")).toBe("win");
+    expect(botOutcome({ winnerUids: ["komputer"], draw: false }, "me")).toBe("lose");
+    expect(botOutcome({ winnerUids: [], draw: true }, "me")).toBe("draw");
+    expect(botOutcome(null, "me")).toBeNull();
+    expect(mergeBotRecord(undefined, "win")).toEqual({ wins: 1, losses: 0, draws: 0, plays: 1 });
+    expect(mergeBotRecord({ wins: 1, losses: 0, draws: 0, plays: 1 }, "draw")).toEqual({
+      wins: 1,
+      losses: 0,
+      draws: 1,
+      plays: 2
+    });
+    const { entry } = buildSoloEntry({ gameId: "suit", variant: "bawaan", bot: true, previous: undefined, outcome: "lose" });
+    expect(entry).toEqual({ gameId: "suit", variant: "bawaan", mode: "bot", wins: 0, losses: 1, draws: 0, plays: 1 });
+    const rec = buildSoloEntry({ gameId: "kartu-memori", variant: "4x4", previous: { best: 9, plays: 2 }, score: 7 });
+    expect(rec.entry).toEqual({ gameId: "kartu-memori", variant: "4x4", best: 7, plays: 3 });
+    expect(rec.info.isNewBest).toBe(true);
+    expect(formatBotTally({ wins: 2, losses: 1, draws: 0 })).toBe("2 menang, 1 kalah, 0 seri");
+  });
+
+  it("daftar memuat catatan lawan komputer dan memisahkan jenis mode", () => {
+    const records = {
+      "tic-tac-toe:sulit": { gameId: "tic-tac-toe", variant: "sulit", mode: "bot", wins: 1, losses: 2, draws: 3, plays: 6 },
+      "tic-tac-toe:mudah": { gameId: "tic-tac-toe", variant: "mudah", mode: "bot", wins: 4, plays: 4 },
+      "tic-tac-toe:lama": { gameId: "tic-tac-toe", variant: "lama", best: 3, plays: 1 },
+      "kartu-memori:4x4": { gameId: "kartu-memori", variant: "4x4", mode: "bot", wins: 1, plays: 1 }
+    };
+    const list = listSoloRecords(records, [memory, ttt]);
+    expect(list.map((r) => [r.game.id, r.variant])).toEqual([
+      ["tic-tac-toe", "mudah"],
+      ["tic-tac-toe", "sulit"]
+    ]);
+    expect(list[0]).toMatchObject({ bot: true, wins: 4, losses: 0, draws: 0, label: "Mudah" });
   });
 });

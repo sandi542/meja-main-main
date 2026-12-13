@@ -106,10 +106,13 @@ Lihat bagian 7.
 Ditambahkan di Fase 6 atas permintaan pemilik. Game boleh punya mode untuk satu pemain tanpa room dan tanpa teman.
 - Dibuka dari tombol **Main sendiri** di Detail game, alamat `#/solo/<gameId>`. Hanya pengaturan yang relevan dipakai (misalnya ukuran papan); batas waktu giliran selalu mati.
 - Permainan berjalan **di perangkat itu saja**: tidak membuat room dan tidak menulis ke Firestore selama bermain. Animasi pengungkapan hasil (6.6), adegan avatar (6.7), dan konfeti tetap dipakai.
-- Saat selesai, skor disimpan sebagai **rekor** di profil (`users.soloRecords`, bagian 10), terpisah per game dan varian pengaturan. Skor makin kecil makin baik. Kotak hasil menampilkan skor, keterangan rekor (rekor pertama, rekor baru, menyamai, atau tetap), tombol **Main lagi** dan **Ganti pengaturan**.
+- Ada dua jenis:
+  - **Mode rekor:** kejar skor tersedikit. Saat selesai, skor disimpan sebagai **rekor** di profil (`users.soloRecords`, bagian 10), terpisah per game dan varian pengaturan. Kotak hasil menampilkan skor dan keterangan rekor (rekor pertama, rekor baru, menyamai, atau tetap).
+  - **Lawan komputer:** komputer (nama "Komputer", avatar tetap berkacamata piksel) bermain sebagai pemain kedua di perangkat. Giliran pertama bergantian setiap ronde. Tingkat **Mudah** atau **Sulit** dipilih di Detail game jika game menyediakannya. Banner menampilkan skor sesi ("Kamu 2 – 1 Komputer"). Setiap ronde mencatat menang/kalah/seri ke `users.soloRecords` per game dan tingkat. Untuk game berahasia (Suit), komputer mengunci pilihannya dengan pola commit-reveal yang sama dan tidak melihat pilihan pemain.
+- Kotak hasil punya tombol **Main lagi** dan **Ganti pengaturan**; konfeti hanya saat pemain menang.
 - Hasil main sendiri **tidak** dicatat ke `matches` dan tidak dihitung ke menang/kalah/seri. Rekornya tampil di Riwayat (7.2).
 - Label kapasitas game yang punya mode ini menjadi "1–2 pemain".
-- Tahap 1 (mode rekor): **Kartu Memori** (skor = jumlah percobaan membuka dua kartu, per ukuran papan) dan **Urutan Angka** (skor = jumlah kartu salah, per jumlah kartu). Tahap berikutnya (lawan komputer: Suit, Tic-Tac-Toe, Empat Sejajar, lalu Tebak Angka, Tebak Kapal, Hangman Duel) direncanakan di `docs/PROGRESS.md` Fase 6.
+- Tahap 1 (mode rekor): **Kartu Memori** (skor = jumlah percobaan membuka dua kartu, per ukuran papan) dan **Urutan Angka** (skor = jumlah kartu salah, per jumlah kartu). Tahap 2 (lawan komputer): **Suit** (komputer memilih acak), **Tic-Tac-Toe** (Mudah: ambil kemenangan, kadang menghadang, selebihnya acak; Sulit: tidak pernah kalah), **Empat Sejajar** (Mudah: ambil kemenangan dan hadang ancaman langsung; Sulit: menghitung 5 langkah ke depan). Tahap 3 (Tebak Angka, Tebak Kapal, Hangman Duel) direncanakan di `docs/PROGRESS.md` Fase 6.
 
 ---
 
@@ -290,7 +293,7 @@ Satu halaman dengan filter game di bagian atas ("Semua game" atau satu game tert
 3. **Head-to-head:** rekor melawan setiap lawan, misalnya "vs Budi: 12 menang, 8 kalah, 3 seri".
 4. **Daftar pertandingan terbaru:** tanggal, game, lawan, hasil. Dimuat bertahap (20 per halaman).
 
-Di atas statistik tampil bagian **Rekor Main Sendiri** (3.10): rekor terbaik dan jumlah main per game dan varian, ikut filter game. Bagian ini hanya tampil jika ada rekor dan dibaca dari profil, bukan dari `matches`.
+Di atas statistik tampil bagian **Main Sendiri** (3.10): rekor terbaik dan jumlah main (mode rekor) atau jumlah menang/kalah/seri melawan komputer, per game dan varian, ikut filter game. Bagian ini hanya tampil jika ada rekor dan dibaca dari profil, bukan dari `matches`.
 
 Statistik dihitung dari dokumen `matches` milik pemain, bukan disimpan sebagai penghitung terpisah. Agar biaya baca tetap kecil di paket gratis, yang dihitung adalah **200 pertandingan terbaru** (per filter game); jika mencapai batas itu, halaman menampilkan keterangan "Statistik dihitung dari 200 pertandingan terakhir". Daftar pertandingan terbaru dipotong 20 per halaman dari data yang sama.
 
@@ -424,7 +427,8 @@ users/{uid}
   avatar: { color, face, hat, eyes, neck, cheek, back }   // id dari parts.json; aksesoris boleh null (lihat 4.4)
   activeRoom: string | null          // kode room aktif, untuk masuk kembali
   clockProbe: timestamp              // cap waktu server untuk menyamakan jam perangkat (lihat 5.8)
-  soloRecords: { ["<gameId>:<varian>"]: { gameId, variant, best, plays, updatedAt } }   // rekor Main sendiri (3.10), maks. 50
+  soloRecords: { ["<gameId>:<varian>"]: { gameId, variant, best, plays, updatedAt }            // rekor Main sendiri (3.10), maks. 50
+                 | { gameId, variant, mode: "bot", wins, losses, draws, plays, updatedAt } }   // lawan komputer; varian = tingkat atau "bawaan"
   createdAt, updatedAt: timestamp
 
 rooms/{code}                          // code = 4 huruf
@@ -514,3 +518,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.1: sistem avatar (4.4), Beranda karakter, Pilih game, dan Ubah avatar (3.2–3.4, nomor 3.x lain bergeser), animasi avatar hasil (6.7), `avatar` di `users` dan `rooms.players` (10), prioritas Fase 5 (11). Responsif menjadi 4.5. |
 | 2026-12-13 | Versi 1.2: login Email + kata sandi (Masuk, Daftar, Lupa kata sandi) di samping Google atas permintaan pemilik (bagian 1, 2, 3.1). Tidak ada perubahan struktur data. |
 | 2026-12-13 | Versi 1.3: Main sendiri tahap 1 (3.10) untuk Kartu Memori dan Urutan Angka, tombol di Detail game (3.5), Rekor di Riwayat (7.2), `users.soloRecords` dan aturannya (10). Notifikasi push dibatalkan. |
+| 2026-12-13 | Versi 1.4: Main sendiri tahap 2, lawan komputer untuk Suit, Tic-Tac-Toe, dan Empat Sejajar (3.10); bentuk catatan lawan komputer di `users.soloRecords` (10). Riwayat menamai bagiannya "Main Sendiri". |

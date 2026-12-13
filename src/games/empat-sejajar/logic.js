@@ -11,14 +11,14 @@ function idxOf(row, col) {
   return row * COLS + col;
 }
 
-function findLowestEmptyRow(board, col) {
+export function findLowestEmptyRow(board, col) {
   for (let row = ROWS - 1; row >= 0; row -= 1) {
     if (board[idxOf(row, col)] === null) return row;
   }
   return -1;
 }
 
-function findWinCells(board, playerIndex) {
+export function findWinCells(board, playerIndex) {
   for (let r = 0; r < ROWS; r += 1) {
     for (let c = 0; c < COLS; c += 1) {
       if (board[idxOf(r, c)] !== playerIndex) continue;

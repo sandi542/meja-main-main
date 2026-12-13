@@ -7,20 +7,12 @@ import { createResultScene } from "../components/result-scene.js";
 import { burstConfetti } from "../components/confetti.js";
 import { saveSoloResult } from "../firebase/solo-records.js";
 import { withTimeout, CONNECT_TIMEOUT_MS } from "../app/with-timeout.js";
-import {
-  soloSettings,
-  soloVariant,
-  soloRecordKey,
-  variantLabel,
-  formatSoloScore
-} from "../app/solo-records.js";
+import { soloSettings, soloVariant, soloRecordKey, variantLabel, botOutcome } from "../app/solo-records.js";
+import { createSoloEngine, BOT_UID, BOT_PLAYER } from "./solo-engine.js";
+import { recordLineText, bannerText, resultTexts } from "./solo-result.js";
 
-// Layar Main sendiri (docs/SPEC.md 3.10). Permainan berjalan di perangkat ini saja: tanpa room,
-// tanpa Firestore saat bermain. Hanya hasil akhir yang disimpan sebagai rekor di profil.
-
-function makeSeed(uid) {
-  return `solo-${uid}-${Date.now()}-${Math.floor(Math.random() * 1e9)}`;
-}
+// Layar Main sendiri (docs/SPEC.md 3.10). Permainan berjalan di perangkat ini saja (lihat
+// solo-engine.js); hanya hasil akhir yang disimpan sebagai catatan di profil.
 
 function renderMissing(container, navigate) {
   container.appendChild(
@@ -44,9 +36,16 @@ function renderMissing(container, navigate) {
   );
 }
 
+function isPlayable(game) {
+  if (!game?.solo) return false;
+  return game.solo.mode === "bot"
+    ? typeof game.getBotAction === "function"
+    : typeof game.getSoloScore === "function";
+}
+
 export default function renderSoloScreen(container, { params, navigate }) {
   const game = getGameById(params.gameId);
-  if (!game || !game.solo || typeof game.getSoloScore !== "function") {
+  if (!isPlayable(game)) {
     renderMissing(container, navigate);
     return undefined;
   }
@@ -56,23 +55,21 @@ export default function renderSoloScreen(container, { params, navigate }) {
   const settings = soloSettings(game, chosen);
   const variant = soloVariant(game, settings);
   const recordKey = soloRecordKey(game.id, variant);
-  const player = {
-    name: appState.profile?.displayName || "Kamu",
-    avatar: appState.profile?.avatar || null
+  const players = {
+    [me]: { name: appState.profile?.displayName || "Kamu", avatar: appState.profile?.avatar || null },
+    [BOT_UID]: BOT_PLAYER
   };
-  const players = { [me]: player };
 
-  let state = null;
-  let roundNumber = 0;
   let mounted = false;
   let destroyed = false;
   let wasRevealing = false;
   let savedRound = null;
-  let saveInfo = null; // { status: "saving" | "done" | "error", merged? }
+  let saveInfo = null; // null | { status: "saving" | "done" | "error", info? }
   let sceneRound = null;
+  const tally = { win: 0, lose: 0, draw: 0 }; // skor sesi lawan komputer
 
   const recordLine = el("p", { className: "solo-record" });
-  const scoreLine = el("div", { className: "room-turn-banner" });
+  const banner = el("div", { className: "room-turn-banner" });
   const boardContainer = el("div", { className: "room-board-container" });
   const actionError = el("div", { className: "alert alert--error" });
   actionError.hidden = true;
@@ -107,79 +104,65 @@ export default function renderSoloScreen(container, { params, navigate }) {
   );
   resultPanel.hidden = true;
 
+  const engine = createSoloEngine({ game, me, settings, onChange: () => render() });
   const revealGate = createRevealGate({ onChange: () => render() });
   boardContainer.addEventListener("pointerdown", () => {
     if (revealGate.isActive()) revealGate.skip();
   });
 
-  function currentRecord() {
-    return appState.profile?.soloRecords?.[recordKey] || null;
-  }
-
-  function renderRecordLine() {
-    const record = currentRecord();
-    recordLine.textContent = Number.isInteger(record?.best)
-      ? `Rekormu: ${formatSoloScore(game, record.best)} • ${record.plays || 1}× main`
-      : "Belum ada rekor. Ayo cetak rekor pertamamu!";
-  }
-
   async function dispatch(action, { silent = false } = {}) {
-    if (!state || destroyed) return { ok: false, reason: "Permainan sudah ditutup." };
     if (!silent) actionError.hidden = true;
-    const check = game.validateAction(state, action, me);
-    if (!check.ok) {
-      if (!silent) {
-        actionError.textContent = check.reason || "Gerakan tidak sah.";
-        actionError.hidden = false;
-      }
-      return check;
+    const res = await engine.dispatch(action);
+    if (!res.ok && !silent) {
+      actionError.textContent = res.reason || "Gerakan tidak sah.";
+      actionError.hidden = false;
     }
-    state = game.applyAction(state, action, me);
-    render();
-    return { ok: true };
+    return res;
   }
 
-  async function saveResult(score, round) {
+  async function saveResult(round, payload) {
     saveInfo = { status: "saving" };
     try {
-      const merged = await withTimeout(
-        saveSoloResult({ uid: me, gameId: game.id, variant, score }),
+      const info = await withTimeout(
+        saveSoloResult({ uid: me, gameId: game.id, variant, bot: engine.vsBot, ...payload }),
         CONNECT_TIMEOUT_MS
       );
       if (appState.profile) {
-        appState.profile.soloRecords = { ...(appState.profile.soloRecords || {}), [recordKey]: merged.entry };
+        appState.profile.soloRecords = { ...(appState.profile.soloRecords || {}), [recordKey]: info.entry };
       }
-      if (round === roundNumber) saveInfo = { status: "done", merged };
+      if (round === engine.roundNumber) saveInfo = { status: "done", info };
     } catch (err) {
-      console.error("Gagal menyimpan rekor Main sendiri:", err);
-      if (round === roundNumber) saveInfo = { status: "error" };
+      console.error("Gagal menyimpan catatan Main sendiri:", err);
+      if (round === engine.roundNumber) saveInfo = { status: "error" };
     }
-    if (!destroyed && round === roundNumber) render();
+    if (!destroyed && round === engine.roundNumber) render();
   }
 
-  function describeRecord(score) {
-    if (!saveInfo || saveInfo.status === "saving") return "Menyimpan rekor…";
-    if (saveInfo.status === "error") return "Rekor gagal disimpan. Periksa koneksi internetmu.";
-    const { merged } = saveInfo;
-    if (merged.previousBest === null) return "🏆 Rekor pertamamu tercatat!";
-    if (merged.isNewBest) return `🏆 Rekor baru! Sebelumnya ${formatSoloScore(game, merged.previousBest)}.`;
-    if (score === merged.best) return "Menyamai rekormu. Hebat!";
-    return `Rekormu tetap ${formatSoloScore(game, merged.best)}. Coba lagi!`;
+  function onFinished(state, result) {
+    const round = engine.roundNumber;
+    savedRound = round;
+    if (engine.vsBot) {
+      const outcome = botOutcome(result, me);
+      tally[outcome] += 1;
+      saveResult(round, { outcome });
+    } else {
+      saveResult(round, { score: game.getSoloScore(state) });
+    }
   }
 
-  function renderResult(result, revealing) {
+  function renderResult(state, result, revealing) {
     if (!result || revealing) {
       resultPanel.hidden = true;
       return;
     }
-    const score = game.getSoloScore(state);
-    headline.textContent = "Selesai! 🎉";
-    detail.textContent = `Kamu menyelesaikannya dengan ${formatSoloScore(game, score)}.`;
-    recordNote.textContent = describeRecord(score);
-    if (sceneRound !== roundNumber) {
-      sceneRound = roundNumber;
+    const texts = resultTexts({ game, state, result, me, vsBot: engine.vsBot, saveInfo, tally });
+    headline.textContent = texts.headline;
+    detail.textContent = texts.detail;
+    recordNote.textContent = texts.note;
+    if (sceneRound !== engine.roundNumber) {
+      sceneRound = engine.roundNumber;
       const scene = createResultScene({
-        room: { players, playerOrder: [me], round: { number: roundNumber, result } },
+        room: { players, playerOrder: state.playerUids, round: { number: engine.roundNumber, result } },
         game
       });
       sceneSlot.replaceChildren(...(scene ? [scene] : []));
@@ -189,32 +172,29 @@ export default function renderSoloScreen(container, { params, navigate }) {
   }
 
   function render() {
+    const state = engine.state;
     if (!state || destroyed) return;
     const result = game.getResult(state);
-    const revealing = revealGate.observe({ number: roundNumber, result }, game.revealMs);
+    const revealing = revealGate.observe({ number: engine.roundNumber, result }, game.revealMs);
+    if (result && savedRound !== engine.roundNumber) onFinished(state, result);
 
-    if (result && savedRound !== roundNumber) {
-      savedRound = roundNumber;
-      saveResult(game.getSoloScore(state), roundNumber);
-    }
-
-    scoreLine.textContent = result
-      ? `Selesai • ${formatSoloScore(game, game.getSoloScore(state))}`
-      : `Main sendiri • ${formatSoloScore(game, game.getSoloScore(state))}`;
-    scoreLine.className = result ? "room-turn-banner" : "room-turn-banner room-turn-banner--mine";
-    renderRecordLine();
+    const isMyTurn = !result && game.getTurn(state) === me;
+    const top = bannerText({ game, state, result, me, vsBot: engine.vsBot, isMyTurn, tally });
+    banner.textContent = top.text;
+    banner.className = top.mine ? "room-turn-banner room-turn-banner--mine" : "room-turn-banner";
+    recordLine.textContent = recordLineText(game, appState.profile?.soloRecords?.[recordKey], engine.vsBot);
 
     const ctx = {
       state,
       me,
       players,
-      mySecret: null,
+      mySecret: engine.mySecret,
       settings,
-      isMyTurn: !result && game.getTurn(state) === me,
+      isMyTurn,
       revealing,
       skipReveal: () => revealGate.skip(),
       dispatch,
-      async saveSecret() {}
+      saveSecret: (data) => engine.saveSecret(data)
     };
     if (!mounted) {
       mounted = true;
@@ -223,21 +203,20 @@ export default function renderSoloScreen(container, { params, navigate }) {
       game.update(ctx);
     }
 
-    if (wasRevealing && !revealing && result) burstConfetti();
+    // Konfeti hanya jika pemain menang, tepat saat hasil diumumkan setelah animasi.
+    if (wasRevealing && !revealing && result && botOutcome(result, me) === "win") burstConfetti();
     wasRevealing = revealing;
-    renderResult(result, revealing);
+    renderResult(state, result, revealing);
   }
 
   function startRound() {
-    roundNumber += 1;
-    savedRound = null;
     saveInfo = null;
     actionError.hidden = true;
-    state = game.createInitialState({ playerUids: [me], settings, seed: makeSeed(me) });
-    render();
+    engine.start();
   }
 
   const label = variantLabel(game, variant);
+  const mode = engine.vsBot ? "Lawan komputer" : "Main sendiri";
   container.appendChild(
     el(
       "main",
@@ -247,10 +226,10 @@ export default function renderSoloScreen(container, { params, navigate }) {
         "section",
         { className: "solo-header" },
         el("h1", { text: `${game.icon || "🎮"} ${game.name}` }),
-        el("p", { className: "muted", text: label ? `Main sendiri • ${label}` : "Main sendiri" }),
+        el("p", { className: "muted", text: label ? `${mode} • ${label}` : mode }),
         recordLine
       ),
-      el("div", { className: "room-play stack" }, scoreLine, boardContainer, actionError, resultPanel)
+      el("div", { className: "room-play stack" }, banner, boardContainer, actionError, resultPanel)
     )
   );
 
@@ -258,6 +237,7 @@ export default function renderSoloScreen(container, { params, navigate }) {
 
   return () => {
     destroyed = true;
+    engine.stop();
     revealGate.reset();
     if (mounted && typeof game.unmount === "function") game.unmount();
   };

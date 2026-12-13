@@ -1,5 +1,6 @@
 import * as logic from "./logic.js";
 import * as view from "./view.js";
+import { getBotAction } from "./bot.js";
 import "./style.css";
 
 export default {
@@ -17,6 +18,9 @@ export default {
   kind: "versus",
   usesSecrets: true,
   settings: [],
+  // Main sendiri (SPEC 3.10): lawan komputer yang memilih acak.
+  solo: { mode: "bot" },
+  getBotAction,
   revealMs: 2400, // 3 ketukan + tangan terbuka, lihat docs/SPEC.md 6.6
   ...logic,
   ...view

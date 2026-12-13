@@ -1,5 +1,6 @@
 import * as logic from "./logic.js";
 import * as view from "./view.js";
+import { getBotAction } from "./bot.js";
 import "./style.css";
 
 export default {
@@ -25,6 +26,9 @@ export default {
       default: 0
     }
   ],
+  // Main sendiri (SPEC 3.10): lawan komputer dengan dua tingkat.
+  solo: { mode: "bot", levels: [{ value: "mudah", label: "Mudah" }, { value: "sulit", label: "Sulit" }] },
+  getBotAction,
   revealMs: 1800, // empat koin penentu berkedip, lihat docs/SPEC.md 6.6
   ...logic,
   ...view

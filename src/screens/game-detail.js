@@ -2,6 +2,7 @@ import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { createRoom } from "../firebase/rooms.js";
 import { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
+import { buildSoloBlock } from "./game-detail-solo.js";
 import { withTimeout, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
 function formatSettingOption(setting, opt) {
@@ -114,28 +115,7 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
     }
   });
 
-  // Main sendiri (SPEC 3.10): tanpa room, hanya pengaturan yang disebut game.solo.settings dipakai.
-  const soloBlock = game.solo
-    ? el(
-        "div",
-        { className: "stack" },
-        el("button", {
-          className: "btn btn-secondary btn-full",
-          type: "button",
-          text: "Main sendiri",
-          on: {
-            click: () => {
-              appState.soloSettings = { gameId: game.id, values: { ...selectedSettings } };
-              navigate(`/solo/${game.id}`);
-            }
-          }
-        }),
-        el("p", {
-          className: "muted",
-          text: `Main sendiri tanpa teman: kejar rekor ${game.solo.unit} tersedikit.`
-        })
-      )
-    : null;
+  const soloBlock = buildSoloBlock({ game, selectedSettings, navigate });
   const page = el(
     "main",
     { className: "shell-page" },

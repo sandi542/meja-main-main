@@ -67,6 +67,7 @@ src/
       index.js             metadata + ekspor modul
       logic.js             aturan game (fungsi murni, tanpa DOM, tanpa Firebase)
       logic.test.js        tes untuk logic.js
+      bot.js, bot.test.js  (opsional) lawan komputer untuk Main sendiri
       view.js              tampilan game
       style.css            gaya game, semua selector diawali .game-<game-id>
       assets/              gambar khusus game ini
@@ -124,8 +125,11 @@ export default {
   isWaiting?(state) { /* true jika sedang menunggu jawaban lawan: batas waktu giliran tidak berjalan */ },
 
   // ---- hanya untuk game dengan mode Main sendiri (docs/SPEC.md 3.10) ----
+  // Mode rekor: kejar skor tersedikit.
   solo?: { settings: ["size"], unit: "langkah" },   // pengaturan yang berlaku saat sendiri + satuan skor
   getSoloScore?(state) { /* skor akhir main sendiri (angka bulat, makin kecil makin baik), dari logic.js */ },
+  // Lawan komputer: solo = { mode: "bot", levels?: [{ value: "mudah", label: "Mudah" }, ...] }
+  getBotAction?(state, botUid, { level, seed, secret }) { /* { action, secret? } atau null; dari bot.js */ },
 
   // ---- hanya untuk game dengan rahasia ----
   createSecret?(settings, input) { /* data rahasia awal milik pemain */ },
@@ -140,7 +144,7 @@ export default {
 
 `ctx` berisi: `state`, `me` (uid), `players`, `mySecret`, `settings`, `dispatch(action)`, `saveSecret(data)`, `isMyTurn`, `revealing`, `skipReveal()`.
 
-Mode Main sendiri menjalankan logika yang sama di perangkat (tanpa room) dengan `playerUids` berisi satu pemain, jadi `logic.js` harus tetap benar untuk satu pemain. Pengaturan selain `solo.settings` memakai bawaan dan `turnSeconds` selalu 0.
+Mode Main sendiri menjalankan logika yang sama di perangkat (tanpa room) dengan `playerUids` berisi satu pemain, jadi `logic.js` harus tetap benar untuk satu pemain. Pengaturan selain `solo.settings` memakai bawaan dan `turnSeconds` selalu 0. Lawan komputer memakai `playerUids` berisi pemain dan `komputer` (urutannya bergantian tiap ronde). `getBotAction` ditulis di `<game-id>/bot.js` (murni, keacakan dari `seed`, wajib punya `bot.test.js`), tidak boleh membaca rahasia pemain; untuk game berahasia ia mengembalikan `secret` miliknya sendiri yang nanti dibuka lewat `respond`.
 
 `ctx.revealing` bernilai `true` selama animasi pengungkapan hasil (`docs/SPEC.md` bagian 6.6). Selama itu `view.js` memutar animasinya dan **belum** boleh menampilkan siapa yang menang. Saat animasi selesai atau dilewati, `update(ctx)` dipanggil lagi dengan `revealing: false`. Animasi memakai CSS (tanpa pustaka) dan menghormati `prefers-reduced-motion`.
 
