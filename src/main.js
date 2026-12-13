@@ -18,8 +18,10 @@ import { isActiveRoomValid } from "./firebase/rooms.js";
 import { createRouter, parseRoute } from "./app/router.js";
 import { appState, applyShellAppearance } from "./app/state.js";
 import { el } from "./app/dom.js";
+import { mountCeriaBackground } from "./components/ceria-bg.js";
 
 applyShellAppearance();
+mountCeriaBackground();
 
 // Tangkap parameter ?room=ABCD dari link undangan
 const urlParams = new URLSearchParams(window.location.search);

@@ -25,6 +25,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+.ceria-bg {
+  display: none;
+}
+
 h1,
 h2,
 h3,
