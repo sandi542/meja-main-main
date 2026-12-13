@@ -179,3 +179,125 @@
 .score-chip.muted {
   padding-left: 12px;
 }
+
+/* Panggung lobby: kursi avatar, tanda siap, gelembung usul game, dan animasi colek */
+.lobby-stage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-sm);
+}
+
+.lobby-seat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--shell-border-soft);
+  background: var(--shell-surface);
+  text-align: center;
+  min-width: 0;
+}
+
+.lobby-seat--ready {
+  border-color: var(--color-success);
+}
+
+.lobby-seat--empty {
+  justify-content: center;
+  min-height: 120px;
+  border-style: dashed;
+  background: var(--shell-surface-muted);
+}
+
+.lobby-seat__face {
+  display: inline-flex;
+  border-radius: 50%;
+}
+
+.lobby-seat__face--poke {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.lobby-seat__face--poke:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.lobby-seat__name {
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lobby-seat__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.lobby-seat__ready {
+  font-size: 0.8rem;
+  color: var(--shell-text-muted);
+}
+
+.lobby-seat__bubble {
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: var(--radius-md);
+  background: var(--shell-surface);
+  border: 2px solid var(--shell-border-soft);
+  box-shadow: var(--shadow-card-soft);
+}
+
+.lobby-seat--poked .lobby-seat__face {
+  animation: lobby-poke 0.8s ease-in-out;
+}
+
+@keyframes lobby-poke {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-14px) rotate(-10deg); }
+  40% { transform: translateY(0) rotate(8deg); }
+  60% { transform: translateY(-6px) rotate(-6deg); }
+  80% { transform: translateY(0) rotate(3deg); }
+}
+
+.lobby-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--shell-surface-muted);
+}
+
+.lobby-suggestion__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-seat--poked .lobby-seat__face {
+    animation: none;
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}

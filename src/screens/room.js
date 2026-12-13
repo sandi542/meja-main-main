@@ -3,6 +3,8 @@ import { appState } from "../app/state.js";
 import {
   subscribeRoom,
   changeRoomGame,
+  changeRoomSettings,
+  setLobbyFlags,
   leaveRoom,
   isRoomExpired
 } from "../firebase/rooms.js";
@@ -12,6 +14,7 @@ import { updateUserProfile } from "../firebase/auth.js";
 import games, { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
 import { showConfirmDialog, showGamePickerDialog } from "../components/confirm-dialog.js";
 import { createReactionsWidget } from "../components/reactions.js";
+import { playTurnChime } from "../components/turn-popup.js";
 import { createPresenceToast } from "../components/presence-toast.js";
 import { createPlayController } from "./room-play.js";
 import { buildLobby } from "./room-lobby.js";
@@ -56,16 +59,40 @@ export default function renderRoomScreen(container, { params, navigate }) {
       games,
       currentGameId: latestRoom.gameId,
       playerCount: (latestRoom.playerOrder || []).length,
-      getCapacityLabel
+      getCapacityLabel,
+      strict: latestRoom.status !== "lobby"
     });
 
-    if (picked) {
-      await changeRoomGame({
-        code,
-        gameId: picked.id,
-        settings: getDefaultSettings(picked)
-      });
+    if (picked) await pickGame(picked);
+  }
+
+  function pickGame(game) {
+    return changeRoomGame({ code, gameId: game.id, settings: getDefaultSettings(game) });
+  }
+
+  async function handleSuggest() {
+    const picked = await showGamePickerDialog({
+      games,
+      currentGameId: latestRoom?.players?.[me]?.suggest,
+      playerCount: (latestRoom?.playerOrder || []).length,
+      getCapacityLabel,
+      title: "Usulkan Game",
+      strict: false
+    });
+    if (picked) await setLobbyFlags({ code, uid: me, flags: { suggest: picked.id } });
+  }
+
+  // Avatar yang dicolek bergoyang; jika sasarannya aku, HP bergetar dan bunyi kecil diputar.
+  function showPoke(fromUid, targetUid) {
+    const seat = body.querySelector(`[data-poke-uid="${CSS.escape(targetUid)}"]`);
+    if (seat) {
+      seat.classList.remove("lobby-seat--poked");
+      void seat.offsetWidth;
+      seat.classList.add("lobby-seat--poked");
     }
+    if (targetUid !== me) return;
+    if (appState.profile?.settings?.sound !== false) playTurnChime();
+    if (typeof navigator.vibrate === "function") navigator.vibrate(80);
   }
 
   async function handleLeave() {
@@ -95,7 +122,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
     onRequestLeave: handleLeave
   });
 
-  const reactionsWidget = createReactionsWidget({ code, me });
+  const reactionsWidget = createReactionsWidget({ code, me, onPoke: showPoke });
   page.appendChild(reactionsWidget.root);
 
   const presenceToast = createPresenceToast();
@@ -129,7 +156,20 @@ export default function renderRoomScreen(container, { params, navigate }) {
     activeMode = "lobby";
     playController.unmount();
     lobbyView?.destroy();
-    lobbyView = buildLobby({ room, code, me, onChangeGame: handleChangeGame, onLeave: handleLeave });
+    lobbyView = buildLobby({
+      room,
+      code,
+      me,
+      actions: {
+        changeGame: handleChangeGame,
+        leave: handleLeave,
+        suggest: handleSuggest,
+        pickGame,
+        poke: (uid) => reactionsWidget.poke(uid),
+        setFlags: (flags) => setLobbyFlags({ code, uid: me, flags }),
+        changeSettings: (settings) => changeRoomSettings({ code, settings })
+      }
+    });
     body.replaceChildren(...lobbyView.nodes);
   }
 
@@ -153,7 +193,6 @@ export default function renderRoomScreen(container, { params, navigate }) {
       return;
     }
 
-    reactionsWidget.update(room);
     presenceToast.updateRoom(room, me);
 
     const game = getGameById(room.gameId);
@@ -166,6 +205,8 @@ export default function renderRoomScreen(container, { params, navigate }) {
     } else {
       renderLobby(room);
     }
+    // Setelah tampilan digambar, agar animasi colek mengenai kursi yang baru.
+    reactionsWidget.update(room);
   }
 
   const unsubRoom = subscribeRoom(

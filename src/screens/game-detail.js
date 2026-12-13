@@ -5,7 +5,7 @@ import { getGameById, getCapacityLabel, getDefaultSettings } from "../games/inde
 import { buildSoloBlock } from "./game-detail-solo.js";
 import { withTimeout, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
-function formatSettingOption(setting, opt) {
+export function formatSettingOption(setting, opt) {
   if (opt && typeof opt === "object" && "label" in opt) {
     return { value: String(opt.value), label: opt.label, raw: opt.value };
   }

@@ -3,7 +3,7 @@ import { el } from "../app/dom.js";
 const DEFAULT_TITLE = "Meja Main Main";
 const TURN_TITLE = "● Giliranmu! — Meja Main Main";
 
-function playTurnChime() {
+export function playTurnChime() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;

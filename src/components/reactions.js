@@ -7,7 +7,8 @@ import stickers from "../data/stickers.json";
 const COOLDOWN_MS = 1000;
 const FLOAT_MS = 2500;
 
-export function createReactionsWidget({ code, me }) {
+// onPoke(fromUid, targetUid): dipanggil saat ada colek baru (reaksi kind "poke", id = uid sasaran).
+export function createReactionsWidget({ code, me, onPoke }) {
   const floatLayer = el("div", {
     className: "reactions-float-layer",
     attrs: { "aria-live": "polite" }
@@ -122,7 +123,7 @@ export function createReactionsWidget({ code, me }) {
   document.addEventListener("keydown", handleKeydown);
   document.body.appendChild(floatLayer);
 
-  function spawnBubble(player, reaction) {
+  function spawnBubble(player, reaction, players) {
     const bubble = el("div", {
       className: "reaction-bubble",
       attrs: { style: `--sender-color:${safeColor(player?.color)}` }
@@ -144,6 +145,9 @@ export function createReactionsWidget({ code, me }) {
       } else {
         bubble.append(sender, el("span", { text: reaction.id }));
       }
+    } else if (reaction.kind === "poke") {
+      const target = reaction.id === me ? "kamu" : players[reaction.id]?.name || "Pemain";
+      bubble.append(sender, el("span", { className: "reaction-bubble__text", text: `👉 mencolek ${target}!` }));
     } else {
       bubble.append(sender, el("span", { className: "reaction-bubble__text", text: reaction.id }));
     }
@@ -163,7 +167,8 @@ export function createReactionsWidget({ code, me }) {
       if (atMs > prevMs) {
         seenReactionAt.set(uid, atMs);
         if (initialized) {
-          spawnBubble(players[uid], reaction);
+          spawnBubble(players[uid], reaction, players);
+          if (reaction.kind === "poke") onPoke?.(uid, reaction.id);
         }
       }
     }
@@ -178,5 +183,6 @@ export function createReactionsWidget({ code, me }) {
     floatLayer.remove();
   }
 
-  return { root, update, destroy };
+  // Colek memakai batas kirim yang sama dengan reaksi lain.
+  return { root, update, destroy, poke: (targetUid) => triggerSend("poke", targetUid) };
 }

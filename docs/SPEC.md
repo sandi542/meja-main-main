@@ -41,8 +41,9 @@ Tidak ada server sendiri. Semua logika berjalan di browser, dan Firestore Securi
 
 ```
 Login ──► Beranda karakter ──► Pilih game ──► Detail game ──► Buat room
-              │    │                                             │
-              │    └──► Gabung dengan kode ──────────────────────┤
+              │  │ │                                             │
+              │  │ └──► Buat Room (tanpa game) ──────────────────┤
+              │  └──► Gabung dengan kode ────────────────────────┤
               └──► Ubah avatar                                   ▼
         Riwayat ◄── Beranda karakter ◄── Keluar ── Room (lobby ⇄ bermain)
 ```
@@ -64,7 +65,7 @@ Login ──► Beranda karakter ──► Pilih game ──► Detail game ─�
 Laman pertama setelah login, seperti "ruang tunggu" milik pemain.
 - Avatar pemain berukuran besar (lihat 4.4) dengan animasi diam yang halus (bernapas/berkedip), nama tampilan, dan ringkasan singkat: jumlah menang, kalah, dan seri dari Riwayat.
 - Tombol utama besar: **Mulai Main** (ke Pilih game).
-- Tombol lain: **Gabung dengan Kode**, **Ubah Avatar**.
+- Tombol lain: **Buat Room** (room tanpa game; game dipilih bersama di lobby, lihat 3.7), **Gabung dengan Kode**, **Ubah Avatar**.
 - Menu atas tetap: **Gabung kode**, **Riwayat**, **Pengaturan**.
 - Gelap/terang dan template berlaku di layar ini (lihat 4.2).
 
@@ -89,7 +90,12 @@ Laman pertama setelah login, seperti "ruang tunggu" milik pemain.
 
 ### 3.7 Room
 Room punya dua keadaan:
-- **Lobby:** daftar pemain (2–5 slot) beserta avatarnya, kode room besar dengan tombol salin kode dan salin link, game yang dipilih beserta pengaturannya, tombol **Mulai** (aktif jika jumlah pemain sesuai kapasitas game).
+- **Lobby (ruang tunggu):** kode room besar dengan tombol salin kode dan salin link; panggung berisi kursi pemain (5 kursi) dengan avatar, nama, label Kamu/Host, dan tanda siap; game yang dipilih beserta pengaturannya; tombol **Mulai** (aktif jika sudah ada game dan jumlah pemain sesuai kapasitasnya).
+  - Room boleh belum punya game ("Belum ada game"). **Semua pemain** boleh memilih atau mengganti game dan mengubah pengaturannya. Di lobby, game di luar jumlah pemain saat ini tetap bisa dipilih karena teman masih bisa bergabung; kapasitas dicek saat Mulai.
+  - **Colek:** menekan avatar pemain lain membuat avatarnya bergoyang di layar semua pemain dan muncul gelembung "👉 mencolek Budi!". Pemain yang dicolek mendengar bunyi kecil (jika suara aktif) dan HP-nya bergetar. Colek dikirim lewat saluran reaksi (6.1), jadi ikut batas satu per detik.
+  - **Siap:** tombol **Aku siap!**/**Batal siap**; kursi pemain yang siap diberi bingkai hijau dan "✅ Siap", dan tampil "X/Y pemain siap" atau "Semua siap! Ayo mulai." Siap hanya penanda, tidak wajib untuk Mulai.
+  - **Usul game:** pemain memilih game untuk diusulkan; ikon game tampil sebagai gelembung di kursinya dan di kartu game muncul "💡 Budi mengusulkan …" dengan tombol **Pilih**.
+  - Saat game diganti, semua tanda siap dan usulan dikosongkan.
 - **Bermain:** tampilan game, bilah pemain dengan avatar kecil, papan skor ronde di room ini, tombol **Ganti game**, tombol **Keluar**, tombol reaksi (pesan cepat dan stiker).
 
 ### 3.8 Riwayat
@@ -175,7 +181,7 @@ Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul
 ## 5. Mekanisme room
 
 ### 5.1 Membuat room
-- Pemain memilih game di Beranda, membuka detailnya, mengatur pengaturan, lalu menekan **Buat room**.
+- Pemain memilih game di Beranda, membuka detailnya, mengatur pengaturan, lalu menekan **Buat room**. Atau menekan **Buat Room** di Beranda untuk membuat room tanpa game, lalu memilih game di lobby.
 - Sistem membuat kode 4 huruf acak (tanpa huruf yang mirip seperti I dan O), memastikan kode belum dipakai room aktif lain.
 - Pembuat room menjadi **host**.
 
@@ -490,9 +496,9 @@ users/{uid}
 rooms/{code}                          // code = 4 huruf
   code, hostUid
   status: "lobby" | "playing" | "closed"
-  gameId: string
+  gameId: string | null               // null: belum ada game (room dibuat dari Beranda)
   settings: { ...pengaturan game }
-  players: { [uid]: { name, color, avatar, order, joinedAt, lastSeen } }   // avatar disalin dari profil saat membuat/bergabung/mengubah
+  players: { [uid]: { name, color, avatar, order, joinedAt, lastSeen, ready?, suggest? } }   // avatar disalin dari profil saat membuat/bergabung/mengubah; ready = tanda siap di lobby, suggest = gameId usulan atau null
   playerOrder: [uid, ...]
   roundCounter: number               // nomor ronde terakhir di room; tidak direset saat ganti game
   round: {
@@ -504,7 +510,7 @@ rooms/{code}                          // code = 4 huruf
     result: null | { ... }
   }
   scores: { [gameId]: { [uid]: number, draw: number } }
-  reactions: { [uid]: { kind: "quick" | "sticker", id: string, at: timestamp } }
+  reactions: { [uid]: { kind: "quick" | "sticker" | "poke", id: string, at: timestamp } }   // poke: id = uid yang dicolek
   createdAt, updatedAt: timestamp
 
 rooms/{code}/secrets/{uid}            // hanya pemiliknya yang bisa membaca
@@ -580,3 +586,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.7: game 2–5 pemain Tebak Urutan (8.13) beserta bank tema. Lelang Bintang menampilkan hasil babak terakhir di bawah papan akhir. |
 | 2026-12-13 | Versi 1.8: game kerja sama 2–5 pemain Skala Rasa (8.14) beserta bank kutub. |
 | 2026-12-13 | Versi 1.9: game 2–5 pemain Jejak Warna (8.15). |
+| 2026-12-13 | Versi 2.0: lobby dulu: **Buat Room** tanpa game dari Beranda (3.2, 5.1), lobby dengan panggung avatar, colek, tanda siap, usul game, dan pilihan game + pengaturan oleh semua pemain (3.7); `rooms.gameId` boleh null, `players.ready`/`players.suggest`, reaksi `poke` (10). Aturan Firestore tidak berubah. |

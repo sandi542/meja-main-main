@@ -45,7 +45,8 @@ function pickAvailableColor(players = {}) {
   return PLAYER_COLORS.find((c) => !used.has(c)) || PLAYER_COLORS[0];
 }
 
-export async function createRoom({ uid, displayName, avatar, gameId, settings }) {
+// gameId boleh null: room dibuat dari Beranda, game dipilih di lobby.
+export async function createRoom({ uid, displayName, avatar, gameId = null, settings }) {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const code = generateRoomCode();
     const ref = doc(db, "rooms", code);
@@ -195,14 +196,31 @@ export async function changeRoomGame({ code, gameId, settings }) {
   await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists()) throw new Error("Room tidak ditemukan.");
+    // Tanda siap dan usulan berlaku untuk game sebelumnya, jadi dikosongkan.
+    const players = {};
+    for (const [id, p] of Object.entries(snap.data().players || {})) {
+      players[id] = { ...p, ready: false, suggest: null };
+    }
     tx.update(ref, {
       gameId,
       settings: settings || {},
       status: "lobby",
       round: null,
+      players,
       updatedAt: serverTimestamp()
     });
   });
+}
+
+export async function changeRoomSettings({ code, settings }) {
+  await updateDoc(doc(db, "rooms", code), { settings, updatedAt: serverTimestamp() });
+}
+
+// Tanda di lobby milik pemain sendiri: { ready?: boolean, suggest?: gameId | null }.
+export async function setLobbyFlags({ code, uid, flags }) {
+  const patch = { updatedAt: serverTimestamp() };
+  for (const [key, value] of Object.entries(flags)) patch[`players.${uid}.${key}`] = value;
+  await updateDoc(doc(db, "rooms", code), patch);
 }
 
 export async function leaveRoom({ code, uid }) {

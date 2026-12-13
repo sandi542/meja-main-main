@@ -2,6 +2,8 @@ import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { createAvatar } from "../components/avatar.js";
 import { cachedHomeSummary, loadHomeSummary } from "../firebase/home-summary.js";
+import { createRoom } from "../firebase/rooms.js";
+import { withTimeout, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
 // Beranda karakter (SPEC 3.2): laman utama setelah login.
 function summaryChips(summary) {
@@ -39,6 +41,34 @@ export default function renderHomeScreen(container, { navigate }) {
       if (!destroyed) statsRow.hidden = true;
     });
 
+  const roomError = el("p", { className: "field-hint", attrs: { "aria-live": "polite" } });
+
+  // Room tanpa game: pemain berkumpul dulu di lobby, game dipilih di sana.
+  const createRoomBtn = el("button", {
+    className: "btn btn-accent",
+    type: "button",
+    text: "🎲 Buat Room",
+    on: {
+      click: async () => {
+        createRoomBtn.disabled = true;
+        roomError.textContent = "";
+        try {
+          const code = await withTimeout(
+            createRoom({ uid, displayName: playerName, avatar: appState.profile?.avatar }),
+            CONNECT_TIMEOUT_MS
+          );
+          if (appState.profile) appState.profile.activeRoom = code;
+          navigate(`/room/${code}`);
+        } catch (err) {
+          console.error("Gagal membuat room:", err);
+          roomError.textContent =
+            err?.code === "timeout" ? CONNECT_TIMEOUT_MESSAGE : err?.message || "Gagal membuat room. Coba lagi.";
+          if (!destroyed) createRoomBtn.disabled = false;
+        }
+      }
+    }
+  });
+
   const stage = el(
     "section",
     { className: "shell-card home-stage" },
@@ -68,6 +98,7 @@ export default function renderHomeScreen(container, { navigate }) {
       el(
         "div",
         { className: "home-stage__more" },
+        createRoomBtn,
         el("button", {
           className: "btn btn-secondary",
           type: "button",
@@ -80,7 +111,8 @@ export default function renderHomeScreen(container, { navigate }) {
           text: "Ubah Avatar",
           on: { click: () => navigate("/avatar") }
         })
-      )
+      ),
+      roomError
     )
   );
 

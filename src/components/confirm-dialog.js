@@ -64,7 +64,8 @@ export function showConfirmDialog({
 }
 
 // Dialog pemilih game saat tombol "Ganti game" ditekan di dalam room.
-export function showGamePickerDialog({ games, currentGameId, playerCount, getCapacityLabel }) {
+// strict=false (lobby): game di luar jumlah pemain tetap bisa dipilih karena teman masih bisa bergabung.
+export function showGamePickerDialog({ games, currentGameId, playerCount, getCapacityLabel, title = "Pilih Game", strict = true }) {
   return new Promise((resolve) => {
     function close(selectedGame) {
       backdrop.remove();
@@ -77,7 +78,7 @@ export function showGamePickerDialog({ games, currentGameId, playerCount, getCap
     }
 
     const items = games.map((game) => {
-      const fits = playerCount >= game.minPlayers && playerCount <= game.maxPlayers;
+      const fits = !strict || (playerCount >= game.minPlayers && playerCount <= game.maxPlayers);
       const isCurrent = game.id === currentGameId;
       const reason = !fits
         ? `Hanya untuk ${getCapacityLabel(game)}`
@@ -114,7 +115,7 @@ export function showGamePickerDialog({ games, currentGameId, playerCount, getCap
         className: "modal-dialog shell-card stack",
         attrs: { role: "dialog", "aria-modal": "true" }
       },
-      el("h2", { text: "Pilih Game" }),
+      el("h2", { text: title }),
       el("div", { className: "game-picker-list" }, ...items),
       el(
         "div",

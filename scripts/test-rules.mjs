@@ -334,5 +334,21 @@ await setDoc(doc(c4.db, "rooms", code), {
 });
 console.log("OK: kode room closed diambil ulang oleh host baru");
 
+// Lobby tanpa game (L1): room dibuat tanpa game, tanda siap/usul game, dan colek.
+const lobbyCode = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+await setDoc(doc(c1.db, "rooms", lobbyCode), {
+  code: lobbyCode, hostUid: u1, status: "lobby", gameId: null, settings: {}, players: { [u1]: { name: "P1" } },
+  playerOrder: [u1], round: null, roundCounter: 0, scores: {}, reactions: {}, createdAt: serverTimestamp()
+});
+console.log("OK: room dibuat tanpa game");
+await updateDoc(doc(c2.db, "rooms", lobbyCode), { [`players.${u2}`]: { name: "P2" }, playerOrder: [u1, u2], updatedAt: serverTimestamp() });
+await updateDoc(doc(c2.db, "rooms", lobbyCode), { [`players.${u2}.ready`]: true, [`players.${u2}.suggest`]: "suit" });
+console.log("OK: anggota menandai siap dan mengusulkan game");
+await updateDoc(doc(c2.db, "rooms", lobbyCode), { [`reactions.${u2}`]: { kind: "poke", id: u1, at: serverTimestamp() } });
+console.log("OK: anggota mencolek pemain lain");
+await expectDenied("lobby: bukan anggota menandai siap", () =>
+  updateDoc(doc(c3.db, "rooms", lobbyCode), { [`players.${u3}.ready`]: true })
+);
+
 console.log("SEMUA UJI FIRESTORE RULES LULUS!");
 process.exit(0);
