@@ -57,5 +57,5 @@ describe("Empat Sejajar: lawan komputer", () => {
       if (getResult(s).winnerUids[0] === "sulit") hardWins += 1;
     }
     expect(hardWins).toBeGreaterThanOrEqual(5);
-  });
+  }, 30000); // 6 permainan penuh tingkat Sulit: lambat jika tes lain berjalan bersamaan
 });

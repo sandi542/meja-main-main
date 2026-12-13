@@ -143,6 +143,7 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 | Urutan Angka | Kartu remi besar bernomor, latar kain biru |
 | Seberapa Kenal Aku | Kartu kuis warna pastel |
 | Would You Rather | Dua kartu warna kontras berhadapan kiri dan kanan |
+| Siapa Paling Mungkin | Panggung kuis malam ungu dengan kartu pernyataan kuning |
 
 ### 4.4 Avatar
 Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul di Beranda karakter, Ubah avatar, lobby, bilah pemain saat bermain, dan animasi hasil (6.7).
@@ -302,7 +303,7 @@ Would You Rather tidak punya pemenang. Hasilnya dicatat dengan `kind: "coop"` da
 
 ---
 
-## 8. Daftar game (rilis awal, semua 2 pemain)
+## 8. Daftar game (game 1–10 untuk 2 pemain; mulai 8.11 untuk 2–5 pemain)
 
 Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. Cara menyimpannya dijelaskan di bagian 9.
 
@@ -318,6 +319,7 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 | 8 | Urutan Angka | `urutan-angka` | opsional | susunan kartu* |
 | 9 | Seberapa Kenal Aku | `kenal-aku` | – | jawaban |
 | 10 | Would You Rather | `would-you-rather` | – | pilihan |
+| 11 | Siapa Paling Mungkin (2–5 pemain) | `siapa-paling-mungkin` | – | pilihan |
 
 \* Lihat bagian 9.3 tentang batasan kerahasiaan susunan kartu.
 
@@ -389,6 +391,15 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 - Akhir sesi: "Tingkat kecocokan 7 dari 10".
 - Tidak ada pemenang (lihat 7.3).
 
+### 8.11 Siapa Paling Mungkin (2–5 pemain)
+Game pertama untuk lebih dari dua pemain (Fase 6, atas permintaan pemilik). Paling seru untuk 3–5 orang.
+- Satu sesi berisi N pernyataan (5, 10, atau 15; bawaan 10), diambil acak dari bank `src/data/questions/siapa-paling-mungkin.json`. Setiap pernyataan ditampilkan sebagai "Siapa yang paling mungkin… <teks>".
+- Semua pemain memilih **satu pemain** (boleh diri sendiri) secara rahasia dengan pola commit-reveal (9.3). Selama menunggu, terlihat siapa saja yang sudah mengunci.
+- Setelah semua pilihan terbuka: jumlah suara tiap pemain (urut terbanyak, batang suara tumbuh), siapa memilih siapa, dan pemain bersuara terbanyak disorot. Setiap pemain yang memilih salah satu pemain bersuara terbanyak mendapat **1 poin** (jika suara terbanyak seimbang, semuanya dihitung). Lanjut otomatis setelah 4 detik (pemain pertama; pemain lain sebagai cadangan 7,5 detik).
+- Akhir sesi: papan poin. Poin tertinggi menang; jika beberapa pemain sama tertinggi, mereka **menang bersama** (`winnerUids` berisi lebih dari satu). Seri hanya jika semua pemain sama poinnya.
+- Animasi pengungkapan (6.6): baris papan poin muncul dari poin terendah ke tertinggi, lalu baris pemenang berdenyut.
+- Tanpa timer dan tanpa mode Main sendiri.
+
 ---
 
 ## 9. Informasi rahasia (tanpa server)
@@ -407,10 +418,10 @@ Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, 
 Karena pemain yang menyimpan rahasia harus online untuk menjawab, aturan putus koneksi (5.6) juga menjeda game saat dia terputus.
 
 ### 9.3 Pilihan serentak (commit-reveal)
-Untuk Suit, Seberapa Kenal Aku, dan Would You Rather:
+Untuk Suit, Seberapa Kenal Aku, Would You Rather, dan Siapa Paling Mungkin:
 1. Setiap pemain menulis pilihannya ke dokumen rahasianya sendiri dan menandai `ready: true` di dokumen room.
 2. Setelah semua pemain `ready`, setiap klien menyalin pilihannya dari dokumen rahasia ke dokumen room. Hasil dihitung setelah semua pilihan terbuka.
-3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather) belum memakai hash dan masih mempercayai klien.
+3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin) belum memakai hash dan masih mempercayai klien.
 
 ### 9.4 Batasan yang diterima
 Susunan kartu di Kartu Memori dan Urutan Angka harus diketahui oleh kedua klien untuk ditampilkan, sehingga secara teknis bisa diintip lewat developer tools. Untuk permainan antar teman, ini **diterima** dan dicatat sebagai batasan. Susunan disimpan teracak (tidak dalam bentuk yang langsung terbaca) untuk mencegah intipan yang tidak disengaja.
@@ -519,3 +530,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.2: login Email + kata sandi (Masuk, Daftar, Lupa kata sandi) di samping Google atas permintaan pemilik (bagian 1, 2, 3.1). Tidak ada perubahan struktur data. |
 | 2026-12-13 | Versi 1.3: Main sendiri tahap 1 (3.10) untuk Kartu Memori dan Urutan Angka, tombol di Detail game (3.5), Rekor di Riwayat (7.2), `users.soloRecords` dan aturannya (10). Notifikasi push dibatalkan. |
 | 2026-12-13 | Versi 1.4: Main sendiri tahap 2, lawan komputer untuk Suit, Tic-Tac-Toe, dan Empat Sejajar (3.10); bentuk catatan lawan komputer di `users.soloRecords` (10). Riwayat menamai bagiannya "Main Sendiri". |
+| 2026-12-13 | Versi 1.5: game pertama untuk 2–5 pemain, Siapa Paling Mungkin (8.11), beserta bank pernyataan. Judul bagian 8 dan tabel nuansa (4.3) diperbarui. |

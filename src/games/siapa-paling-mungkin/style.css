@@ -1,0 +1,215 @@
+/* Nuansa Siapa Paling Mungkin: panggung kuis malam dengan kartu kuning */
+.game-siapa-paling-mungkin {
+  width: 100%;
+  max-width: 460px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 3px solid #1e1b3a;
+  box-shadow: 0 6px 0 #1e1b3a;
+  background: radial-gradient(circle at 50% 0%, #4c3f91 0%, #2a2358 70%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-siapa-paling-mungkin p {
+  margin: 0;
+}
+
+.game-siapa-paling-mungkin__card {
+  padding: 14px;
+  border-radius: 18px;
+  border: 3px solid #1e1b3a;
+  background: #fde047;
+  color: #1e1b3a;
+  text-align: center;
+  box-shadow: 0 4px 0 #1e1b3a;
+}
+
+.game-siapa-paling-mungkin__progress {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.game-siapa-paling-mungkin__lead {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  text-align: center;
+}
+
+.game-siapa-paling-mungkin__text {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.game-siapa-paling-mungkin__hint {
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-siapa-paling-mungkin__points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.game-siapa-paling-mungkin__point {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.game-siapa-paling-mungkin__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.game-siapa-paling-mungkin__pick {
+  min-height: 96px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  border: 3px solid #1e1b3a;
+  background: #ffffff;
+  color: #1e1b3a;
+  font: inherit;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1e1b3a;
+}
+
+.game-siapa-paling-mungkin__pick:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.game-siapa-paling-mungkin__pick:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.game-siapa-paling-mungkin__name {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.game-siapa-paling-mungkin__ready-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.game-siapa-paling-mungkin__ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-weight: 700;
+}
+
+.game-siapa-paling-mungkin__ready.is-ready {
+  background: #22c55e;
+}
+
+.game-siapa-paling-mungkin__votes,
+.game-siapa-paling-mungkin__final {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.game-siapa-paling-mungkin__vote,
+.game-siapa-paling-mungkin__rank {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.game-siapa-paling-mungkin__vote > *:not(.game-siapa-paling-mungkin__bar) {
+  position: relative;
+  z-index: 1;
+}
+
+.game-siapa-paling-mungkin__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.game-siapa-paling-mungkin__voters {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* Batang suara tumbuh dari kiri */
+.game-siapa-paling-mungkin__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill, 0%);
+  background: rgba(253, 224, 71, 0.35);
+  transform-origin: left;
+  animation: spm-grow 600ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.game-siapa-paling-mungkin__vote.is-top {
+  outline: 3px solid #fde047;
+}
+
+.game-siapa-paling-mungkin__rank strong {
+  margin-left: auto;
+}
+
+.game-siapa-paling-mungkin__rank.is-rise {
+  animation: spm-rise 500ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.game-siapa-paling-mungkin__rank.is-winner {
+  background: #fde047;
+  color: #1e1b3a;
+  animation: spm-pulse 1.2s ease-in-out 2;
+}
+
+@keyframes spm-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes spm-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spm-pulse {
+  50% { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-siapa-paling-mungkin__bar,
+  .game-siapa-paling-mungkin__rank.is-rise,
+  .game-siapa-paling-mungkin__rank.is-winner {
+    animation: none;
+  }
+}

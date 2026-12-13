@@ -49,6 +49,7 @@ README.md                  cara menjalankan untuk pemilik proyek
 docs/SPEC.md               spesifikasi produk
 docs/avatar-design-brief.md kontrak gambar avatar untuk agent desain
 docs/PROGRESS.md           papan progres bersama
+docs/prompt-ide-game.md    prompt untuk agent lain yang mencari ide game baru (batasan proyek)
 reference/                 prototipe lama, hanya untuk dibaca
 index.html
 src/
@@ -84,6 +85,7 @@ src/
     quick-messages.json    daftar pesan cepat
     questions/kenal-aku.json
     questions/would-you-rather.json
+    questions/siapa-paling-mungkin.json
     avatar/parts.json      daftar warna, ekspresi, aksesoris, dan properti avatar (+ parts.test.js pemeriksa kontrak gambar)
 public/
   stickers/                file gambar stiker
@@ -186,6 +188,8 @@ Konten ini harus bisa ditambah **tanpa mengubah kode**:
   `{ "id": "k031", "text": "Makanan favoritku?", "options": ["Nasi goreng", "Bakso", "Sate", "Mie ayam"] }`
 - Soal Would You Rather: tambahkan entri di `src/data/questions/would-you-rather.json`:
   `{ "id": "w031", "a": "Bisa terbang", "b": "Bisa menghilang" }`
+- Pernyataan Siapa Paling Mungkin: tambahkan entri di `src/data/questions/siapa-paling-mungkin.json` (teks melanjutkan kalimat "Siapa yang paling mungkin…"):
+  `{ "id": "p036", "text": "lupa mematikan kompor?" }`
 
 - Aksesoris, ekspresi, dan warna avatar: taruh SVG di `src/assets/avatar/<bagian>/<id>.svg` sesuai kontrak di `docs/avatar-design-brief.md`, lalu tambahkan entri di `src/data/avatar/parts.json`:
   `{ "id": "topi-koki", "label": "Topi koki", "file": "hat/topi-koki.svg" }`
