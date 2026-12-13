@@ -75,8 +75,8 @@ Semua perbaikan dan fitur baru mulai 2026-12-13 dicatat di sini (keputusan pemil
 - Game 2–5 pemain (atas keputusan pemilik 2026-12-13: game **baru**, bukan mengubah game lama; ide berikutnya dicari pemilik lewat agent lain dengan `docs/prompt-ide-game.md`)
   - [x] (Claude) G1. Siapa Paling Mungkin (SPEC 8.11) + bank pernyataan awal + prompt ide game untuk agent lain
   - Ide G2–G5 dari `docs/spesifikasi_7_ide_game_baru_meja_main_main.md`, keputusan pemilik 2026-12-13: tanpa Main sendiri dulu (mesin baru mendukung 1 bot); bank konten ditulis agent (≥30 entri). Sesi A = G2+G3 lalu deploy; sesi B = G4+G5 lalu deploy. Satu game = satu commit.
-  - [ ] G2. Lelang Bintang (tawaran dikunci rahasia; tawaran > sisa koin ditolak sebelum dikunci)
-  - [ ] G3. Tebak Urutan (bank tema baru di `src/data/questions/`)
+  - [x] (Claude) G2. Lelang Bintang (tawaran dikunci rahasia; tawaran > sisa koin ditolak sebelum dikunci)
+  - [~] (Claude) G3. Tebak Urutan (bank tema baru di `src/data/questions/`)
   - [ ] G4. Skala Rasa (pola penjawab; hasil kerja sama tampil "Cocok X dari 15" lewat `coopScore`)
   - [ ] G5. Jejak Warna (bonus per garis 3 yang terbentuk: 4 sejajar = 2 bonus)
 - Game single player / 1 pemain (1P) (ditambahkan atas permintaan pemilik 2026-12-13; rencana tiga tahap disetujui pemilik, SPEC 3.10)
@@ -237,3 +237,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-13 | Claude | Deploy Hosting atas perintah pemilik: perbaikan teks #52. Aturan tidak berubah. Situs memuat `index-CdBU6t66.js`. |
 | 2026-12-13 | Claude | G1 game baru 2–5 pemain **Siapa Paling Mungkin** (SPEC 8.11, versi 1.5): `src/games/siapa-paling-mungkin/` (commit-reveal pilih pemain, poin untuk yang memilih suara terbanyak, pemenang boleh berbagi, lanjut otomatis 4 dtk, papan poin akhir naik dari bawah) + 6 tes, bank 35 pernyataan `src/data/questions/siapa-paling-mungkin.json`. Tampilan hanya digambar ulang jika isinya berubah agar animasi tidak terulang oleh detak koneksi. Prompt ide game untuk agent lain: `docs/prompt-ide-game.md`. Tes Empat Sejajar Sulit vs Mudah diberi batas waktu 30 dtk (sebelumnya kadang melewati 5 dtk saat semua tes jalan). 226 tes lulus, build berhasil. Dicoba di browser dengan **tiga pemain** (tiga konteks Edge terpisah, emulator): buat room, gabung lewat kode, 5 pernyataan sampai selesai, poin dan pemenang bersama benar, skor room dan Riwayat tercatat, tanpa galat konsol; 390/360px dan laptop. Aturan Firestore tidak berubah; deploy cukup Hosting. |
 | 2026-12-13 | Claude | Deploy Hosting atas perintah pemilik: Siapa Paling Mungkin. Aturan tidak berubah. Situs memuat `index-C_wFc6Qx.js`. |
+| 2026-12-13 | Claude | G2 game 2–5 pemain **Lelang Bintang** (SPEC 8.12, versi 1.6): `src/games/lelang-bintang/` (tawaran rahasia commit-reveal pola 8.11, 15 koin, 5 kartu 1–5 bintang teracak, tertinggi seri hangus, pemenang: bintang lalu sisa koin) + 6 tes. Dicoba 3 pemain di emulator (5 babak termasuk seri dan tanpa penawar, hasil dan skor room benar, tanpa galat konsol), 390/360/laptop. Tanpa timer dan Main sendiri. |

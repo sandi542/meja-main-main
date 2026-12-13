@@ -144,6 +144,7 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 | Seberapa Kenal Aku | Kartu kuis warna pastel |
 | Would You Rather | Dua kartu warna kontras berhadapan kiri dan kanan |
 | Siapa Paling Mungkin | Panggung kuis malam ungu dengan kartu pernyataan kuning |
+| Lelang Bintang | Panggung lelang malam bertabur bintang dengan kartu hadiah emas |
 
 ### 4.4 Avatar
 Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul di Beranda karakter, Ubah avatar, lobby, bilah pemain saat bermain, dan animasi hasil (6.7).
@@ -320,6 +321,7 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 | 9 | Seberapa Kenal Aku | `kenal-aku` | – | jawaban |
 | 10 | Would You Rather | `would-you-rather` | – | pilihan |
 | 11 | Siapa Paling Mungkin (2–5 pemain) | `siapa-paling-mungkin` | – | pilihan |
+| 12 | Lelang Bintang (2–5 pemain) | `lelang-bintang` | – | tawaran |
 
 \* Lihat bagian 9.3 tentang batasan kerahasiaan susunan kartu.
 
@@ -400,6 +402,14 @@ Game pertama untuk lebih dari dua pemain (Fase 6, atas permintaan pemilik). Pali
 - Animasi pengungkapan (6.6): baris papan poin muncul dari poin terendah ke tertinggi, lalu baris pemenang berdenyut.
 - Tanpa timer dan tanpa mode Main sendiri.
 
+### 8.12 Lelang Bintang (2–5 pemain)
+- Setiap pemain mulai dengan **15 koin**. Ada 5 babak; kartu hadiah bernilai 1, 2, 3, 4, dan 5 bintang diacak urutannya dari seed dan terlihat semua pemain sejak awal.
+- Setiap babak semua pemain menawar 0 sampai sisa koinnya secara rahasia (commit-reveal, 9.3). Tombol −/+ dan angka cepat 0, 1, 3, 5; tawaran di atas sisa koin tidak bisa dipilih (jika klien diubah, tawaran dipotong ke sisa koin).
+- Penawar tertinggi **tunggal** (tawaran > 0) mendapat bintang kartu itu dan membayar tawarannya. Jika tawaran tertinggi seri, tidak ada yang mendapat bintang dan semua penawar tertinggi itu tetap kehilangan koinnya. Pemain lain tidak membayar.
+- Hasil babak: kartu tawaran membalik serentak, lalu kalimat hasil ("Terjual!", "seri, koin hangus", atau "tidak ada yang menawar") muncul seperti ketukan palu. Lanjut otomatis seperti 8.11.
+- Akhir: bintang terbanyak menang; jika sama, sisa koin terbanyak. Yang masih sama kuat **menang bersama**; seri hanya jika semua pemain sama kuat. Papan akhir muncul dari peringkat terbawah (6.6).
+- Tanpa timer dan tanpa mode Main sendiri (Fase 6: mesin Main sendiri baru mendukung satu lawan komputer).
+
 ---
 
 ## 9. Informasi rahasia (tanpa server)
@@ -418,10 +428,10 @@ Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, 
 Karena pemain yang menyimpan rahasia harus online untuk menjawab, aturan putus koneksi (5.6) juga menjeda game saat dia terputus.
 
 ### 9.3 Pilihan serentak (commit-reveal)
-Untuk Suit, Seberapa Kenal Aku, Would You Rather, dan Siapa Paling Mungkin:
+Untuk Suit, Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, dan Lelang Bintang:
 1. Setiap pemain menulis pilihannya ke dokumen rahasianya sendiri dan menandai `ready: true` di dokumen room.
 2. Setelah semua pemain `ready`, setiap klien menyalin pilihannya dari dokumen rahasia ke dokumen room. Hasil dihitung setelah semua pilihan terbuka.
-3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin) belum memakai hash dan masih mempercayai klien.
+3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang) belum memakai hash dan masih mempercayai klien.
 
 ### 9.4 Batasan yang diterima
 Susunan kartu di Kartu Memori dan Urutan Angka harus diketahui oleh kedua klien untuk ditampilkan, sehingga secara teknis bisa diintip lewat developer tools. Untuk permainan antar teman, ini **diterima** dan dicatat sebagai batasan. Susunan disimpan teracak (tidak dalam bentuk yang langsung terbaca) untuk mencegah intipan yang tidak disengaja.
@@ -531,3 +541,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.3: Main sendiri tahap 1 (3.10) untuk Kartu Memori dan Urutan Angka, tombol di Detail game (3.5), Rekor di Riwayat (7.2), `users.soloRecords` dan aturannya (10). Notifikasi push dibatalkan. |
 | 2026-12-13 | Versi 1.4: Main sendiri tahap 2, lawan komputer untuk Suit, Tic-Tac-Toe, dan Empat Sejajar (3.10); bentuk catatan lawan komputer di `users.soloRecords` (10). Riwayat menamai bagiannya "Main Sendiri". |
 | 2026-12-13 | Versi 1.5: game pertama untuk 2–5 pemain, Siapa Paling Mungkin (8.11), beserta bank pernyataan. Judul bagian 8 dan tabel nuansa (4.3) diperbarui. |
+| 2026-12-13 | Versi 1.6: game 2–5 pemain Lelang Bintang (8.12), dari dokumen ide `docs/spesifikasi_7_ide_game_baru_meja_main_main.md`. |
