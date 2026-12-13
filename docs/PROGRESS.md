@@ -71,9 +71,8 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] (Antigravity) Ilustrasi animasi dua karakter Mochi (pasangan LDR) di laman Login — atas permintaan pemilik 2026-12-13
 
 ## Fase 6 — Pengembangan
-Semua perbaikan dan fitur baru mulai 2026-12-13 dicatat di sini (keputusan pemilik). Notifikasi push dibatalkan pemilik pada 2026-12-13.
+Semua perbaikan dan fitur baru mulai 2026-12-13 dicatat di sini (keputusan pemilik). Notifikasi push dan pembersihan room lama otomatis (TTL Firestore hanya tersedia di paket Blaze berbayar) dibatalkan pemilik pada 2026-12-13.
 - [ ] Game 2–5 pemain (prioritas sedang-rendah, atas keputusan pemilik 2026-12-13)
-- [ ] Pembersihan room lama otomatis (cek dulu apakah TTL Firestore tersedia gratis)
 
 ## Masalah terbuka
 Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ada file tes, keluar kode 0 berkat `passWithNoTests`), `npm run build` berhasil. Tidak ada file rahasia di Git (`firestore-debug.log` dan `dist/` ada di disk tetapi diabaikan `.gitignore`; `apiKey` di `src/firebase/config.js` memang publik dan diizinkan). Temuan:
@@ -216,3 +215,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-13 | Claude | Pemilik menyalakan Email/Password di Firebase Console. Deploy Hosting atas perintah pemilik (aturan tidak berubah): login email aktif di situs (`index-Cet1D0Zb.js`). |
 | 2026-12-13 | Antigravity | Tambah ilustrasi animasi dua karakter Mochi pasangan LDR di laman Login (`src/screens/login.js`, `src/styles/login.css`, `docs/SPEC.md` 3.1): Mochi pria (Langit, topi bucket, kacamata kotak, headphone) & Mochi wanita (Stroberi, bando kelinci, kalung melati, pita punggung) saling melambai dengan jembatan sinyal hati dan reaksi lompat saat disentuh, responsif 360px–laptop dan menghormati `prefers-reduced-motion`. 188 tes lulus, build berhasil. |
 | 2026-12-13 | Claude | Deploy ilustrasi Mochi pasangan LDR di laman Login ke Hosting (https://meja-main-main.web.app). 188 tes lulus, build berhasil, rules ikut dirilis. |
+| 2026-12-13 | Antigravity | Hapus tugas "Pembersihan room lama otomatis" dari Fase 6 di `docs/PROGRESS.md` atas keputusan pemilik (TTL Firestore tidak tersedia di paket Spark gratis). |
