@@ -1,0 +1,123 @@
+/* Template Minimalis Modern: warna solid, bentuk tegas, bersih. Hanya layar shell;
+   papan game tetap memakai palet masing-masing. Font sistem agar tidak menambah unduhan. */
+html[data-template="minimalis"] {
+  --font-display: "Segoe UI", Roboto, "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  --font-body: "Segoe UI", Roboto, "Helvetica Neue", system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --border-width: 1.5px;
+  --shadow-card: 0 1px 2px var(--shell-shadow-color), 0 4px 14px var(--shell-shadow-color);
+  --shadow-card-soft: 0 4px 14px var(--shell-shadow-color);
+  /* Tanpa efek tekan 3D: tombol datar */
+  --btn-depth: 0px;
+
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --touch-min: 44px;
+  --transition-fast: 120ms ease;
+}
+
+/* Warna minimalis menimpa token mode terang/gelap bawaan */
+html[data-template="minimalis"][data-theme="light"] {
+  --shell-bg: #f4f5f7;
+  --shell-bg-accent: #f4f5f7;
+  --shell-surface: #ffffff;
+  --shell-surface-muted: #eef0f3;
+  --shell-text: #111318;
+  --shell-text-muted: #555b66;
+  --shell-border: #2b2f36;
+  --shell-border-soft: #d9dce1;
+  --shell-shadow-color: rgba(17, 19, 24, 0.07);
+  --shell-shadow-hard: transparent;
+
+  --color-primary: #3b5bdb;
+  --color-primary-hover: #2f4ac0;
+  --color-primary-shadow: transparent;
+  --color-primary-text: #ffffff;
+
+  --color-secondary: #0f766e;
+  --color-secondary-hover: #0b5f58;
+  --color-secondary-shadow: transparent;
+  --color-secondary-text: #ffffff;
+
+  --color-accent: #f59f00;
+  --color-accent-shadow: transparent;
+  --color-accent-text: #1a1200;
+
+  --color-success: #2b8a3e;
+  --color-success-shadow: transparent;
+  --color-success-text: #ffffff;
+
+  --color-danger: #d62f2f;
+  --color-danger-shadow: transparent;
+  --color-danger-text: #ffffff;
+
+  --color-focus: #3b5bdb;
+}
+
+html[data-template="minimalis"][data-theme="dark"] {
+  --shell-bg: #0f1115;
+  --shell-bg-accent: #0f1115;
+  --shell-surface: #181b21;
+  --shell-surface-muted: #20242c;
+  --shell-text: #f1f3f5;
+  --shell-text-muted: #a3a9b4;
+  --shell-border: #555c69;
+  --shell-border-soft: #2c3038;
+  --shell-shadow-color: rgba(0, 0, 0, 0.35);
+  --shell-shadow-hard: transparent;
+
+  --color-primary: #91a7ff;
+  --color-primary-hover: #a9baff;
+  --color-primary-shadow: transparent;
+  --color-primary-text: #0b1020;
+
+  --color-secondary: #38d9a9;
+  --color-secondary-hover: #63e6be;
+  --color-secondary-shadow: transparent;
+  --color-secondary-text: #06201a;
+
+  --color-accent: #fcc419;
+  --color-accent-shadow: transparent;
+  --color-accent-text: #1a1200;
+
+  --color-success: #51cf66;
+  --color-success-shadow: transparent;
+  --color-success-text: #08200d;
+
+  --color-danger: #ff6b6b;
+  --color-danger-shadow: transparent;
+  --color-danger-text: #240606;
+
+  --color-focus: #91a7ff;
+}
+
+/* Latar polos tanpa pola titik */
+html[data-template="minimalis"] body {
+  background-color: var(--shell-bg);
+  background-image: none;
+}
+
+/* Tombol dan kartu datar: tidak melompat saat disentuh, cukup sedikit lebih gelap */
+html[data-template="minimalis"] .btn:hover:not(:disabled),
+html[data-template="minimalis"] .game-card:hover {
+  transform: none;
+}
+
+html[data-template="minimalis"] .btn:active:not(:disabled),
+html[data-template="minimalis"] .game-card:active {
+  transform: none;
+  filter: brightness(0.92);
+}
+
+html[data-template="minimalis"] .game-card:hover {
+  border-color: var(--color-primary);
+}

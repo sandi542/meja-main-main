@@ -48,7 +48,7 @@ service cloud.firestore {
         && (!('settings' in d) || (d.settings is map
             && d.settings.keys().hasOnly(['theme', 'template', 'sound'])
             && (!('theme' in d.settings) || d.settings.theme in ['light', 'dark'])
-            && (!('template' in d.settings) || d.settings.template in ['ceria'])
+            && (!('template' in d.settings) || d.settings.template in ['ceria', 'minimalis'])
             && (!('sound' in d.settings) || d.settings.sound is bool)));
     }
 

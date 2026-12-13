@@ -68,6 +68,11 @@ await expectDenied("profil: nama terlalu panjang", () =>
 await expectDenied("profil: tema di luar light/dark", () =>
   updateDoc(doc(c1.db, "users", u1), { settings: { theme: "neon" } })
 );
+await updateDoc(doc(c1.db, "users", u1), { settings: { theme: "light", template: "minimalis", sound: true } });
+console.log("OK: u1 memilih template Minimalis");
+await expectDenied("profil: template tak dikenal", () =>
+  updateDoc(doc(c1.db, "users", u1), { settings: { template: "neon" } })
+);
 await expectDenied("profil: field asing", () => updateDoc(doc(c1.db, "users", u1), { admin: true }));
 await expectDenied("profil: activeRoom bukan 4 karakter", () =>
   updateDoc(doc(c1.db, "users", u1), { activeRoom: "x".repeat(200) })

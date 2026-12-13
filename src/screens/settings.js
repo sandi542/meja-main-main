@@ -1,5 +1,5 @@
 import { el, createTopbar } from "../app/dom.js";
-import { appState, applyShellAppearance } from "../app/state.js";
+import { appState, applyShellAppearance, SHELL_TEMPLATES, safeTemplate } from "../app/state.js";
 import { logout, updateUserProfile, DEFAULT_USER_SETTINGS } from "../firebase/auth.js";
 
 export default function renderSettingsScreen(container, { navigate }) {
@@ -36,9 +36,10 @@ export default function renderSettingsScreen(container, { navigate }) {
     el("option", { text: "Gelap", attrs: { value: "dark" } })
   );
   themeSelect.value = currentSettings.theme;
-  themeSelect.addEventListener("change", () => {
-    applyShellAppearance({ ...currentSettings, theme: themeSelect.value });
-  });
+  // Pratinjau langsung; dikembalikan ke yang tersimpan jika layar ditinggal tanpa menyimpan.
+  const previewAppearance = () =>
+    applyShellAppearance({ theme: themeSelect.value, template: templateSelect.value });
+  themeSelect.addEventListener("change", previewAppearance);
 
   const soundSelect = el(
     "select",
@@ -51,9 +52,10 @@ export default function renderSettingsScreen(container, { navigate }) {
   const templateSelect = el(
     "select",
     { className: "select", id: "settings-template" },
-    el("option", { text: "Ceria", attrs: { value: "ceria" } })
+    ...SHELL_TEMPLATES.map((t) => el("option", { text: t.label, attrs: { value: t.id } }))
   );
-  templateSelect.value = currentSettings.template || "ceria";
+  templateSelect.value = safeTemplate(currentSettings.template);
+  templateSelect.addEventListener("change", previewAppearance);
 
   const saveBtn = el("button", {
     className: "btn btn-primary",
@@ -77,7 +79,7 @@ export default function renderSettingsScreen(container, { navigate }) {
           const nextSettings = {
             theme: themeSelect.value === "dark" ? "dark" : "light",
             sound: soundSelect.value === "on",
-            template: templateSelect.value || "ceria"
+            template: safeTemplate(templateSelect.value)
           };
 
           saveBtn.disabled = true;
@@ -130,7 +132,7 @@ export default function renderSettingsScreen(container, { navigate }) {
       { className: "field" },
       el("label", { className: "field-label", text: "Template tampilan", attrs: { for: "settings-template" } }),
       templateSelect,
-      el("span", { className: "field-hint", text: "Template Minimalis Modern akan hadir di pembaruan berikutnya." })
+      el("span", { className: "field-hint", text: "Gaya menu dan lobby: Ceria (kartun, membulat) atau Minimalis (datar, tegas)." })
     ),
     statusBox,
     el("div", { className: "row" }, saveBtn)

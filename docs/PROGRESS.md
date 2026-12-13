@@ -56,7 +56,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] (Claude) Deploy ke Firebase Hosting (atas perintah pemilik)
 
 ## Fase 5 — Nanti
-- [ ] Template Minimalis Modern
+- [x] (Claude) Template Minimalis Modern
 - [ ] Notifikasi push
 - [ ] Game 2–5 pemain
 - [ ] Pembersihan room lama otomatis
@@ -186,3 +186,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-12 | Claude | Atas izin pemilik: deploy `firestore.rules` dan `firestore.indexes.json` ke proyek `meja-main-main`, lalu preview channel `preview` (berlaku sampai 2026-12-19): https://meja-main-main--preview-czzaqnnx.web.app. Versi utama `meja-main-main.web.app` belum di-deploy. Perlu dicek pemilik: status kedua indeks Enabled, login Google di tautan preview. |
 | 2026-12-12 | Claude | Login gagal di HP pada tautan preview. Dicek: domain preview sudah diizinkan dan login Google aktif. Pesan galat login (`src/screens/login.js`) kini menjelaskan penyebab per kode (pop-up diblokir, browser dalam aplikasi chat, koneksi) dan menampilkan kodenya. Belum di-deploy ulang ke preview. |
 | 2026-12-13 | Claude | Atas perintah pemilik: deploy Hosting ke alamat utama https://meja-main-main.web.app (aturan dan indeks tidak berubah sejak deploy sebelumnya). 96 tes lulus, build berhasil, halaman merespons 200. Pemilik sudah menguji preview bersama teman dan semuanya lancar. Fase 4 selesai. |
+| 2026-12-13 | Claude | Template Minimalis Modern (Fase 5): `src/styles/templates/minimalis.css` (token bentuk + warna terang/gelap, tombol datar, latar polos, font sistem), pilihan di Pengaturan dengan pratinjau (`SHELL_TEMPLATES`/`safeTemplate` di `src/app/state.js` + tes), aturan `users` menerima `minimalis` (uji aturan lulus), SPEC dan AGENTS diperbarui. 98 tes lulus, build berhasil. Belum dicoba di browser. Saat deploy: pasang `firestore.rules` dulu, baru Hosting, agar menyimpan template Minimalis tidak ditolak. |

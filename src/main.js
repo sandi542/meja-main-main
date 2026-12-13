@@ -1,6 +1,7 @@
 import "./styles/shell-light.css";
 import "./styles/shell-dark.css";
 import "./styles/templates/ceria.css";
+import "./styles/templates/minimalis.css";
 import "./styles/base.css";
 import "./styles/home.css";
 import "./styles/room.css";

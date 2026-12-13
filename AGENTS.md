@@ -74,6 +74,7 @@ src/
     shell-light.css        token warna shell mode terang
     shell-dark.css         token warna shell mode gelap
     templates/ceria.css    token template Ceria
+    templates/minimalis.css token template Minimalis Modern (termasuk warna terang/gelapnya)
   data/
     stickers.json          daftar stiker
     quick-messages.json    daftar pesan cepat
@@ -177,9 +178,10 @@ ID harus unik. Jika pemilik proyek meminta menambah stiker atau soal, cukup laku
 ## Gaya dan template
 
 - Warna, radius, bayangan, dan font ditulis sebagai CSS custom property (token), bukan nilai langsung di komponen.
-- Template dipilih lewat atribut `data-template` di elemen `<html>` (rilis awal hanya `ceria`). Shell gelap/terang lewat atribut `data-theme` (`light` atau `dark`).
+- Template dipilih lewat atribut `data-template` di elemen `<html>` (`ceria` atau `minimalis`; daftarnya di `SHELL_TEMPLATES`, `src/app/state.js`). Shell gelap/terang lewat atribut `data-theme` (`light` atau `dark`).
 - Gelap/terang **hanya** memengaruhi layar shell. Layar bermain memakai palet milik game di `style.css` game tersebut.
 - Gaya Ceria: kartun, warna cerah, sudut membulat besar, tombol tebal dengan efek tekan, font yang ramah dan bulat (misalnya dari Google Fonts).
+- Gaya Minimalis Modern: warna solid, sudut kecil, garis tipis, tombol datar tanpa efek tekan, latar polos, font sistem. Komponen baru cukup memakai token; jangan menulis gaya khusus template di luar `src/styles/templates/`.
 - Semua layar harus nyaman dari lebar 360px sampai laptop. Target sentuh minimal 44×44px. Papan permainan dan tombol aksi harus muat dalam satu layar HP tanpa menggulir.
 - Semua teks yang terlihat pengguna dalam Bahasa Indonesia.
 - Hormati `prefers-reduced-motion`: matikan animasi yang tidak perlu.

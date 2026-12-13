@@ -77,7 +77,7 @@ Lihat bagian 7.
 - Nama tampilan.
 - Mode gelap/terang (pilihan manual, tersimpan di profil).
 - Suara notifikasi giliran: nyala/mati.
-- Template tampilan: untuk rilis awal hanya **Ceria**. Pilihan **Minimalis** muncul setelah template itu dibuat.
+- Template tampilan: **Ceria** (bawaan) atau **Minimalis Modern**. Pilihan langsung dipratinjau dan dikembalikan jika layar ditinggal tanpa menyimpan.
 - Tombol keluar akun.
 
 ---
@@ -86,7 +86,7 @@ Lihat bagian 7.
 
 ### 4.1 Template
 - **Ceria** (rilis awal): kartun, warna-warni cerah, bentuk membulat, tombol besar, terasa seperti game kasual di HP.
-- **Minimalis Modern** (fase berikutnya): warna solid, bentuk tegas, bersih.
+- **Minimalis Modern** (Fase 5, `minimalis`): warna solid, bentuk tegas, bersih; sudut kecil, garis tipis, tombol datar tanpa efek tekan 3D, latar polos, font sistem (tanpa unduhan font tambahan). Tersedia dalam mode terang dan gelap. Seperti mode gelap/terang, template hanya memengaruhi layar shell; papan game tetap memakai palet khasnya.
 - Arsitektur harus mendukung banyak template sejak awal (lihat `AGENTS.md`, bagian Gaya & template), walaupun hanya Ceria yang dibangun dulu.
 
 ### 4.2 Gelap/terang
@@ -357,7 +357,7 @@ Susunan kartu di Kartu Memori dan Urutan Angka harus diketahui oleh kedua klien 
 users/{uid}
   displayName: string
   photoURL: string
-  settings: { theme: "light" | "dark", template: "ceria", sound: boolean }
+  settings: { theme: "light" | "dark", template: "ceria" | "minimalis", sound: boolean }
   activeRoom: string | null          // kode room aktif, untuk masuk kembali
   clockProbe: timestamp              // cap waktu server untuk menyamakan jam perangkat (lihat 5.8)
   createdAt, updatedAt: timestamp
@@ -397,7 +397,7 @@ matches/{roomCode_roundNumber_gameId}
 ```
 
 **Pembatasan oleh Security Rules** (`firestore.rules`, diuji `npm run test:rules`):
-- `users/{uid}`: hanya pemilik; field dibatasi (`displayName` 1–50 karakter, `settings.theme` `light`/`dark`, `settings.template` `ceria`, `settings.sound` bool, `activeRoom` 4 karakter atau null, `clockProbe`, `createdAt` tidak berubah).
+- `users/{uid}`: hanya pemilik; field dibatasi (`displayName` 1–50 karakter, `settings.theme` `light`/`dark`, `settings.template` `ceria`/`minimalis`, `settings.sound` bool, `activeRoom` 4 karakter atau null, `clockProbe`, `createdAt` tidak berubah).
 - `rooms/{code}`: kode 4 huruf besar; dibuat berstatus `lobby` oleh host sendiri. Anggota room boleh mengubah isi room, tetapi tidak boleh memasukkan orang lain, host baru harus anggota, `code`/`createdAt` tetap, dan `roundCounter` tidak boleh turun. Pemain baru hanya boleh menambah dirinya sendiri saat `lobby`. Isi `round` dan `scores` tetap dipercaya dari anggota (tanpa server).
 - `rooms/{code}` (lanjutan): hanya field yang dipakai aplikasi (`code`, `hostUid`, `status`, `gameId`, `settings`, `players`, `playerOrder`, `round`, `roundCounter`, `scores`, `reactions`, `createdAt`, `updatedAt`); `status` hanya `lobby`/`playing`/`closed`; nama pemain 1–50 karakter; dibuat dengan `roundCounter` 0; `playerOrder` tidak boleh berisi uid ganda. Room hanya boleh dibaca per kode, daftar semua room tidak boleh diambil. Kode room `closed` boleh diambil ulang sebagai room bersih, tetapi `roundCounter` dilanjutkan agar ID catatan pertandingan tidak bentrok dengan room lama.
 - `rooms/{code}/secrets/{uid}`: hanya pemilik yang membaca dan menghapus; menulis hanya selama ia anggota room.
@@ -443,3 +443,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-12 | Tambah 6.5 (pemberitahuan kehadiran pemain) dan 6.6 (animasi pengungkapan hasil) atas permintaan pemilik, dikerjakan di awal Fase 3. |
 | 2026-12-12 | Bagian 7.2: statistik dibatasi 200 pertandingan terbaru. |
 | 2026-12-12 | Tambah `roundCounter` (room) dan `clockProbe` (users) serta penjelasan penyamaan jam server di 5.8. |
+| 2026-12-13 | Template Minimalis Modern dibuat (Fase 5): bagian 3 (Pengaturan), 4 (Tampilan), dan 10 (`settings.template`, aturan) diperbarui. |
