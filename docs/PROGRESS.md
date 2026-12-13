@@ -74,6 +74,11 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 Semua perbaikan dan fitur baru mulai 2026-12-13 dicatat di sini (keputusan pemilik). Notifikasi push dan pembersihan room lama otomatis (TTL Firestore hanya tersedia di paket Blaze berbayar) dibatalkan pemilik pada 2026-12-13.
 - Game 2–5 pemain (atas keputusan pemilik 2026-12-13: game **baru**, bukan mengubah game lama; ide berikutnya dicari pemilik lewat agent lain dengan `docs/prompt-ide-game.md`)
   - [x] (Claude) G1. Siapa Paling Mungkin (SPEC 8.11) + bank pernyataan awal + prompt ide game untuk agent lain
+  - Ide G2–G5 dari `docs/spesifikasi_7_ide_game_baru_meja_main_main.md`, keputusan pemilik 2026-12-13: tanpa Main sendiri dulu (mesin baru mendukung 1 bot); bank konten ditulis agent (≥30 entri). Sesi A = G2+G3 lalu deploy; sesi B = G4+G5 lalu deploy. Satu game = satu commit.
+  - [ ] G2. Lelang Bintang (tawaran dikunci rahasia; tawaran > sisa koin ditolak sebelum dikunci)
+  - [ ] G3. Tebak Urutan (bank tema baru di `src/data/questions/`)
+  - [ ] G4. Skala Rasa (pola penjawab; hasil kerja sama tampil "Cocok X dari 15" lewat `coopScore`)
+  - [ ] G5. Jejak Warna (bonus per garis 3 yang terbentuk: 4 sejajar = 2 bonus)
 - Game single player / 1 pemain (1P) (ditambahkan atas permintaan pemilik 2026-12-13; rencana tiga tahap disetujui pemilik, SPEC 3.10)
   - [x] (Claude) S1. Kerangka "Main sendiri" (tombol di Detail game, layar bermain tanpa room, rekor di profil `users.soloRecords`, bagian Rekor di Riwayat, aturan Firestore) + mode rekor Kartu Memori dan Urutan Angka
   - [x] (Claude) S2. Lawan komputer: Suit, Tic-Tac-Toe, Empat Sejajar
