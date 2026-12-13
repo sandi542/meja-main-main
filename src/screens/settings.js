@@ -1,6 +1,9 @@
 import { el, createTopbar } from "../app/dom.js";
 import { appState, applyShellAppearance, SHELL_TEMPLATES, safeTemplate } from "../app/state.js";
 import { logout, updateUserProfile, DEFAULT_USER_SETTINGS } from "../firebase/auth.js";
+import { withTimeout } from "../app/with-timeout.js";
+
+const SAVE_TIMEOUT_MS = 10000;
 
 export default function renderSettingsScreen(container, { navigate }) {
   const profile = appState.profile || {
@@ -86,10 +89,13 @@ export default function renderSettingsScreen(container, { navigate }) {
           saveBtn.textContent = "Menyimpan…";
 
           try {
-            await updateUserProfile(appState.user.uid, {
-              displayName: trimmedName,
-              settings: nextSettings
-            });
+            await withTimeout(
+              updateUserProfile(appState.user.uid, {
+                displayName: trimmedName,
+                settings: nextSettings
+              }),
+              SAVE_TIMEOUT_MS
+            );
             appState.profile = {
               ...profile,
               displayName: trimmedName,
@@ -99,7 +105,12 @@ export default function renderSettingsScreen(container, { navigate }) {
             showStatus("Pengaturan berhasil disimpan!", "success");
           } catch (err) {
             console.error("Gagal menyimpan pengaturan:", err);
-            showStatus("Gagal menyimpan pengaturan. Coba lagi sebentar.", "error");
+            showStatus(
+              err?.code === "timeout"
+                ? "Tidak tersambung ke server. Periksa koneksi, lalu muat ulang halaman atau keluar akun dan masuk lagi."
+                : "Gagal menyimpan pengaturan. Coba lagi sebentar.",
+              "error"
+            );
           } finally {
             saveBtn.disabled = false;
             saveBtn.textContent = "Simpan Pengaturan";
