@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M100 131 C94 125 84 126 78 132 C74 136 69 134 70 130 C71 139 84 141 100 135 C116 141 129 139 130 130 C131 134 126 136 122 132 C116 126 106 125 100 131 Z" fill="#5e3a24" stroke="var(--avatar-outline)" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="80" cy="115" r="15" fill="#ffffff" fill-opacity="0.25" stroke="var(--avatar-outline)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="120" cy="115" r="15" fill="#ffffff" fill-opacity="0.25" stroke="var(--avatar-outline)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M95 114Q100 110 105 114" fill="none" stroke="var(--avatar-outline)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <circle cx="77" cy="115" r="16" fill="#c8f0ff" fill-opacity="0.35" stroke="var(--avatar-outline)" stroke-width="5"/>
+  <circle cx="123" cy="115" r="16" fill="#c8f0ff" fill-opacity="0.35" stroke="var(--avatar-outline)" stroke-width="5"/>
+  <path d="M93 114 Q100 109 107 114" fill="none" stroke="var(--avatar-outline)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M56 113 L61 114 M139 114 L144 113" fill="none" stroke="var(--avatar-outline)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M68 109 L73 105 M114 109 L119 105" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M77 130 C64 121 59 114 59 107 C59 101 64 98 69 98 C73 98 75.5 100 77 103 C78.5 100 81 98 85 98 C90 98 95 101 95 107 C95 114 90 121 77 130 Z" fill="#ff7597" fill-opacity="0.4" stroke="#ff5d8f" stroke-width="7.5" stroke-linejoin="round"/>
+  <path d="M123 130 C110 121 105 114 105 107 C105 101 110 98 115 98 C119 98 121.5 100 123 103 C124.5 100 127 98 131 98 C136 98 141 101 141 107 C141 114 136 121 123 130 Z" fill="#ff7597" fill-opacity="0.4" stroke="#ff5d8f" stroke-width="7.5" stroke-linejoin="round"/>
+  <path d="M77 130 C64 121 59 114 59 107 C59 101 64 98 69 98 C73 98 75.5 100 77 103 C78.5 100 81 98 85 98 C90 98 95 101 95 107 C95 114 90 121 77 130 Z" fill="none" stroke="var(--avatar-outline)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M123 130 C110 121 105 114 105 107 C105 101 110 98 115 98 C119 98 121.5 100 123 103 C124.5 100 127 98 131 98 C136 98 141 101 141 107 C141 114 136 121 123 130 Z" fill="none" stroke="var(--avatar-outline)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M94 111 L106 111" fill="none" stroke="var(--avatar-outline)" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

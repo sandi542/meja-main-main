@@ -1,55 +1,76 @@
 {
-  "base": {
-    "file": "base/mochi.svg"
-  },
   "colors": [
     {
       "id": "stroberi",
       "label": "Stroberi",
       "base": "#ffb3c7",
-      "shade": "#f28aa6"
+      "shade": "#f288a6"
     },
     {
-      "id": "jeruk",
-      "label": "Jeruk",
-      "base": "#ffc078",
-      "shade": "#f59f4c"
+      "id": "matcha",
+      "label": "Matcha",
+      "base": "#b7e4a8",
+      "shade": "#8fcb7d"
     },
     {
-      "id": "lemon",
-      "label": "Lemon",
-      "base": "#ffe066",
-      "shade": "#f2c53d"
+      "id": "mangga",
+      "label": "Mangga",
+      "base": "#ffd97d",
+      "shade": "#f4bc49"
     },
     {
-      "id": "melon",
-      "label": "Melon",
-      "base": "#b2f2bb",
-      "shade": "#80d68f"
-    },
-    {
-      "id": "mint",
-      "label": "Mint",
-      "base": "#96f2d7",
-      "shade": "#5fd3b4"
+      "id": "taro",
+      "label": "Taro",
+      "base": "#cfb8ff",
+      "shade": "#ad8ef2"
     },
     {
       "id": "langit",
       "label": "Langit",
-      "base": "#a5d8ff",
-      "shade": "#74b9f0"
+      "base": "#9ad9ff",
+      "shade": "#6bbef2"
     },
     {
-      "id": "lavender",
-      "label": "Lavender",
-      "base": "#d0bfff",
-      "shade": "#a98ff0"
+      "id": "jeruk",
+      "label": "Jeruk",
+      "base": "#ffb884",
+      "shade": "#f09254"
+    },
+    {
+      "id": "susu",
+      "label": "Susu",
+      "base": "#fff5e4",
+      "shade": "#ead8be"
+    },
+    {
+      "id": "mint",
+      "label": "Mint",
+      "base": "#95ebd9",
+      "shade": "#65d4be"
+    },
+    {
+      "id": "cokelat",
+      "label": "Cokelat susu",
+      "base": "#d4a373",
+      "shade": "#b5804f"
+    },
+    {
+      "id": "persik",
+      "label": "Persik",
+      "base": "#ffc4a3",
+      "shade": "#f29c72"
+    },
+    {
+      "id": "lemon",
+      "label": "Lemon",
+      "base": "#f4f186",
+      "shade": "#dcd653"
     },
     {
       "id": "awan",
       "label": "Awan",
-      "base": "#f1f3f5",
-      "shade": "#cdd3da"
+      "base": "#dce4f2",
+      "shade": "#b8c6de"
     }
   ],
   "faces": [
@@ -84,6 +105,24 @@
       "selectable": true
     },
     {
+      "id": "kaget",
+      "label": "Kaget lucu",
+      "file": "faces/kaget.svg",
+      "selectable": true
+    },
+    {
+      "id": "berbinar",
+      "label": "Berbinar",
+      "file": "faces/berbinar.svg",
+      "selectable": true
+    },
+    {
+      "id": "ngantuk",
+      "label": "Mengantuk",
+      "file": "faces/ngantuk.svg",
+      "selectable": true
+    },
+    {
       "id": "menang",
       "label": "Menang",
       "file": "faces/menang.svg",
@@ -112,6 +151,56 @@
       "id": "topi-pesta",
       "label": "Topi pesta",
       "file": "hat/topi-pesta.svg"
+    },
+    {
+      "id": "baret",
+      "label": "Baret",
+      "file": "hat/baret.svg"
+    },
+    {
+      "id": "topi-bambu",
+      "label": "Caping",
+      "file": "hat/topi-bambu.svg"
+    },
+    {
+      "id": "bando-kelinci",
+      "label": "Bando kelinci",
+      "file": "hat/bando-kelinci.svg"
+    },
+    {
+      "id": "blangkon",
+      "label": "Blangkon",
+      "file": "hat/blangkon.svg"
+    },
+    {
+      "id": "peci",
+      "label": "Peci hitam",
+      "file": "hat/peci.svg"
+    },
+    {
+      "id": "ceri",
+      "label": "Ceri manis",
+      "file": "hat/ceri.svg"
+    },
+    {
+      "id": "tunas-daun",
+      "label": "Tunas daun",
+      "file": "hat/tunas-daun.svg"
+    },
+    {
+      "id": "topi-koki",
+      "label": "Topi koki",
+      "file": "hat/topi-koki.svg"
+    },
+    {
+      "id": "topi-bucket",
+      "label": "Topi bucket",
+      "file": "hat/topi-bucket.svg"
+    },
+    {
+      "id": "bando-kucing",
+      "label": "Telinga kucing",
+      "file": "hat/bando-kucing.svg"
     }
   ],
   "eyes": [
@@ -124,6 +213,31 @@
       "id": "hitam-keren",
       "label": "Kacamata hitam",
       "file": "eyes/hitam-keren.svg"
+    },
+    {
+      "id": "bintang",
+      "label": "Kacamata bintang",
+      "file": "eyes/bintang.svg"
+    },
+    {
+      "id": "kotak",
+      "label": "Kacamata kotak",
+      "file": "eyes/kotak.svg"
+    },
+    {
+      "id": "hati",
+      "label": "Kacamata hati",
+      "file": "eyes/hati.svg"
+    },
+    {
+      "id": "pixel",
+      "label": "Kacamata pixel",
+      "file": "eyes/pixel.svg"
+    },
+    {
+      "id": "monokel",
+      "label": "Monokel",
+      "file": "eyes/monokel.svg"
     }
   ],
   "neck": [
@@ -134,8 +248,33 @@
     },
     {
       "id": "dasi-kupu",
-      "label": "Dasi kupu-kupu",
+      "label": "Dasi kupu",
       "file": "neck/dasi-kupu.svg"
+    },
+    {
+      "id": "kalung-bunga",
+      "label": "Kalung melati",
+      "file": "neck/kalung-bunga.svg"
+    },
+    {
+      "id": "syal-batik",
+      "label": "Syal batik",
+      "file": "neck/syal-batik.svg"
+    },
+    {
+      "id": "kerah-pelaut",
+      "label": "Kerah pelaut",
+      "file": "neck/kerah-pelaut.svg"
+    },
+    {
+      "id": "medali",
+      "label": "Medali juara",
+      "file": "neck/medali.svg"
+    },
+    {
+      "id": "headphone-leher",
+      "label": "Headphone",
+      "file": "neck/headphone-leher.svg"
     }
   ],
   "cheek": [
@@ -148,6 +287,31 @@
       "id": "bintik",
       "label": "Bintik",
       "file": "cheek/bintik.svg"
+    },
+    {
+      "id": "plester-hati",
+      "label": "Plester hati",
+      "file": "cheek/plester-hati.svg"
+    },
+    {
+      "id": "stiker-bintang",
+      "label": "Stiker bintang",
+      "file": "cheek/stiker-bintang.svg"
+    },
+    {
+      "id": "kumis",
+      "label": "Kumis lucu",
+      "file": "cheek/kumis.svg"
+    },
+    {
+      "id": "kumis-kucing",
+      "label": "Kumis kucing",
+      "file": "cheek/kumis-kucing.svg"
+    },
+    {
+      "id": "cat-warna",
+      "label": "Cat warna",
+      "file": "cheek/cat-warna.svg"
     }
   ],
   "back": [
@@ -160,6 +324,31 @@
       "id": "sayap-kecil",
       "label": "Sayap kecil",
       "file": "back/sayap-kecil.svg"
+    },
+    {
+      "id": "ransel",
+      "label": "Ransel",
+      "file": "back/ransel.svg"
+    },
+    {
+      "id": "sayap-kupu",
+      "label": "Sayap kupu-kupu",
+      "file": "back/sayap-kupu.svg"
+    },
+    {
+      "id": "cangkang-kepik",
+      "label": "Cangkang kepik",
+      "file": "back/cangkang-kepik.svg"
+    },
+    {
+      "id": "pelampung",
+      "label": "Pelampung donat",
+      "file": "back/pelampung.svg"
+    },
+    {
+      "id": "pita-besar",
+      "label": "Pita punggung",
+      "file": "back/pita-besar.svg"
     }
   ],
   "props": [
@@ -177,6 +366,24 @@
       "id": "bintang",
       "label": "Bintang",
       "file": "props/bintang.svg"
+    },
+    {
+      "id": "tanda-tanya",
+      "label": "Tanda tanya",
+      "file": "props/tanda-tanya.svg"
+    },
+    {
+      "id": "lampu-ide",
+      "label": "Lampu ide",
+      "file": "props/lampu-ide.svg"
+    },
+    {
+      "id": "balon",
+      "label": "Balon pesta",
+      "file": "props/balon.svg"
     }
-  ]
+  ],
+  "base": {
+    "file": "base/mochi.svg"
+  }
 }

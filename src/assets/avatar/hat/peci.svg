@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M62 76 L67 45 C68 41 132 41 133 45 L138 76 Q100 83 62 76 Z" fill="#3a3356" stroke="var(--avatar-outline)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M65 69 Q100 75 135 69 L138 76 Q100 83 62 76 Z" fill="#2c2740"/>
+  <path d="M74 51 L106 51" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round"/>
+</svg>

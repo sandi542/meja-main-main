@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <path d="M71 114 L89 114" fill="none" stroke="var(--avatar-outline)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M73 115 C73 122 87 122 87 115 Z" fill="var(--avatar-outline)"/>
+  <circle cx="77.5" cy="117.5" r="1.8" fill="#ffffff"/>
+  <path d="M111 114 L129 114" fill="none" stroke="var(--avatar-outline)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M113 115 C113 122 127 122 127 115 Z" fill="var(--avatar-outline)"/>
+  <circle cx="117.5" cy="117.5" r="1.8" fill="#ffffff"/>
+  <ellipse cx="100" cy="138" rx="4.5" ry="5.5" fill="#ff7597" stroke="var(--avatar-outline)" stroke-width="4"/>
+</svg>
