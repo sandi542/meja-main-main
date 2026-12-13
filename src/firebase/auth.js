@@ -43,7 +43,9 @@ export async function ensureUserProfile(user) {
         ...DEFAULT_USER_SETTINGS,
         ...(data.settings || {})
       },
-      activeRoom: data.activeRoom || null
+      activeRoom: data.activeRoom || null,
+      // Mentah dari Firestore; dirapikan normalizeAvatar() saat dipakai (null = avatar bawaan).
+      avatar: data.avatar || null
     };
   }
 
@@ -63,7 +65,8 @@ export async function ensureUserProfile(user) {
     displayName: profile.displayName,
     photoURL: profile.photoURL,
     settings: { ...DEFAULT_USER_SETTINGS },
-    activeRoom: null
+    activeRoom: null,
+    avatar: null
   };
 }
 

@@ -33,10 +33,25 @@ service cloud.firestore {
         && int(matchId.split('_')[1]) <= get(/databases/$(database)/documents/rooms/$(data.roomCode)).data.roundCounter;
     }
 
+    // Satu nilai avatar: id pendek dari parts.json atau null (aksesoris kosong).
+    function isAvatarValue(a, k) {
+      return !(k in a) || a[k] == null || (a[k] is string && a[k].matches('^[a-z0-9-]{1,30}$'));
+    }
+
+    // Avatar (SPEC 4.4): hanya field yang dikenal, nilainya id pendek atau null.
+    function isValidAvatar(a) {
+      return a is map
+        && a.keys().hasOnly(['color', 'face', 'hat', 'eyes', 'neck', 'cheek', 'back'])
+        && isAvatarValue(a, 'color') && isAvatarValue(a, 'face') && isAvatarValue(a, 'hat')
+        && isAvatarValue(a, 'eyes') && isAvatarValue(a, 'neck') && isAvatarValue(a, 'cheek')
+        && isAvatarValue(a, 'back');
+    }
+
     // Bentuk dokumen profil yang sah: field dibatasi, panjang dan nilai dicek.
     function isValidUser(d) {
-      return d.keys().hasOnly(['displayName', 'photoURL', 'settings', 'activeRoom',
+      return d.keys().hasOnly(['displayName', 'photoURL', 'settings', 'activeRoom', 'avatar',
                                'clockProbe', 'createdAt', 'updatedAt'])
+        && (!('avatar' in d) || d.avatar == null || isValidAvatar(d.avatar))
         && (!('displayName' in d) || (d.displayName is string && d.displayName.size() >= 1
                                       && d.displayName.size() <= 50))
         && (!('photoURL' in d) || (d.photoURL is string && d.photoURL.size() <= 1000))
@@ -69,10 +84,11 @@ service cloud.firestore {
         && d.status in ['lobby', 'playing', 'closed'];
     }
 
-    // Nama pemain di room: teks 1–50 karakter (sama dengan batas profil).
+    // Data pemain baru di room: nama 1–50 karakter (sama dengan batas profil) dan avatar sah.
     function hasValidPlayerName(d, uid) {
       return d.players[uid].name is string
-        && d.players[uid].name.size() >= 1 && d.players[uid].name.size() <= 50;
+        && d.players[uid].name.size() >= 1 && d.players[uid].name.size() <= 50
+        && (!('avatar' in d.players[uid]) || isValidAvatar(d.players[uid].avatar));
     }
 
     function isRoomMember(code) {

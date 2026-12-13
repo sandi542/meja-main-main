@@ -94,6 +94,7 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
           const code = await createRoom({
             uid: appState.user.uid,
             displayName: appState.profile?.displayName || appState.user.displayName || "Pemain",
+            avatar: appState.profile?.avatar,
             gameId: game.id,
             settings: { ...selectedSettings }
           });

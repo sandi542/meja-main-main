@@ -9,6 +9,7 @@ import {
 import { db } from "./init.js";
 import { updateUserProfile } from "./auth.js";
 import { PLAYER_COLORS } from "../app/colors.js";
+import { normalizeAvatar } from "../app/avatar.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const MAX_ROOM_PLAYERS = 5;
@@ -44,7 +45,7 @@ function pickAvailableColor(players = {}) {
   return PLAYER_COLORS.find((c) => !used.has(c)) || PLAYER_COLORS[0];
 }
 
-export async function createRoom({ uid, displayName, gameId, settings }) {
+export async function createRoom({ uid, displayName, avatar, gameId, settings }) {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const code = generateRoomCode();
     const ref = doc(db, "rooms", code);
@@ -71,6 +72,7 @@ export async function createRoom({ uid, displayName, gameId, settings }) {
             [uid]: {
               name: displayName || "Pemain",
               color: PLAYER_COLORS[0],
+              avatar: normalizeAvatar(avatar, uid),
               order: 0,
               joinedAt: now,
               lastSeen: now
@@ -101,7 +103,7 @@ export async function createRoom({ uid, displayName, gameId, settings }) {
   throw new Error("Gagal membuat kode room unik. Silakan coba lagi.");
 }
 
-export async function joinRoom({ code, uid, displayName }) {
+export async function joinRoom({ code, uid, displayName, avatar }) {
   const normalized = String(code || "").trim().toUpperCase();
   if (!/^[A-Z]{4}$/.test(normalized)) {
     throw new Error("Kode room harus 4 huruf.");
@@ -128,6 +130,7 @@ export async function joinRoom({ code, uid, displayName }) {
       players[uid] = {
         ...players[uid],
         name: displayName || players[uid]?.name || "Pemain",
+        avatar: normalizeAvatar(avatar, uid),
         lastSeen: now
       };
       tx.update(ref, { players, updatedAt: now });
@@ -146,6 +149,7 @@ export async function joinRoom({ code, uid, displayName }) {
     players[uid] = {
       name: displayName || "Pemain",
       color: pickAvailableColor(players),
+      avatar: normalizeAvatar(avatar, uid),
       order: order.length - 1,
       joinedAt: now,
       lastSeen: now

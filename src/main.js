@@ -143,7 +143,8 @@ if (appContainer) {
           displayName: user.displayName || "Pemain",
           photoURL: user.photoURL || "",
           settings: { theme: "light", template: "ceria", sound: true },
-          activeRoom: null
+          activeRoom: null,
+          avatar: null
         };
       }
     } else {

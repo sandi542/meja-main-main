@@ -73,6 +73,18 @@ console.log("OK: u1 memilih template Minimalis");
 await expectDenied("profil: template tak dikenal", () =>
   updateDoc(doc(c1.db, "users", u1), { settings: { template: "neon" } })
 );
+const goodAvatar = { color: "langit", face: "kedip", hat: "mahkota", eyes: null, neck: null, cheek: null, back: null };
+await updateDoc(doc(c1.db, "users", u1), { avatar: goodAvatar });
+console.log("OK: u1 menyimpan avatar");
+await expectDenied("profil: avatar dengan field asing", () =>
+  updateDoc(doc(c1.db, "users", u1), { avatar: { ...goodAvatar, sepatu: "merah" } })
+);
+await expectDenied("profil: avatar dengan id terlalu panjang", () =>
+  updateDoc(doc(c1.db, "users", u1), { avatar: { ...goodAvatar, hat: "x".repeat(31) } })
+);
+await expectDenied("profil: avatar dengan id berisi karakter aneh", () =>
+  updateDoc(doc(c1.db, "users", u1), { avatar: { ...goodAvatar, color: "<script>" } })
+);
 await expectDenied("profil: field asing", () => updateDoc(doc(c1.db, "users", u1), { admin: true }));
 await expectDenied("profil: activeRoom bukan 4 karakter", () =>
   updateDoc(doc(c1.db, "users", u1), { activeRoom: "x".repeat(200) })
@@ -117,8 +129,14 @@ await expectDenied("room: dibuat dengan nama pemain terlalu panjang", () =>
 await expectDenied("room: mengambil daftar semua room", () => getDocs(collection(c3.db, "rooms")));
 await updateDoc(doc(c1.db, "rooms", code), { roundCounter: 5 });
 
+await expectDenied("room: bergabung dengan avatar tidak sah", () =>
+  updateDoc(doc(c2.db, "rooms", code), {
+    [`players.${u2}`]: { name: "Pemain 2", avatar: { color: "x".repeat(40) } },
+    playerOrder: [u1, u2]
+  })
+);
 await updateDoc(doc(c2.db, "rooms", code), {
-  [`players.${u2}`]: { name: "Pemain 2" },
+  [`players.${u2}`]: { name: "Pemain 2", avatar: goodAvatar },
   playerOrder: [u1, u2]
 });
 console.log("OK: u2 bergabung ke room TEST saat lobby");
@@ -260,6 +278,8 @@ await expectDenied("room: dibuat langsung berstatus playing", () =>
 );
 await updateDoc(doc(c2.db, "rooms", code), { [`players.${u2}.lastSeen`]: serverTimestamp(), updatedAt: serverTimestamp() });
 console.log("OK: anggota mengirim detak");
+await updateDoc(doc(c2.db, "rooms", code), { [`players.${u2}.avatar`]: { ...goodAvatar, hat: null }, updatedAt: serverTimestamp() });
+console.log("OK: anggota memperbarui avatar dirinya di room");
 await updateDoc(doc(c1.db, "rooms", code), { roundCounter: 6, status: "playing", round: { number: 6 } });
 console.log("OK: anggota memulai ronde");
 await expectDenied("room: u3 bergabung saat permainan berlangsung", () =>

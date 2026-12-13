@@ -52,7 +52,8 @@ export default function renderJoinScreen(container, { params, navigate }) {
       const joinedCode = await joinRoom({
         code,
         uid: appState.user.uid,
-        displayName: appState.profile?.displayName || appState.user.displayName || "Pemain"
+        displayName: appState.profile?.displayName || appState.user.displayName || "Pemain",
+        avatar: appState.profile?.avatar
       });
       if (appState.profile) appState.profile.activeRoom = joinedCode;
       // Bersihkan query ?room= dari address bar agar tidak berulang
