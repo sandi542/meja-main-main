@@ -225,7 +225,7 @@ Daftar awal (tersimpan di `src/data/quick-messages.json`, bisa ditambah):
 - Saat giliran berpindah ke pemain, muncul **pop-up "Giliranmu!"** yang mencolok di tengah layar dengan animasi singkat.
 - Pop-up hilang otomatis setelah 2,5 detik atau saat disentuh.
 - Bersamaan dengan itu: judul tab berubah menjadi "● Giliranmu! — Meja Main Main", suara pendek diputar jika diizinkan di Pengaturan, dan HP bergetar sebentar jika perangkat mendukung.
-- Notifikasi push (saat aplikasi tertutup) **tidak** termasuk rilis awal.
+- Notifikasi push (saat aplikasi tertutup) **tidak** dibuat (dibatalkan pemilik, 2026-12-13).
 
 ### 6.5 Pemberitahuan kehadiran pemain
 Berlaku di semua game. Saat keadaan pemain lain di room berubah, semua pemain yang tersisa melihat **pemberitahuan singkat** (toast) di bagian atas layar selama sekitar 4 detik, bisa disentuh untuk ditutup, tidak menutupi papan permainan, dan dibacakan pembaca layar (`aria-live`):
@@ -469,7 +469,8 @@ Urutan fase. Detail tugas dan statusnya ada di `docs/PROGRESS.md`.
 3. **Fase 2 — Riwayat:** pencatatan `matches` dan Laman Riwayat.
 4. **Fase 3 — Game baru**, dengan urutan: Tebak Angka → Kartu Memori → Urutan Angka → Hangman Duel → Would You Rather → Seberapa Kenal Aku → Tebak Kapal.
 5. **Fase 4 — Rilis:** Security Rules final, uji dengan preview channel bersama teman, deploy ke Firebase Hosting.
-6. **Fase 5 — Lanjutan:** template Minimalis Modern (selesai), lalu **sistem avatar dan Beranda karakter** (prioritas utama), game untuk 2–5 pemain (prioritas sedang-rendah), pembersihan room lama otomatis (jika TTL Firestore tersedia gratis). Notifikasi push saat aplikasi tertutup tidak bisa dibuat tanpa server, sehingga ditunda tanpa jadwal.
+6. **Fase 5 — Lanjutan (selesai):** template Minimalis Modern, sistem avatar dan Beranda karakter, login Email + kata sandi, ilustrasi Mochi di laman Login.
+7. **Fase 6 — Pengembangan:** semua perbaikan dan fitur baru berikutnya, antara lain game untuk 2–5 pemain (prioritas sedang-rendah) dan pembersihan room lama otomatis (jika TTL Firestore tersedia gratis). Notifikasi push dibatalkan.
 
 ---
 

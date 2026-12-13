@@ -55,7 +55,7 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 - [x] (Claude) Preview channel untuk uji coba bersama teman
 - [x] (Claude) Deploy ke Firebase Hosting (atas perintah pemilik)
 
-## Fase 5 — Nanti
+## Fase 5 — Lanjutan (selesai)
 - [x] (Claude) Template Minimalis Modern
 - Sistem avatar dan Beranda karakter (prioritas utama Fase 5; SPEC 3.2–3.4, 4.4, 6.7, 10; kontrak gambar di `docs/avatar-design-brief.md`)
   - [x] (Claude) A1. Perbarui SPEC dan tulis brief desain karakter
@@ -69,9 +69,11 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
   - [x] (Claude) A8. Pasang dan tinjau gambar dari agent desain, uji di browser, deploy (aturan dulu, baru Hosting; atas perintah pemilik)
 - [x] (Claude) Login Email + kata sandi (Masuk, Daftar, Lupa kata sandi) di samping Google — atas permintaan pemilik 2026-12-13
 - [x] (Antigravity) Ilustrasi animasi dua karakter Mochi (pasangan LDR) di laman Login — atas permintaan pemilik 2026-12-13
+
+## Fase 6 — Pengembangan
+Semua perbaikan dan fitur baru mulai 2026-12-13 dicatat di sini (keputusan pemilik). Notifikasi push dibatalkan pemilik pada 2026-12-13.
 - [ ] Game 2–5 pemain (prioritas sedang-rendah, atas keputusan pemilik 2026-12-13)
 - [ ] Pembersihan room lama otomatis (cek dulu apakah TTL Firestore tersedia gratis)
-- [ ] Notifikasi push (tidak bisa di paket Spark tanpa server; kemungkinan dicoret)
 
 ## Masalah terbuka
 Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ada file tes, keluar kode 0 berkat `passWithNoTests`), `npm run build` berhasil. Tidak ada file rahasia di Git (`firestore-debug.log` dan `dist/` ada di disk tetapi diabaikan `.gitignore`; `apiKey` di `src/firebase/config.js` memang publik dan diizinkan). Temuan:
