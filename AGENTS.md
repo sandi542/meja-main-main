@@ -174,7 +174,10 @@ Konten ini harus bisa ditambah **tanpa mengubah kode**:
 - Soal Would You Rather: tambahkan entri di `src/data/questions/would-you-rather.json`:
   `{ "id": "w031", "a": "Bisa terbang", "b": "Bisa menghilang" }`
 
-ID harus unik. Jika pemilik proyek meminta menambah stiker atau soal, cukup lakukan langkah di atas.
+- Aksesoris, ekspresi, dan warna avatar: taruh SVG di `src/assets/avatar/<bagian>/<id>.svg` sesuai kontrak di `docs/avatar-design-brief.md`, lalu tambahkan entri di `src/data/avatar/parts.json`:
+  `{ "id": "topi-koki", "label": "Topi koki", "file": "hat/topi-koki.svg" }`
+
+ID harus unik. Jika pemilik proyek meminta menambah stiker, soal, atau aksesoris avatar, cukup lakukan langkah di atas. Menambah **bagian** avatar baru (misalnya sepatu) atau **adegan animasi hasil** baru memang perlu kode: satu adegan = satu berkas yang didaftarkan di registry adegan (SPEC 6.7).
 
 ## Gaya dan template
 

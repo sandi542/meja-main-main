@@ -252,6 +252,7 @@ Setelah animasi pengungkapan hasil (6.6) selesai atau dilewati, kotak hasil mena
 - **Seri:** kedua avatar tos (lengan bertemu di tengah) dengan ekspresi `seri`.
 - **Kerja sama (coop):** semua avatar menari bersama; makin tinggi kecocokan makin meriah.
 - Variasi dipilih dari nomor ronde, sehingga semua pemain melihat adegan yang sama.
+- Setiap adegan adalah satu modul terpisah yang didaftarkan di satu daftar (seperti registry game). Menambah adegan baru cukup menambah satu berkas dan satu baris pendaftaran; adegan baru otomatis ikut dalam pilihan variasi sesuai jenis hasilnya (menang, seri, coop).
 - Durasi sekitar 2–3 detik lalu berhenti di pose akhir. Tidak menahan tombol **Main lagi** dan tidak mengubah data room. Pemain dengan `prefers-reduced-motion` langsung melihat pose akhir tanpa gerakan.
 - Untuk game 2–5 pemain nanti: pemenang di tengah, pemain lain bertepuk tangan di sekelilingnya.
 
