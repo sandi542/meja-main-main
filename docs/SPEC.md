@@ -48,6 +48,7 @@ Login ──► Beranda karakter ──► Pilih game ──► Detail game ─�
 ```
 
 ### 3.1 Login
+- Ilustrasi ringkas dua karakter Mochi (pria dan wanita) yang saling melambai dengan animasi sinyal hati di tengah (nuansa pasangan LDR), memakai komponen avatar yang sudah ada dan menghormati `prefers-reduced-motion`.
 - Tombol utama: **Masuk dengan Google**.
 - Di bawahnya, pemisah "atau" lalu formulir email dengan tiga mode yang bisa ditukar lewat tautan:
   - **Masuk:** email dan kata sandi. Tautan "Lupa kata sandi?" dan "Belum punya akun? Daftar".

@@ -1,4 +1,211 @@
-/* Layar Login: pemisah "atau", formulir email, dan tautan pindah mode. Hanya token. */
+/* Layar Login: panggung animasi Mochi LDR, pemisah "atau", formulir email. Hanya token. */
+.login-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 12px 8px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--shell-border-soft);
+  background: var(--shell-surface-muted);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--transition-fast);
+}
+
+.login-hero:hover {
+  border-color: var(--shell-border);
+}
+
+.login-hero__mochi {
+  --avatar-size: 92px;
+}
+
+.login-hero__mochi--right > svg {
+  animation-delay: -1.4s;
+}
+
+/* Lambaian tangan saling menyapa: Mochi kiri melambai kanan, Mochi kanan melambai kiri. */
+.login-hero__mochi--left .avatar-arm-right {
+  animation: login-wave-right 2.4s ease-in-out infinite;
+}
+
+.login-hero__mochi--right .avatar-arm-left {
+  animation: login-wave-left 2.4s ease-in-out infinite;
+  animation-delay: -0.6s;
+}
+
+/* Jembatan sinyal LDR + hati melayang di antara dua Mochi. */
+.login-hero__bridge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  max-width: 96px;
+  min-width: 48px;
+  height: 76px;
+}
+
+.login-hero__line {
+  width: 100%;
+  border-top: 2.5px dashed var(--shell-border-soft);
+}
+
+.login-hero__heart {
+  position: absolute;
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  line-height: 1;
+  user-select: none;
+}
+
+.login-hero__heart--main {
+  animation: login-heart-pulse 1.8s ease-in-out infinite;
+}
+
+.login-hero__heart--float {
+  font-size: 0.9rem;
+  opacity: 0;
+  animation: login-heart-float 2.8s ease-in-out infinite;
+}
+
+/* Reaksi gembira saat panggung Mochi diklik/disentuh. */
+.login-hero--cheer .login-hero__mochi {
+  animation: login-hop 420ms ease-in-out 2;
+}
+
+.login-hero--cheer .login-hero__heart--main {
+  animation: login-heart-pop 420ms ease-out 2;
+}
+
+.login-title {
+  text-align: center;
+}
+
+.login-subtitle {
+  text-align: center;
+}
+
+@keyframes login-wave-right {
+  0%,
+  100% {
+    transform: rotate(-55deg);
+  }
+  25% {
+    transform: rotate(-88deg);
+  }
+  50% {
+    transform: rotate(-58deg);
+  }
+  75% {
+    transform: rotate(-84deg);
+  }
+}
+
+@keyframes login-wave-left {
+  0%,
+  100% {
+    transform: rotate(55deg);
+  }
+  25% {
+    transform: rotate(88deg);
+  }
+  50% {
+    transform: rotate(58deg);
+  }
+  75% {
+    transform: rotate(84deg);
+  }
+}
+
+@keyframes login-heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.24);
+  }
+}
+
+@keyframes login-heart-float {
+  0% {
+    opacity: 0;
+    transform: translate(-18px, 6px) scale(0.75);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -22px) scale(1.05);
+  }
+}
+
+@keyframes login-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes login-heart-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.55);
+  }
+}
+
+@media (max-width: 420px) {
+  .login-hero {
+    padding: 10px 8px 6px;
+  }
+
+  .login-hero__mochi {
+    width: 76px;
+    height: 76px;
+  }
+
+  .login-hero__bridge {
+    height: 64px;
+    min-width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-hero__mochi--left .avatar-arm-right {
+    animation: none;
+    transform: rotate(-68deg);
+  }
+
+  .login-hero__mochi--right .avatar-arm-left {
+    animation: none;
+    transform: rotate(68deg);
+  }
+
+  .login-hero__heart--main,
+  .login-hero__heart--float,
+  .login-hero--cheer .login-hero__mochi,
+  .login-hero--cheer .login-hero__heart--main {
+    animation: none;
+  }
+
+  .login-hero__heart--float {
+    display: none;
+  }
+}
+
 .login-divider {
   display: flex;
   align-items: center;
