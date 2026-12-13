@@ -301,3 +301,14 @@
     outline-offset: 3px;
   }
 }
+
+.lobby-seat__friend {
+  font-size: 0.75rem;
+  color: var(--shell-text-muted);
+}
+
+.lobby-seat__add {
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}

@@ -4,6 +4,9 @@ import { MAX_ROOM_PLAYERS } from "../firebase/rooms.js";
 import { startRound } from "../firebase/rounds.js";
 import { getGameById, getCapacityLabel } from "../games/index.js";
 import { formatSettingOption } from "./game-detail.js";
+import { pairId, friendStatus } from "../app/friends.js";
+
+const FRIEND_LABELS = { sent: "⏳ Diminta", friend: "🤝 Teman" };
 
 function buildInviteLink(code) {
   const url = new URL(window.location.href);
@@ -17,7 +20,7 @@ function capacityText(game) {
 }
 
 // Satu kursi di panggung lobby: avatar (tekan untuk mencolek), nama, tanda siap, dan usulan game.
-function buildSeat({ uid, player, me, hostUid, onPoke }) {
+function buildSeat({ uid, player, me, hostUid, onPoke, friendship, onAddFriend }) {
   const suggested = getGameById(player.suggest);
   const avatar = createPlayerAvatar({ player, uid, size: 64 });
   const name = player.name || "Pemain";
@@ -53,8 +56,20 @@ function buildSeat({ uid, player, me, hostUid, onPoke }) {
       uid === me ? el("span", { className: "badge", text: "Kamu" }) : null,
       uid === hostUid ? el("span", { className: "badge badge--accent", text: "Host" }) : null
     ),
-    el("span", { className: "lobby-seat__ready", text: player.ready ? "✅ Siap" : "⏳ Belum siap" })
+    el("span", { className: "lobby-seat__ready", text: player.ready ? "✅ Siap" : "⏳ Belum siap" }),
+    uid === me ? null : buildFriendTag(friendStatus(friendship, me), () => onAddFriend(uid, player))
   );
+}
+
+// Tambah teman dari room: tombol untuk yang belum berteman, label untuk sisanya.
+function buildFriendTag(status, onAdd) {
+  if (FRIEND_LABELS[status]) return el("span", { className: "lobby-seat__friend", text: FRIEND_LABELS[status] });
+  return el("button", {
+    className: "btn btn-ghost lobby-seat__add",
+    type: "button",
+    text: status === "received" ? "➕ Terima" : "➕ Teman",
+    on: { click: onAdd }
+  });
 }
 
 function buildSettings(game, settings, onChange) {
@@ -103,7 +118,7 @@ function buildSuggestions({ order, players, game, onPickGame }) {
 }
 
 // Ruang tunggu (lobi): kode room, panggung avatar, pilihan game, siap, dan tombol mulai.
-export function buildLobby({ room, code, me, actions }) {
+export function buildLobby({ room, code, me, actions, friendships = [] }) {
   let copyFeedbackTimer = null;
 
   const game = getGameById(room.gameId);
@@ -133,6 +148,7 @@ export function buildLobby({ room, code, me, actions }) {
     try {
       await task();
     } catch (err) {
+      console.error(failMessage, err);
       feedback.textContent = err?.message || failMessage;
     }
   }
@@ -142,7 +158,15 @@ export function buildLobby({ room, code, me, actions }) {
     const uid = order[i];
     seats.push(
       uid && players[uid]
-        ? buildSeat({ uid, player: players[uid], me, hostUid: room.hostUid, onPoke: actions.poke })
+        ? buildSeat({
+            uid,
+            player: players[uid],
+            me,
+            hostUid: room.hostUid,
+            onPoke: actions.poke,
+            friendship: friendships.find((f) => f.id === pairId(me, uid)),
+            onAddFriend: (uid, player) => run(() => actions.addFriend(uid, player), "Gagal menambah teman.")
+          })
         : el("li", { className: "lobby-seat lobby-seat--empty" }, el("span", { className: "muted", text: "Menunggu…" }))
     );
   }
@@ -236,6 +260,12 @@ export function buildLobby({ room, code, me, actions }) {
           type: "button",
           text: "Salin Link",
           on: { click: () => copyText(buildInviteLink(code), "Link undangan") }
+        }),
+        el("button", {
+          className: "btn btn-accent",
+          type: "button",
+          text: "📨 Undang teman",
+          on: { click: () => run(actions.inviteFriend, "Gagal mengundang teman.") }
         })
       ),
       feedback

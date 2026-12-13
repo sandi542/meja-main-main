@@ -146,3 +146,55 @@ export function showGamePickerDialog({ games, currentGameId, playerCount, getCap
     document.body.appendChild(backdrop);
   });
 }
+
+// Dialog daftar pilihan sederhana: items = [{ value, icon, label, hint }]. Hasil: value atau null.
+export function showChoiceDialog({ title, items, emptyText = "Tidak ada pilihan." }) {
+  return new Promise((resolve) => {
+    function close(value) {
+      backdrop.remove();
+      document.removeEventListener("keydown", onKeyDown);
+      resolve(value);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") close(null);
+    }
+
+    const list = items.length
+      ? items.map((item) =>
+          el(
+            "button",
+            { className: "game-picker-item", type: "button", on: { click: () => close(item.value) } },
+            el("span", { className: "game-picker-item__icon", text: item.icon || "" }),
+            el(
+              "span",
+              { className: "game-picker-item__meta" },
+              el("strong", { text: item.label }),
+              el("span", { className: "field-hint", text: item.hint || "" })
+            )
+          )
+        )
+      : [el("p", { className: "muted", text: emptyText })];
+
+    const dialog = el(
+      "div",
+      { className: "modal-dialog shell-card stack", attrs: { role: "dialog", "aria-modal": "true" } },
+      el("h2", { text: title }),
+      el("div", { className: "game-picker-list" }, ...list),
+      el(
+        "div",
+        { className: "row modal-actions" },
+        el("button", { className: "btn btn-ghost", type: "button", text: "Tutup", on: { click: () => close(null) } })
+      )
+    );
+
+    const backdrop = el(
+      "div",
+      { className: "modal-backdrop", on: { click: (e) => { if (e.target === backdrop) close(null); } } },
+      dialog
+    );
+
+    document.addEventListener("keydown", onKeyDown);
+    document.body.appendChild(backdrop);
+  });
+}

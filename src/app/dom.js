@@ -45,6 +45,7 @@ export function createTopbar({ navigate, active = "", showBack = false, backTo =
       );
 
   const navItems = [
+    { path: "/friends", label: "Teman", key: "friends" },
     { path: "/join", label: "Gabung kode", key: "join" },
     { path: "/history", label: "Riwayat", key: "history" },
     { path: "/settings", label: "Pengaturan", key: "settings" }

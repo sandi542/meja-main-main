@@ -10,7 +10,10 @@ import {
   deleteDoc,
   getDocs,
   collection,
-  serverTimestamp
+  serverTimestamp,
+  writeBatch,
+  query,
+  where
 } from "firebase/firestore";
 
 const config = {
@@ -349,6 +352,53 @@ console.log("OK: anggota mencolek pemain lain");
 await expectDenied("lobby: bukan anggota menandai siap", () =>
   updateDoc(doc(c3.db, "rooms", lobbyCode), { [`players.${u3}.ready`]: true })
 );
+
+// Teman (L2): kode teman, profil publik hanya untuk teman, permintaan, undangan.
+const av = { color: "kuning", face: "senyum" };
+const fcode = Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+const b1 = writeBatch(c1.db);
+b1.set(doc(c1.db, "friendCodes", fcode), { uid: u1, name: "P1", avatar: av });
+b1.set(doc(c1.db, "profiles", u1), { name: "P1", avatar: av, friendCode: fcode, inRoom: false, lastSeen: serverTimestamp() });
+await b1.commit();
+console.log("OK: u1 mengklaim kode teman dan membuat profil publik");
+await getDoc(doc(c2.db, "friendCodes", fcode));
+console.log("OK: u2 mencari kode teman");
+await expectDenied("teman: u2 merebut kode teman u1", () => setDoc(doc(c2.db, "friendCodes", fcode), { uid: u2, name: "P2", avatar: av }));
+await expectDenied("teman: profil memakai kode milik orang lain", () =>
+  setDoc(doc(c2.db, "profiles", u2), { name: "P2", avatar: av, friendCode: fcode, inRoom: false, lastSeen: serverTimestamp() })
+);
+await expectDenied("teman: bukan teman membaca profil", () => getDoc(doc(c2.db, "profiles", u1)));
+await expectDenied("teman: daftar semua kode teman", () => getDocs(collection(c2.db, "friendCodes")));
+const pid = [u1, u2].sort().join("_");
+const fRef2 = doc(c2.db, "friendships", pid);
+await expectDenied("teman: permintaan atas nama orang lain", () =>
+  setDoc(fRef2, { uids: [u1, u2].sort(), from: u1, status: "pending", names: {}, invite: null })
+);
+await setDoc(fRef2, { uids: [u1, u2].sort(), from: u2, status: "pending", names: { [u1]: "P1", [u2]: "P2" }, invite: null, createdAt: serverTimestamp() });
+console.log("OK: u2 mengirim permintaan teman");
+await expectDenied("teman: pengirim menerima permintaannya sendiri", () => updateDoc(fRef2, { status: "accepted" }));
+await expectDenied("teman: orang ketiga membaca pertemanan", () => getDoc(doc(c3.db, "friendships", pid)));
+await expectDenied("teman: orang ketiga mengambil daftar pertemanan orang lain", () =>
+  getDocs(query(collection(c3.db, "friendships"), where("uids", "array-contains", u1)))
+);
+await updateDoc(doc(c1.db, "friendships", pid), { status: "accepted", updatedAt: serverTimestamp() });
+console.log("OK: u1 menerima permintaan");
+await getDoc(doc(c2.db, "profiles", u1));
+console.log("OK: teman membaca profil publik");
+const mine = await getDocs(query(collection(c1.db, "friendships"), where("uids", "array-contains", u1)));
+if (mine.size < 1) throw new Error("GAGAL: daftar pertemanan u1 kosong");
+console.log("OK: u1 mengambil daftar pertemanannya");
+await updateDoc(doc(c1.db, "friendships", pid), { invite: { from: u1, room: "ABCD", at: serverTimestamp() } });
+console.log("OK: u1 mengundang teman ke room");
+await expectDenied("teman: undangan atas nama teman", () =>
+  updateDoc(doc(c1.db, "friendships", pid), { invite: { from: u2, room: "ABCD", at: serverTimestamp() } })
+);
+await updateDoc(fRef2, { invite: null });
+console.log("OK: u2 menghapus undangan");
+await expectDenied("teman: orang ketiga menghapus pertemanan", () => deleteDoc(doc(c3.db, "friendships", pid)));
+await deleteDoc(doc(c1.db, "friendships", pid));
+console.log("OK: u1 menghapus teman");
+await expectDenied("teman: setelah dihapus profil tak bisa dibaca", () => getDoc(doc(c2.db, "profiles", u1)));
 
 console.log("SEMUA UJI FIRESTORE RULES LULUS!");
 process.exit(0);

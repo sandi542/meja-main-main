@@ -66,7 +66,8 @@ Laman pertama setelah login, seperti "ruang tunggu" milik pemain.
 - Avatar pemain berukuran besar (lihat 4.4) dengan animasi diam yang halus (bernapas/berkedip), nama tampilan, dan ringkasan singkat: jumlah menang, kalah, dan seri dari Riwayat.
 - Tombol utama besar: **Mulai Main** (ke Pilih game).
 - Tombol lain: **Buat Room** (room tanpa game; game dipilih bersama di lobby, lihat 3.7), **Gabung dengan Kode**, **Ubah Avatar**.
-- Menu atas tetap: **Gabung kode**, **Riwayat**, **Pengaturan**.
+- Menu atas tetap: **Teman**, **Gabung kode**, **Riwayat**, **Pengaturan**.
+- Di atas avatar tampil undangan room dari teman ("📨 Ani mengundangmu ke room ABCD" dengan **Gabung**/**Abaikan**) dan tombol "👋 N permintaan teman baru" jika ada (lihat 3.11).
 - Gelap/terang dan template berlaku di layar ini (lihat 4.2).
 
 ### 3.3 Pilih game
@@ -121,6 +122,15 @@ Ditambahkan di Fase 6 atas permintaan pemilik. Game boleh punya mode untuk satu 
 - Tahap 1 (mode rekor): **Kartu Memori** (skor = jumlah percobaan membuka dua kartu, per ukuran papan) dan **Urutan Angka** (skor = jumlah kartu salah, per jumlah kartu). Tahap 2 (lawan komputer): **Suit** (komputer memilih acak), **Tic-Tac-Toe** (Mudah: ambil kemenangan, kadang menghadang, selebihnya acak; Sulit: tidak pernah kalah), **Empat Sejajar** (Mudah: ambil kemenangan dan hadang ancaman langsung; Sulit: menghitung 5 langkah ke depan). Tahap 3 (lawan komputer berahasia): **Tebak Angka** (Mudah: acak dalam rentang sah; Sulit: pencarian biner), **Tebak Kapal** (Mudah: tembak acak lalu kejar sekitar kena; Sulit: peta probabilitas + hindari tetangga kapal tenggelam), **Hangman Duel** (bank 250 kata Bahasa Indonesia dalam 10 kategori di `src/data/words/hangman.json`; Mudah: campur huruf umum & acak; Sulit: saring kandidat bank kata & frekuensi huruf Bahasa Indonesia).
 
 ---
+
+### 3.11 Teman
+Ditambahkan atas permintaan pemilik (2026-12-13).
+- Setiap akun punya **kode teman** 6 huruf/angka (tanpa huruf yang mirip seperti I dan O), dibuat otomatis saat login pertama setelah fitur ini ada. Kode tidak bisa didaftar atau dicari dengan nama; email tidak pernah ditampilkan.
+- Laman **Teman** (`#/friends`): kode temanku; kolom **Tambah teman lewat kode** (Cari, lalu tampil avatar + nama dan tombol **Tambah**); **Permintaan teman** (masuk: Terima/Tolak; terkirim: Batalkan); **Teman (N)** berisi avatar, nama, status, tombol **Undang** (jika sedang di room) dan **Hapus** (dengan konfirmasi).
+- **Tambah dari room:** di lobby, kursi pemain lain menampilkan **➕ Teman**, "⏳ Diminta", **➕ Terima**, atau "🤝 Teman".
+- Jika dua orang saling meminta, permintaan kedua langsung menjadi pertemanan.
+- **Status online:** selama aplikasi terbuka, profil publik diperbarui tiap menit (dan saat tab kembali terlihat). Teman tampil "🟢 Online", "🎲 Sedang di room", atau "⚪ Offline" (tidak terlihat lebih dari 150 detik).
+- **Undang ke room:** dari lobby (**📨 Undang teman**, daftar teman yang belum di room beserta statusnya) atau dari laman Teman. Undangan muncul di Beranda teman selama 10 menit; **Gabung** membuka room itu (aturan gabung biasa berlaku), **Abaikan** menghapusnya. Satu undangan per pasangan teman (undangan baru menimpa yang lama).
 
 ## 4. Tampilan
 
@@ -513,6 +523,22 @@ rooms/{code}                          // code = 4 huruf
   reactions: { [uid]: { kind: "quick" | "sticker" | "poke", id: string, at: timestamp } }   // poke: id = uid yang dicolek
   createdAt, updatedAt: timestamp
 
+friendCodes/{KODE}                    // kode teman 6 huruf/angka (3.11)
+  uid, name, avatar
+
+profiles/{uid}                        // profil publik, hanya untuk pemilik dan temannya
+  name, avatar, friendCode
+  inRoom: boolean
+  lastSeen: timestamp                // waktu server, untuk status online
+
+friendships/{uidKecil_uidBesar}       // satu dokumen per pasangan
+  uids: [uidKecil, uidBesar]
+  from: uid                          // yang meminta
+  status: "pending" | "accepted"
+  names: { [uid]: string }           // nama saat permintaan dibuat (cadangan tampilan)
+  invite: null | { from, room, at }  // undangan room terakhir
+  createdAt, updatedAt: timestamp
+
 rooms/{code}/secrets/{uid}            // hanya pemiliknya yang bisa membaca
   { ...data rahasia milik game }
 
@@ -532,6 +558,9 @@ matches/{roomCode_roundNumber_gameId}
 - `rooms/{code}`: kode 4 huruf besar; dibuat berstatus `lobby` oleh host sendiri. Anggota room boleh mengubah isi room, tetapi tidak boleh memasukkan orang lain, host baru harus anggota, `code`/`createdAt` tetap, dan `roundCounter` tidak boleh turun. Pemain baru hanya boleh menambah dirinya sendiri saat `lobby`. Isi `round` dan `scores` tetap dipercaya dari anggota (tanpa server).
 - `rooms/{code}` (lanjutan): hanya field yang dipakai aplikasi (`code`, `hostUid`, `status`, `gameId`, `settings`, `players`, `playerOrder`, `round`, `roundCounter`, `scores`, `reactions`, `createdAt`, `updatedAt`); `status` hanya `lobby`/`playing`/`closed`; nama pemain 1–50 karakter; dibuat dengan `roundCounter` 0; `playerOrder` tidak boleh berisi uid ganda. Room hanya boleh dibaca per kode, daftar semua room tidak boleh diambil. Kode room `closed` boleh diambil ulang sebagai room bersih, tetapi `roundCounter` dilanjutkan agar ID catatan pertandingan tidak bentrok dengan room lama.
 - `rooms/{code}/secrets/{uid}`: hanya pemilik yang membaca dan menghapus; menulis hanya selama ia anggota room.
+- `friendCodes/{kode}`: dibaca per kode oleh pengguna yang masuk, tidak bisa didaftar; hanya pemiliknya yang membuat/memperbarui (uid tetap), isi `uid`/`name`/`avatar` saja.
+- `profiles/{uid}`: dibaca pemilik dan teman (pertemanan `accepted`); ditulis pemilik saja, field dibatasi, `lastSeen` sama dengan waktu server, `friendCode` harus menunjuk ke kode milik sendiri.
+- `friendships/{id}`: ID = dua uid terurut; dibaca dan didaftar hanya oleh kedua pihak; dibuat berstatus `pending` atas nama sendiri tanpa undangan; diterima hanya oleh pihak yang diminta; undangan hanya atas nama sendiri ke kode room 4 huruf dengan waktu server, atau dihapus; dihapus oleh salah satu pihak.
 - `matches/{matchId}`: ID `{kode}_{ronde}_{game}` dengan kode 4 huruf besar dan `gameId` huruf kecil/angka/strip; pembuat dan peserta harus anggota room; pemenang termasuk peserta; nomor ronde tidak melebihi `roundCounter`; `endedAt` sama dengan waktu server; tidak bisa diubah atau dihapus. Hasil yang dilaporkan tetap dipercaya dari klien.
 
 
@@ -587,3 +616,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.8: game kerja sama 2–5 pemain Skala Rasa (8.14) beserta bank kutub. |
 | 2026-12-13 | Versi 1.9: game 2–5 pemain Jejak Warna (8.15). |
 | 2026-12-13 | Versi 2.0: lobby dulu: **Buat Room** tanpa game dari Beranda (3.2, 5.1), lobby dengan panggung avatar, colek, tanda siap, usul game, dan pilihan game + pengaturan oleh semua pemain (3.7); `rooms.gameId` boleh null, `players.ready`/`players.suggest`, reaksi `poke` (10). Aturan Firestore tidak berubah. |
+| 2026-12-13 | Versi 2.1: Teman (3.11): kode teman, tambah dari room, daftar teman dengan avatar dan status online, undangan ke room; menu Teman dan kotak undangan di Beranda (3.2); koleksi `friendCodes`, `profiles`, `friendships` dan aturannya (10). |

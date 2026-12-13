@@ -55,8 +55,8 @@ index.html
 src/
   main.js                  titik masuk
   app/                     router layar, state aplikasi, utilitas umum
-  firebase/                init, auth, rooms, rounds, secrets, matches, presence, clock
-  screens/                 login, home, game-detail, join, room, history, settings, solo (Main sendiri)
+  firebase/                init, auth, rooms, rounds, secrets, matches, presence, clock, friends
+  screens/                 login, home, game-detail, join, room, history, settings, solo (Main sendiri), friends
   components/              turn-popup, reactions, sticker-panel, turn-timer, confirm-dialog,
                            presence-toast, reveal-gate, confetti, avatar, result-scene
     result-scenes/         adegan avatar hasil: satu adegan = <id>.js + <id>.css, didaftarkan di index.js

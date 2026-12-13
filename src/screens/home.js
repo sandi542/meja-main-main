@@ -2,7 +2,10 @@ import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import { createAvatar } from "../components/avatar.js";
 import { cachedHomeSummary, loadHomeSummary } from "../firebase/home-summary.js";
-import { createRoom } from "../firebase/rooms.js";
+import { createRoom, toMillis } from "../firebase/rooms.js";
+import { subscribeFriendships, clearInvite } from "../firebase/friends.js";
+import { serverNow } from "../firebase/clock.js";
+import { activeInvites, friendStatus } from "../app/friends.js";
 import { withTimeout, CONNECT_TIMEOUT_MS, CONNECT_TIMEOUT_MESSAGE } from "../app/with-timeout.js";
 
 // Beranda karakter (SPEC 3.2): laman utama setelah login.
@@ -116,10 +119,59 @@ export default function renderHomeScreen(container, { navigate }) {
     )
   );
 
-  const page = el("main", { className: "shell-page" }, createTopbar({ navigate, active: "home" }), stage);
+  // Undangan room dari teman dan jumlah permintaan teman (SPEC 3.11).
+  const friendBox = el("div", { className: "stack", attrs: { "aria-live": "polite" } });
+  let friendships = [];
+  function renderFriendBox() {
+    const invites = activeInvites(friendships, uid, serverNow(), toMillis);
+    const requests = friendships.filter((f) => friendStatus(f, uid) === "received").length;
+    friendBox.replaceChildren(
+      ...invites.map((inv) =>
+        el(
+          "section",
+          { className: "shell-card friend-row" },
+          el("span", { className: "friend-row__name", text: `📨 ${inv.name} mengundangmu ke room ${inv.room}` }),
+          el("button", {
+            className: "btn btn-primary",
+            type: "button",
+            text: "Gabung",
+            on: {
+              click: () => {
+                clearInvite(inv.id).catch(() => {});
+                navigate(`/join/${inv.room}`);
+              }
+            }
+          }),
+          el("button", {
+            className: "btn btn-ghost",
+            type: "button",
+            text: "Abaikan",
+            on: { click: () => clearInvite(inv.id).catch(() => {}) }
+          })
+        )
+      ),
+      ...(requests
+        ? [el("button", {
+            className: "btn btn-secondary",
+            type: "button",
+            text: `👋 ${requests} permintaan teman baru`,
+            on: { click: () => navigate("/friends") }
+          })]
+        : [])
+    );
+  }
+  const unsubFriends = uid
+    ? subscribeFriendships(uid, (list) => {
+        friendships = list;
+        renderFriendBox();
+      }, (err) => console.error("Gagal memuat teman:", err))
+    : () => {};
+
+  const page = el("main", { className: "shell-page" }, createTopbar({ navigate, active: "home" }), friendBox, stage);
   container.appendChild(page);
 
   return () => {
     destroyed = true;
+    unsubFriends();
   };
 }

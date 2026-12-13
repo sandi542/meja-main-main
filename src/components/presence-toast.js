@@ -53,5 +53,5 @@ export function createPresenceToast() {
     root.remove();
   }
 
-  return { root, updateRoom, updateDisconnected, destroy };
+  return { root, show, updateRoom, updateDisconnected, destroy };
 }

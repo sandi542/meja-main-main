@@ -174,6 +174,84 @@ service cloud.firestore {
       }
     }
 
+    // ---- Teman (SPEC 3.11) ----
+    function pairOf(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+
+    function isFriendOf(other) {
+      return exists(/databases/$(database)/documents/friendships/$(pairOf(request.auth.uid, other)))
+        && get(/databases/$(database)/documents/friendships/$(pairOf(request.auth.uid, other))).data.status == 'accepted';
+    }
+
+    function isValidCardName(n) {
+      return n is string && n.size() >= 1 && n.size() <= 50;
+    }
+
+    // Kode teman 6 huruf/angka menunjuk ke pemiliknya; bisa dicari per kode, tidak bisa didaftar.
+    match /friendCodes/{code} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update: if isSignedIn()
+        && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'avatar'])
+        && request.resource.data.uid == request.auth.uid
+        && (resource == null || resource.data.uid == request.auth.uid)
+        && isValidCardName(request.resource.data.name)
+        && isValidAvatar(request.resource.data.avatar);
+      allow delete: if false;
+    }
+
+    // Profil publik: hanya dibaca pemiliknya dan temannya. lastSeen = waktu server (status online).
+    match /profiles/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isFriendOf(uid));
+      allow list: if false;
+      allow create, update: if isSignedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'avatar', 'friendCode', 'inRoom', 'lastSeen'])
+        && isValidCardName(request.resource.data.name)
+        && isValidAvatar(request.resource.data.avatar)
+        && request.resource.data.inRoom is bool
+        && request.resource.data.lastSeen == request.time
+        && request.resource.data.friendCode is string
+        && getAfter(/databases/$(database)/documents/friendCodes/$(request.resource.data.friendCode)).data.uid == uid;
+      allow delete: if false;
+    }
+
+    // Satu dokumen per pasangan ({uidKecil}_{uidBesar}): permintaan, pertemanan, dan undangan room.
+    match /friendships/{pid} {
+      allow get: if isSignedIn() && (resource == null || request.auth.uid in resource.data.uids);
+      allow list: if isSignedIn() && request.auth.uid in resource.data.uids;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['uids', 'from', 'status', 'names', 'invite', 'createdAt', 'updatedAt'])
+        && request.resource.data.uids is list && request.resource.data.uids.size() == 2
+        && request.resource.data.uids[0] < request.resource.data.uids[1]
+        && pid == request.resource.data.uids[0] + '_' + request.resource.data.uids[1]
+        && request.resource.data.from == request.auth.uid
+        && request.auth.uid in request.resource.data.uids
+        && request.resource.data.status == 'pending'
+        && request.resource.data.invite == null
+        && request.resource.data.names is map
+        && request.resource.data.names.keys().hasOnly(request.resource.data.uids);
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.uids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'invite', 'updatedAt'])
+        && (
+          // Menerima permintaan: hanya pihak yang diminta.
+          (resource.data.status == 'pending' && request.resource.data.status == 'accepted'
+            && request.auth.uid != resource.data.from && request.resource.data.invite == null)
+          // Undangan room antar teman: kirim atas nama sendiri, atau hapus.
+          || (resource.data.status == 'accepted' && request.resource.data.status == 'accepted'
+            && (request.resource.data.invite == null
+                || (request.resource.data.invite.keys().hasOnly(['from', 'room', 'at'])
+                    && request.resource.data.invite.from == request.auth.uid
+                    && request.resource.data.invite.room is string
+                    && request.resource.data.invite.room.matches('^[A-Z]{4}$')
+                    && request.resource.data.invite.at == request.time)))
+        );
+      // Menolak, membatalkan, atau menghapus teman: salah satu pihak.
+      allow delete: if isSignedIn() && request.auth.uid in resource.data.uids;
+    }
+
     // Riwayat pertandingan: hanya peserta yang boleh membaca & mencatat (immutable).
     match /matches/{matchId} {
       allow read: if isSignedIn() && request.auth.uid in resource.data.playerUids;

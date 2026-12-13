@@ -146,3 +146,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Laman Teman dan undangan di Beranda */
+.friend-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--shell-surface-muted);
+}
+
+.friend-row__name {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}

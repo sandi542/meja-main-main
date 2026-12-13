@@ -16,6 +16,7 @@ import "./styles/bgm.css";
 import "./firebase/init.js";
 import { subscribeAuth, ensureUserProfile, updateUserProfile, verifySession } from "./firebase/auth.js";
 import { isActiveRoomValid } from "./firebase/rooms.js";
+import { startFriendPresence } from "./firebase/friends.js";
 import { createRouter, parseRoute } from "./app/router.js";
 import { appState, applyShellAppearance } from "./app/state.js";
 import { el } from "./app/dom.js";
@@ -114,6 +115,7 @@ if (appContainer) {
       history: lazy(() => import("./screens/history.js")),
       settings: lazy(() => import("./screens/settings.js")),
       avatar: lazy(() => import("./screens/avatar-editor.js")),
+      friends: lazy(() => import("./screens/friends.js")),
       solo: lazy(() => import("./screens/solo.js"))
     },
     onBeforeRender(route) {
@@ -134,6 +136,8 @@ if (appContainer) {
       return null;
     }
   });
+
+  let stopFriendPresence = null;
 
   subscribeAuth(async (user) => {
     // Sesi basi dikeluarkan; onAuthStateChanged lalu terpanggil lagi dengan user null.
@@ -166,6 +170,10 @@ if (appContainer) {
     }
 
     appState.authReady = true;
+
+    // Status online untuk teman (SPEC 3.11) berjalan selama pemain masuk.
+    stopFriendPresence?.();
+    stopFriendPresence = user ? startFriendPresence(user.uid) : null;
 
     if (!user) {
       router.navigate("/login");

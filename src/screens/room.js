@@ -6,13 +6,17 @@ import {
   changeRoomSettings,
   setLobbyFlags,
   leaveRoom,
-  isRoomExpired
+  isRoomExpired,
+  toMillis
 } from "../firebase/rooms.js";
 import { subscribeMySecret } from "../firebase/secrets.js";
 import { startPresenceMonitor } from "../firebase/presence.js";
 import { updateUserProfile } from "../firebase/auth.js";
 import games, { getGameById, getCapacityLabel, getDefaultSettings } from "../games/index.js";
-import { showConfirmDialog, showGamePickerDialog } from "../components/confirm-dialog.js";
+import { showConfirmDialog, showGamePickerDialog, showChoiceDialog } from "../components/confirm-dialog.js";
+import { subscribeFriendships, sendFriendRequest, sendRoomInvite, fetchProfile } from "../firebase/friends.js";
+import { otherUid, presenceLabel } from "../app/friends.js";
+import { serverNow } from "../firebase/clock.js";
 import { createReactionsWidget } from "../components/reactions.js";
 import { playTurnChime } from "../components/turn-popup.js";
 import { createPresenceToast } from "../components/presence-toast.js";
@@ -37,6 +41,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
   let mySecret = null;
   let disconnectedNames = [];
   let lobbyView = null;
+  let friendships = [];
   let activeMode = null;
 
   async function handleChangeGame() {
@@ -80,6 +85,38 @@ export default function renderRoomScreen(container, { params, navigate }) {
       strict: false
     });
     if (picked) await setLobbyFlags({ code, uid: me, flags: { suggest: picked.id } });
+  }
+
+  async function handleAddFriend(uid, player) {
+    await sendFriendRequest(me, { uid, name: player?.name });
+  }
+
+  // Teman yang belum ada di room, dengan status online-nya.
+  async function handleInviteFriend() {
+    const inRoom = new Set(latestRoom?.playerOrder || []);
+    const friends = friendships.filter((f) => f.status === "accepted" && !inRoom.has(otherUid(f, me)));
+    const now = serverNow();
+    const items = await Promise.all(
+      friends.map(async (f) => {
+        const uid = otherUid(f, me);
+        const profile = await fetchProfile(uid).catch(() => null);
+        return {
+          value: f.id,
+          icon: "📨",
+          label: profile?.name || f.names?.[uid] || "Teman",
+          hint: presenceLabel(toMillis(profile?.lastSeen), profile?.inRoom, now)
+        };
+      })
+    );
+    const picked = await showChoiceDialog({
+      title: "Undang teman",
+      items,
+      emptyText: "Belum ada teman yang bisa diundang. Tambah teman di laman Teman atau dari kursi pemain."
+    });
+    if (picked) {
+      await sendRoomInvite(picked, me, code);
+      presenceToast.show(`Undangan terkirim ke ${items.find((i) => i.value === picked)?.label}.`);
+    }
   }
 
   // Avatar yang dicolek bergoyang; jika sasarannya aku, HP bergetar dan bunyi kecil diputar.
@@ -160,11 +197,14 @@ export default function renderRoomScreen(container, { params, navigate }) {
       room,
       code,
       me,
+      friendships,
       actions: {
         changeGame: handleChangeGame,
         leave: handleLeave,
         suggest: handleSuggest,
         pickGame,
+        addFriend: handleAddFriend,
+        inviteFriend: handleInviteFriend,
         poke: (uid) => reactionsWidget.poke(uid),
         setFlags: (flags) => setLobbyFlags({ code, uid: me, flags }),
         changeSettings: (settings) => changeRoomSettings({ code, settings })
@@ -221,6 +261,15 @@ export default function renderRoomScreen(container, { params, navigate }) {
     }
   );
 
+  const unsubFriends = subscribeFriendships(
+    me,
+    (list) => {
+      friendships = list;
+      if (latestRoom && activeMode === "lobby") renderLobby(latestRoom);
+    },
+    (err) => console.error("Gagal memuat teman:", err)
+  );
+
   const unsubSecret = subscribeMySecret(code, me, (secret) => {
     mySecret = secret;
     if (latestRoom && activeMode === "playing") {
@@ -248,6 +297,7 @@ export default function renderRoomScreen(container, { params, navigate }) {
     presenceToast.destroy();
     playController.unmount();
     unsubRoom();
+    unsubFriends();
     unsubSecret();
   };
 }
