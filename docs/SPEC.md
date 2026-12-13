@@ -2,7 +2,7 @@
 
 Dokumen ini adalah sumber kebenaran untuk **apa** yang dibangun. Aturan **bagaimana** membangunnya ada di `AGENTS.md`. Progres pekerjaan dicatat di `docs/PROGRESS.md`.
 
-Versi spesifikasi: 1.0 (12 Desember 2026)
+Versi spesifikasi: 1.1 (13 Desember 2026)
 
 ---
 
@@ -40,10 +40,11 @@ Tidak ada server sendiri. Semua logika berjalan di browser, dan Firestore Securi
 ## 3. Alur layar
 
 ```
-Login ──► Beranda (menu game) ──► Detail game ──► Buat room / Gabung dengan kode
-                                                        │
-                                                        ▼
-                    Riwayat ◄── Beranda ◄── Keluar ── Room (lobby ⇄ bermain)
+Login ──► Beranda karakter ──► Pilih game ──► Detail game ──► Buat room
+              │    │                                             │
+              │    └──► Gabung dengan kode ──────────────────────┤
+              └──► Ubah avatar                                   ▼
+        Riwayat ◄── Beranda karakter ◄── Keluar ── Room (lobby ⇄ bermain)
 ```
 
 ### 3.1 Login
@@ -51,29 +52,41 @@ Login ──► Beranda (menu game) ──► Detail game ──► Buat room / 
 - Login pertama kali membuat profil pemain (`users/{uid}`) berisi nama tampilan dari akun Google. Nama bisa diubah di Pengaturan.
 - Setelah login, kalau pemain masih tercatat di room yang aktif (misalnya karena koneksi putus), aplikasi langsung membawanya kembali ke room itu (lihat 5.6).
 
-### 3.2 Beranda (menu game)
-- Kartu besar untuk setiap game: ikon, nama, deskripsi satu kalimat, dan label kapasitas ("2 pemain" atau "2–5 pemain").
-- Tombol di bagian atas: **Gabung dengan kode**, **Riwayat**, **Pengaturan**.
-- Gelap/terang berlaku di layar ini (lihat 4.2).
+### 3.2 Beranda karakter (laman utama)
+Laman pertama setelah login, seperti "ruang tunggu" milik pemain.
+- Avatar pemain berukuran besar (lihat 4.4) dengan animasi diam yang halus (bernapas/berkedip), nama tampilan, dan ringkasan singkat: jumlah menang, kalah, dan seri dari Riwayat.
+- Tombol utama besar: **Mulai Main** (ke Pilih game).
+- Tombol lain: **Gabung dengan Kode**, **Ubah Avatar**.
+- Menu atas tetap: **Gabung kode**, **Riwayat**, **Pengaturan**.
+- Gelap/terang dan template berlaku di layar ini (lihat 4.2).
 
-### 3.3 Detail game
+### 3.3 Pilih game
+- Kartu besar untuk setiap game: ikon, nama, deskripsi satu kalimat, dan label kapasitas ("2 pemain" atau "2–5 pemain").
+- Tombol kembali ke Beranda karakter.
+
+### 3.4 Ubah avatar
+- Pratinjau avatar besar yang langsung berubah saat pilihan diganti.
+- Pilihan per bagian: warna badan, ekspresi, topi, kacamata, leher, pipi, dan punggung (lihat 4.4). Setiap bagian aksesoris punya pilihan "Tanpa".
+- Tombol **Acak** untuk kombinasi acak, **Simpan**, dan **Batal**. Seperti Pengaturan, perubahan yang belum disimpan dibatalkan saat layar ditinggal.
+
+### 3.5 Detail game
 - Cara bermain singkat (3–5 poin).
 - Pengaturan game jika ada (misalnya waktu per giliran, jumlah kartu).
 - Tombol **Buat room**.
 
-### 3.4 Gabung dengan kode
+### 3.6 Gabung dengan kode
 - Input kode 4 huruf.
 - Room juga bisa dibuka lewat link `.../?room=ABCD`. Link ini bisa dibagikan langsung ke teman.
 
-### 3.5 Room
+### 3.7 Room
 Room punya dua keadaan:
-- **Lobby:** daftar pemain (2–5 slot), kode room besar dengan tombol salin kode dan salin link, game yang dipilih beserta pengaturannya, tombol **Mulai** (aktif jika jumlah pemain sesuai kapasitas game).
-- **Bermain:** tampilan game, papan skor ronde di room ini, tombol **Ganti game**, tombol **Keluar**, tombol reaksi (pesan cepat dan stiker).
+- **Lobby:** daftar pemain (2–5 slot) beserta avatarnya, kode room besar dengan tombol salin kode dan salin link, game yang dipilih beserta pengaturannya, tombol **Mulai** (aktif jika jumlah pemain sesuai kapasitas game).
+- **Bermain:** tampilan game, bilah pemain dengan avatar kecil, papan skor ronde di room ini, tombol **Ganti game**, tombol **Keluar**, tombol reaksi (pesan cepat dan stiker).
 
-### 3.6 Riwayat
+### 3.8 Riwayat
 Lihat bagian 7.
 
-### 3.7 Pengaturan
+### 3.9 Pengaturan
 - Nama tampilan.
 - Mode gelap/terang (pilihan manual, tersimpan di profil).
 - Suara notifikasi giliran: nyala/mati.
@@ -110,7 +123,23 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 | Seberapa Kenal Aku | Kartu kuis warna pastel |
 | Would You Rather | Dua kartu warna kontras berhadapan kiri dan kanan |
 
-### 4.4 Responsif
+### 4.4 Avatar
+Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul di Beranda karakter, Ubah avatar, lobby, bilah pemain saat bermain, dan animasi hasil (6.7).
+- **Karakter dasar "Mochi":** makhluk bulat seperti kue mochi dengan lengan dan kaki kecil, gaya kartun Ceria (garis tepi tebal, warna datar), netral gender, ramah untuk semua umur. Satu bentuk dasar untuk semua pemain; keragaman datang dari warna dan aksesoris.
+- **Bagian yang bisa diatur:**
+  - `color` warna badan (sekitar 8 pilihan),
+  - `face` ekspresi diam (sekitar 5 pilihan),
+  - `hat` topi, `eyes` kacamata, `neck` leher (syal, pita, kalung), `cheek` hiasan pipi, `back` punggung (jubah, sayap, ransel); masing-masing boleh kosong.
+- **Ekspresi sistem** (tidak bisa dipilih, dipakai animasi): `menang` (gembira), `semangat` (senyum menyemangati), `seri` (nyengir).
+- **Properti animasi** (digambar terpisah, dipegang avatar): `piala`, `hati`, `bintang`.
+- Semua aksesoris langsung terbuka untuk semua pemain (tidak ada sistem membuka dengan kemenangan atau koin).
+- Pemain yang belum mengatur avatar mendapat Mochi bawaan dengan warna yang ditentukan dari uid-nya (selalu sama di semua perangkat).
+- **Aset tanpa mengubah kode:** gambar SVG di `src/assets/avatar/<bagian>/<id>.svg` dan daftarnya di `src/data/avatar/parts.json`. Kontrak gambar (ukuran kanvas, titik tumpu lengan, urutan lapisan, variabel warna) ada di `docs/avatar-design-brief.md`. ID yang tidak dikenal (misalnya aksesoris yang sudah dihapus) diabaikan dan diganti bawaan.
+- Ukuran tampil: kecil 32–40px (bilah pemain), sedang 64–96px (lobby, animasi hasil), besar 160–240px (Beranda karakter, Ubah avatar). Harus tetap terbaca di ukuran kecil.
+- Ringan: SVG datar tanpa gambar raster, tanpa pustaka; animasi memakai CSS dan menghormati `prefers-reduced-motion`.
+- Avatar sama di template Ceria dan Minimalis, serta di mode terang dan gelap.
+
+### 4.5 Responsif
 - Harus nyaman dari lebar 360px (HP) sampai layar laptop.
 - Di HP: urutan vertikal skor → papan → kontrol. Papan permainan dan tombol aksi harus muat dalam satu layar tanpa perlu menggulir saat bermain.
 - Target sentuh minimal 44×44px.
@@ -212,6 +241,19 @@ Hasil ronde tidak boleh muncul seketika. Setelah gerakan penentu (atau setelah s
   - **Seri:** kedua sisi bergetar sebentar lalu tampil lencana "Seri".
   - **Menang:** konfeti sederhana (CSS) untuk pemenang, tanpa pustaka tambahan.
   - Game lain: Tebak Angka (angka rahasia terbuka), Tebak Kapal (kapal tersisa terbuka), Hangman (kata terungkap huruf demi huruf), Kartu Memori dan Urutan Angka (kartu terakhir terbuka), Seberapa Kenal Aku dan Would You Rather (kartu jawaban dibalik satu per satu).
+
+
+### 6.7 Animasi avatar hasil
+Setelah animasi pengungkapan hasil (6.6) selesai atau dilewati, kotak hasil menampilkan avatar para pemain dalam satu adegan singkat yang lucu dan sportif. Yang kalah tidak diejek; suasananya saling menyemangati.
+- **Menang (versus), salah satu variasi:**
+  - **Piala:** avatar pemenang melompat sambil mengangkat piala; avatar yang kalah bertepuk tangan.
+  - **Semangat:** avatar pemenang menghampiri yang kalah, menepuk pundaknya atau memberi hati; yang kalah memakai ekspresi `semangat` lalu tersenyum.
+  - **Bintang:** pemenang melambai dengan bintang berkilau; yang kalah mengacungkan jempol (lengan terangkat).
+- **Seri:** kedua avatar tos (lengan bertemu di tengah) dengan ekspresi `seri`.
+- **Kerja sama (coop):** semua avatar menari bersama; makin tinggi kecocokan makin meriah.
+- Variasi dipilih dari nomor ronde, sehingga semua pemain melihat adegan yang sama.
+- Durasi sekitar 2–3 detik lalu berhenti di pose akhir. Tidak menahan tombol **Main lagi** dan tidak mengubah data room. Pemain dengan `prefers-reduced-motion` langsung melihat pose akhir tanpa gerakan.
+- Untuk game 2–5 pemain nanti: pemenang di tengah, pemain lain bertepuk tangan di sekelilingnya.
 
 ---
 
@@ -358,6 +400,7 @@ users/{uid}
   displayName: string
   photoURL: string
   settings: { theme: "light" | "dark", template: "ceria" | "minimalis", sound: boolean }
+  avatar: { color, face, hat, eyes, neck, cheek, back }   // id dari parts.json; aksesoris boleh null (lihat 4.4)
   activeRoom: string | null          // kode room aktif, untuk masuk kembali
   clockProbe: timestamp              // cap waktu server untuk menyamakan jam perangkat (lihat 5.8)
   createdAt, updatedAt: timestamp
@@ -367,7 +410,7 @@ rooms/{code}                          // code = 4 huruf
   status: "lobby" | "playing" | "closed"
   gameId: string
   settings: { ...pengaturan game }
-  players: { [uid]: { name, color, order, joinedAt, lastSeen } }
+  players: { [uid]: { name, color, avatar, order, joinedAt, lastSeen } }   // avatar disalin dari profil saat membuat/bergabung/mengubah
   playerOrder: [uid, ...]
   roundCounter: number               // nomor ronde terakhir di room; tidak direset saat ganti game
   round: {
@@ -397,7 +440,7 @@ matches/{roomCode_roundNumber_gameId}
 ```
 
 **Pembatasan oleh Security Rules** (`firestore.rules`, diuji `npm run test:rules`):
-- `users/{uid}`: hanya pemilik; field dibatasi (`displayName` 1–50 karakter, `settings.theme` `light`/`dark`, `settings.template` `ceria`/`minimalis`, `settings.sound` bool, `activeRoom` 4 karakter atau null, `clockProbe`, `createdAt` tidak berubah).
+- `users/{uid}`: hanya pemilik; field dibatasi (`displayName` 1–50 karakter, `settings.theme` `light`/`dark`, `settings.template` `ceria`/`minimalis`, `settings.sound` bool, `activeRoom` 4 karakter atau null, `clockProbe`, `createdAt` tidak berubah). `avatar` hanya berisi field `color`, `face`, `hat`, `eyes`, `neck`, `cheek`, `back`; setiap nilai berupa id pendek (huruf kecil, angka, strip, maksimal 30 karakter) atau null. Avatar di `rooms.players` mengikuti batas yang sama.
 - `rooms/{code}`: kode 4 huruf besar; dibuat berstatus `lobby` oleh host sendiri. Anggota room boleh mengubah isi room, tetapi tidak boleh memasukkan orang lain, host baru harus anggota, `code`/`createdAt` tetap, dan `roundCounter` tidak boleh turun. Pemain baru hanya boleh menambah dirinya sendiri saat `lobby`. Isi `round` dan `scores` tetap dipercaya dari anggota (tanpa server).
 - `rooms/{code}` (lanjutan): hanya field yang dipakai aplikasi (`code`, `hostUid`, `status`, `gameId`, `settings`, `players`, `playerOrder`, `round`, `roundCounter`, `scores`, `reactions`, `createdAt`, `updatedAt`); `status` hanya `lobby`/`playing`/`closed`; nama pemain 1–50 karakter; dibuat dengan `roundCounter` 0; `playerOrder` tidak boleh berisi uid ganda. Room hanya boleh dibaca per kode, daftar semua room tidak boleh diambil. Kode room `closed` boleh diambil ulang sebagai room bersih, tetapi `roundCounter` dilanjutkan agar ID catatan pertandingan tidak bentrok dengan room lama.
 - `rooms/{code}/secrets/{uid}`: hanya pemilik yang membaca dan menghapus; menulis hanya selama ia anggota room.
@@ -417,7 +460,7 @@ Urutan fase. Detail tugas dan statusnya ada di `docs/PROGRESS.md`.
 3. **Fase 2 — Riwayat:** pencatatan `matches` dan Laman Riwayat.
 4. **Fase 3 — Game baru**, dengan urutan: Tebak Angka → Kartu Memori → Urutan Angka → Hangman Duel → Would You Rather → Seberapa Kenal Aku → Tebak Kapal.
 5. **Fase 4 — Rilis:** Security Rules final, uji dengan preview channel bersama teman, deploy ke Firebase Hosting.
-6. **Fase 5 — Nanti:** template Minimalis Modern, notifikasi push, game untuk 2–5 pemain, pembersihan room lama otomatis.
+6. **Fase 5 — Lanjutan:** template Minimalis Modern (selesai), lalu **sistem avatar dan Beranda karakter** (prioritas utama), game untuk 2–5 pemain (prioritas sedang-rendah), pembersihan room lama otomatis (jika TTL Firestore tersedia gratis). Notifikasi push saat aplikasi tertutup tidak bisa dibuat tanpa server, sehingga ditunda tanpa jadwal.
 
 ---
 
@@ -432,6 +475,7 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 - Mode tampilan bawaan: terang. Suara notifikasi bawaan: nyala.
 - Would You Rather tidak dihitung ke menang/kalah/seri.
 - Kapal di Tebak Kapal tidak boleh bersentuhan.
+- Semua aksesoris avatar terbuka sejak awal; avatar bawaan ditentukan dari uid.
 
 ---
 
@@ -444,3 +488,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-12 | Bagian 7.2: statistik dibatasi 200 pertandingan terbaru. |
 | 2026-12-12 | Tambah `roundCounter` (room) dan `clockProbe` (users) serta penjelasan penyamaan jam server di 5.8. |
 | 2026-12-13 | Template Minimalis Modern dibuat (Fase 5): bagian 3 (Pengaturan), 4 (Tampilan), dan 10 (`settings.template`, aturan) diperbarui. |
+| 2026-12-13 | Versi 1.1: sistem avatar (4.4), Beranda karakter, Pilih game, dan Ubah avatar (3.2–3.4, nomor 3.x lain bergeser), animasi avatar hasil (6.7), `avatar` di `users` dan `rooms.players` (10), prioritas Fase 5 (11). Responsif menjadi 4.5. |

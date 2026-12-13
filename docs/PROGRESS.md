@@ -57,7 +57,16 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 
 ## Fase 5 — Nanti
 - [x] (Claude) Template Minimalis Modern
-- [ ] Sistem avatar dan Beranda karakter (prioritas utama Fase 5; rencana menunggu persetujuan pemilik)
+- Sistem avatar dan Beranda karakter (prioritas utama Fase 5; SPEC 3.2–3.4, 4.4, 6.7, 10; kontrak gambar di `docs/avatar-design-brief.md`)
+  - [x] (Claude) A1. Perbarui SPEC dan tulis brief desain karakter
+  - [ ] A2. Kerangka avatar: `parts.json`, komponen penggambar avatar berlapis, avatar bawaan dari uid, gambar sementara (placeholder) sesuai kontrak, tes logika
+  - [ ] A3. Data dan aturan: `users.avatar`, salinan avatar di `rooms.players` (buat, gabung, ubah), `firestore.rules` dan uji aturan
+  - [ ] A4. Layar Ubah avatar (pratinjau, pilihan per bagian, Acak, Simpan, Batal)
+  - [ ] A5. Beranda karakter sebagai laman utama dan layar Pilih game terpisah
+  - [ ] A6. Avatar di lobby room dan bilah pemain saat bermain
+  - [ ] A7. Animasi avatar hasil (piala, semangat, bintang, tos, menari)
+  - [ ] D1. Desain karakter Mochi dan aksesoris (agent desain terpisah, mengikuti `docs/avatar-design-brief.md`; boleh dikerjakan bersamaan dengan A2–A7 karena hanya menyentuh `src/assets/avatar/` dan `src/data/avatar/parts.json`)
+  - [ ] A8. Pasang dan tinjau gambar dari agent desain, uji di browser, deploy (aturan dulu, baru Hosting; atas perintah pemilik)
 - [ ] Game 2–5 pemain (prioritas sedang-rendah, atas keputusan pemilik 2026-12-13)
 - [ ] Pembersihan room lama otomatis (cek dulu apakah TTL Firestore tersedia gratis)
 - [ ] Notifikasi push (tidak bisa di paket Spark tanpa server; kemungkinan dicoret)
@@ -189,3 +198,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-13 | Claude | Atas perintah pemilik: deploy Hosting ke alamat utama https://meja-main-main.web.app (aturan dan indeks tidak berubah sejak deploy sebelumnya). 96 tes lulus, build berhasil, halaman merespons 200. Pemilik sudah menguji preview bersama teman dan semuanya lancar. Fase 4 selesai. |
 | 2026-12-13 | Claude | Template Minimalis Modern (Fase 5): `src/styles/templates/minimalis.css` (token bentuk + warna terang/gelap, tombol datar, latar polos, font sistem), pilihan di Pengaturan dengan pratinjau (`SHELL_TEMPLATES`/`safeTemplate` di `src/app/state.js` + tes), aturan `users` menerima `minimalis` (uji aturan lulus), SPEC dan AGENTS diperbarui. 98 tes lulus, build berhasil. Belum dicoba di browser. Saat deploy: pasang `firestore.rules` dulu, baru Hosting, agar menyimpan template Minimalis tidak ditolak. |
 | 2026-12-13 | Claude | Laporan pemilik: Simpan Pengaturan macet di "Menyimpan…". Penyebab: emulator dimulai ulang (data dan akun terhapus) sementara browser masih menyimpan login lama, sehingga penulisan Firestore tertahan menunggu koneksi. Bukan karena template Minimalis. Ditambah `src/app/with-timeout.js` (+tes): simpan pengaturan berhenti setelah 10 detik dengan pesan jelas. 101 tes lulus. |
+| 2026-12-13 | Claude | Rencana sistem avatar disetujui pemilik. SPEC versi 1.1 (Beranda karakter, Pilih game, Ubah avatar, avatar 4.4, animasi hasil 6.7, data `avatar`). Brief desain untuk agent lain: `docs/avatar-design-brief.md` (kanvas 200×200, titik putar lengan, variabel warna, daftar aset, `parts.json`). Tahapan A2–A8 dan D1 dicatat di Fase 5. |

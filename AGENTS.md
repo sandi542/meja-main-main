@@ -47,6 +47,7 @@ AGENTS.md                  aturan agent (file ini)
 CLAUDE.md                  penghubung untuk Claude Code
 README.md                  cara menjalankan untuk pemilik proyek
 docs/SPEC.md               spesifikasi produk
+docs/avatar-design-brief.md kontrak gambar avatar untuk agent desain
 docs/PROGRESS.md           papan progres bersama
 reference/                 prototipe lama, hanya untuk dibaca
 index.html
