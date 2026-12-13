@@ -1,0 +1,63 @@
+/* Layar Login: pemisah "atau", formulir email, dan tautan pindah mode. Hanya token. */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm, 8px);
+  color: var(--shell-text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--shell-border-soft);
+}
+
+.login-email__title {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.login-password {
+  display: flex;
+  gap: 8px;
+}
+
+.login-password .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.login-password__toggle {
+  flex-shrink: 0;
+  min-width: var(--touch-min);
+}
+
+.login-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+/* Tautan teks yang tetap memenuhi target sentuh 44px. */
+.login-link {
+  min-height: var(--touch-min);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--shell-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.login-link:focus-visible {
+  outline: 3px solid var(--shell-border);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

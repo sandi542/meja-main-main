@@ -2,13 +2,13 @@
 
 Dokumen ini adalah sumber kebenaran untuk **apa** yang dibangun. Aturan **bagaimana** membangunnya ada di `AGENTS.md`. Progres pekerjaan dicatat di `docs/PROGRESS.md`.
 
-Versi spesifikasi: 1.1 (13 Desember 2026)
+Versi spesifikasi: 1.2 (13 Desember 2026)
 
 ---
 
 ## 1. Ringkasan
 
-Meja Main Main adalah aplikasi web untuk bermain game ringan secara online bersama teman yang berada di tempat berbeda. Pemain masuk dengan akun Google, memilih game, membuat room dengan kode, lalu temannya bergabung. Hasil setiap permainan tercatat di riwayat akun masing-masing.
+Meja Main Main adalah aplikasi web untuk bermain game ringan secara online bersama teman yang berada di tempat berbeda. Pemain masuk dengan akun Google atau email dan kata sandi, memilih game, membuat room dengan kode, lalu temannya bergabung. Hasil setiap permainan tercatat di riwayat akun masing-masing.
 
 Pengguna utama: dua orang teman yang biasanya bermain sambil video call. Karena itu komunikasi di dalam aplikasi sengaja dibuat singkat (pesan cepat dan stiker), bukan chat panjang.
 
@@ -26,7 +26,7 @@ Prinsip produk:
 |---|---|
 | Bahasa | JavaScript (ES modules), tanpa framework UI |
 | Build & server lokal | Vite |
-| Login | Firebase Authentication, metode **Google** saja |
+| Login | Firebase Authentication, metode **Google** dan **Email/kata sandi** (keduanya gratis di paket Spark) |
 | Database realtime | Cloud Firestore |
 | Hosting | Firebase Hosting |
 | Pengembangan lokal | Firebase Local Emulator Suite (Auth + Firestore) |
@@ -48,8 +48,15 @@ Login ──► Beranda karakter ──► Pilih game ──► Detail game ─�
 ```
 
 ### 3.1 Login
-- Satu tombol: **Masuk dengan Google**.
-- Login pertama kali membuat profil pemain (`users/{uid}`) berisi nama tampilan dari akun Google. Nama bisa diubah di Pengaturan.
+- Tombol utama: **Masuk dengan Google**.
+- Di bawahnya, pemisah "atau" lalu formulir email dengan tiga mode yang bisa ditukar lewat tautan:
+  - **Masuk:** email dan kata sandi. Tautan "Lupa kata sandi?" dan "Belum punya akun? Daftar".
+  - **Daftar:** nama tampilan (1–30 karakter), email, dan kata sandi (minimal 6 karakter). Tautan "Sudah punya akun? Masuk".
+  - **Lupa kata sandi:** email, lalu Firebase mengirim link atur ulang kata sandi (email berbahasa Indonesia). Pesan sukses tidak memberi tahu apakah email itu terdaftar.
+- Login email berguna di browser bawaan aplikasi chat yang sering menolak login Google.
+- Pesan galat ramah dalam Bahasa Indonesia; kode galat ikut ditampilkan agar mudah dilaporkan. Salah email atau kata sandi ditampilkan sebagai satu pesan yang sama ("Email atau kata sandi salah").
+- Satu email = satu akun. Email yang sudah dipakai login Google tidak bisa didaftarkan ulang dengan kata sandi; pemain diarahkan memakai Google. Verifikasi email tidak diwajibkan.
+- Login pertama kali membuat profil pemain (`users/{uid}`) berisi nama tampilan dari akun Google, atau nama yang diisi saat Daftar. Nama bisa diubah di Pengaturan.
 - Setelah login, kalau pemain masih tercatat di room yang aktif (misalnya karena koneksi putus), aplikasi langsung membawanya kembali ke room itu (lihat 5.6).
 
 ### 3.2 Beranda karakter (laman utama)
@@ -490,3 +497,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-12 | Tambah `roundCounter` (room) dan `clockProbe` (users) serta penjelasan penyamaan jam server di 5.8. |
 | 2026-12-13 | Template Minimalis Modern dibuat (Fase 5): bagian 3 (Pengaturan), 4 (Tampilan), dan 10 (`settings.template`, aturan) diperbarui. |
 | 2026-12-13 | Versi 1.1: sistem avatar (4.4), Beranda karakter, Pilih game, dan Ubah avatar (3.2–3.4, nomor 3.x lain bergeser), animasi avatar hasil (6.7), `avatar` di `users` dan `rooms.players` (10), prioritas Fase 5 (11). Responsif menjadi 4.5. |
+| 2026-12-13 | Versi 1.2: login Email + kata sandi (Masuk, Daftar, Lupa kata sandi) di samping Google atas permintaan pemilik (bagian 1, 2, 3.1). Tidak ada perubahan struktur data. |
