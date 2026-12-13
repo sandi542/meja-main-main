@@ -1,5 +1,6 @@
 import * as logic from "./logic.js";
 import * as view from "./view.js";
+import { getBotAction } from "./bot.js";
 import "./style.css";
 
 export default {
@@ -21,6 +22,13 @@ export default {
     { key: "lives", label: "Jumlah balon (nyawa)", type: "select", options: [4, 5, 6, 7, 8], default: 6 },
     { key: "turnSeconds", label: "Waktu per tebakan", type: "select", options: [0, 15, 30, 60], default: 0 }
   ],
+  // Main sendiri (SPEC 3.10): lawan komputer dengan pengaturan jumlah balon dan dua tingkat.
+  solo: {
+    mode: "bot",
+    settings: ["lives"],
+    levels: [{ value: "mudah", label: "Mudah" }, { value: "sulit", label: "Sulit" }]
+  },
+  getBotAction,
   revealMs: 2600, // kata terungkap huruf demi huruf, lihat docs/SPEC.md 6.6
   ...logic,
   ...view
