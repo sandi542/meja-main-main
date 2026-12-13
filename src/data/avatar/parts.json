@@ -1,0 +1,182 @@
+{
+  "base": {
+    "file": "base/mochi.svg"
+  },
+  "colors": [
+    {
+      "id": "stroberi",
+      "label": "Stroberi",
+      "base": "#ffb3c7",
+      "shade": "#f28aa6"
+    },
+    {
+      "id": "jeruk",
+      "label": "Jeruk",
+      "base": "#ffc078",
+      "shade": "#f59f4c"
+    },
+    {
+      "id": "lemon",
+      "label": "Lemon",
+      "base": "#ffe066",
+      "shade": "#f2c53d"
+    },
+    {
+      "id": "melon",
+      "label": "Melon",
+      "base": "#b2f2bb",
+      "shade": "#80d68f"
+    },
+    {
+      "id": "mint",
+      "label": "Mint",
+      "base": "#96f2d7",
+      "shade": "#5fd3b4"
+    },
+    {
+      "id": "langit",
+      "label": "Langit",
+      "base": "#a5d8ff",
+      "shade": "#74b9f0"
+    },
+    {
+      "id": "lavender",
+      "label": "Lavender",
+      "base": "#d0bfff",
+      "shade": "#a98ff0"
+    },
+    {
+      "id": "awan",
+      "label": "Awan",
+      "base": "#f1f3f5",
+      "shade": "#cdd3da"
+    }
+  ],
+  "faces": [
+    {
+      "id": "senang",
+      "label": "Senang",
+      "file": "faces/senang.svg",
+      "selectable": true
+    },
+    {
+      "id": "senyum-lebar",
+      "label": "Senyum lebar",
+      "file": "faces/senyum-lebar.svg",
+      "selectable": true
+    },
+    {
+      "id": "kedip",
+      "label": "Kedip",
+      "file": "faces/kedip.svg",
+      "selectable": true
+    },
+    {
+      "id": "kalem",
+      "label": "Kalem",
+      "file": "faces/kalem.svg",
+      "selectable": true
+    },
+    {
+      "id": "jahil",
+      "label": "Jahil",
+      "file": "faces/jahil.svg",
+      "selectable": true
+    },
+    {
+      "id": "menang",
+      "label": "Menang",
+      "file": "faces/menang.svg",
+      "selectable": false
+    },
+    {
+      "id": "semangat",
+      "label": "Semangat",
+      "file": "faces/semangat.svg",
+      "selectable": false
+    },
+    {
+      "id": "seri",
+      "label": "Seri",
+      "file": "faces/seri.svg",
+      "selectable": false
+    }
+  ],
+  "hat": [
+    {
+      "id": "mahkota",
+      "label": "Mahkota",
+      "file": "hat/mahkota.svg"
+    },
+    {
+      "id": "topi-pesta",
+      "label": "Topi pesta",
+      "file": "hat/topi-pesta.svg"
+    }
+  ],
+  "eyes": [
+    {
+      "id": "bulat",
+      "label": "Kacamata bulat",
+      "file": "eyes/bulat.svg"
+    },
+    {
+      "id": "hitam-keren",
+      "label": "Kacamata hitam",
+      "file": "eyes/hitam-keren.svg"
+    }
+  ],
+  "neck": [
+    {
+      "id": "syal",
+      "label": "Syal",
+      "file": "neck/syal.svg"
+    },
+    {
+      "id": "dasi-kupu",
+      "label": "Dasi kupu-kupu",
+      "file": "neck/dasi-kupu.svg"
+    }
+  ],
+  "cheek": [
+    {
+      "id": "merona",
+      "label": "Merona",
+      "file": "cheek/merona.svg"
+    },
+    {
+      "id": "bintik",
+      "label": "Bintik",
+      "file": "cheek/bintik.svg"
+    }
+  ],
+  "back": [
+    {
+      "id": "jubah",
+      "label": "Jubah",
+      "file": "back/jubah.svg"
+    },
+    {
+      "id": "sayap-kecil",
+      "label": "Sayap kecil",
+      "file": "back/sayap-kecil.svg"
+    }
+  ],
+  "props": [
+    {
+      "id": "piala",
+      "label": "Piala",
+      "file": "props/piala.svg"
+    },
+    {
+      "id": "hati",
+      "label": "Hati",
+      "file": "props/hati.svg"
+    },
+    {
+      "id": "bintang",
+      "label": "Bintang",
+      "file": "props/bintang.svg"
+    }
+  ]
+}

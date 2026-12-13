@@ -57,7 +57,8 @@ src/
   firebase/                init, auth, rooms, rounds, secrets, matches, presence, clock
   screens/                 login, home, game-detail, join, room, history, settings
   components/              turn-popup, reactions, sticker-panel, turn-timer, confirm-dialog,
-                           presence-toast, reveal-gate, confetti
+                           presence-toast, reveal-gate, confetti, avatar
+  assets/avatar/           gambar SVG avatar per bagian (kontrak: docs/avatar-design-brief.md)
   games/
     index.js               registry: daftar semua game
     _template/             contoh kosong untuk game baru
@@ -81,6 +82,7 @@ src/
     quick-messages.json    daftar pesan cepat
     questions/kenal-aku.json
     questions/would-you-rather.json
+    avatar/parts.json      daftar warna, ekspresi, aksesoris, dan properti avatar (+ parts.test.js pemeriksa kontrak gambar)
 public/
   stickers/                file gambar stiker
 firestore.rules

@@ -1,0 +1,55 @@
+/* Avatar berlapis (src/components/avatar.js). Sama di semua template dan mode. */
+.avatar {
+  --avatar-outline: #2c2740;
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--avatar-size, 64px);
+  height: var(--avatar-size, 64px);
+  line-height: 0;
+}
+
+.avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Titik putar lengan sesuai kontrak gambar: bahu kiri (52,140), kanan (148,140). */
+.avatar .avatar-arm-left,
+.avatar .avatar-arm-right {
+  transform-box: view-box;
+  transition: transform 200ms ease;
+}
+
+.avatar .avatar-arm-left {
+  transform-origin: 52px 140px;
+}
+
+.avatar .avatar-arm-right {
+  transform-origin: 148px 140px;
+}
+
+/* Pose dasar yang dipakai adegan dan layar lain. */
+.avatar--pose-raise-right .avatar-arm-right {
+  transform: rotate(-75deg);
+}
+
+.avatar--pose-cheer .avatar-arm-left {
+  transform: rotate(75deg);
+}
+
+.avatar--pose-cheer .avatar-arm-right {
+  transform: rotate(-75deg);
+}
+
+.avatar .avatar-prop {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar .avatar-arm-left,
+  .avatar .avatar-arm-right {
+    transition: none;
+  }
+}

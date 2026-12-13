@@ -94,7 +94,8 @@ Aksesoris memakai warna tetap yang cerah. Tetap pakai `var(--avatar-outline)` un
 ### 4.4 Lengan dan kaki (untuk animasi)
 Kode akan memutar lengan untuk pose mengangkat piala, bertepuk tangan, tos, dan melambai. Di `base/mochi.svg`:
 - Kelompokkan lengan kiri dalam `<g class="avatar-arm-left">` dan lengan kanan dalam `<g class="avatar-arm-right">`.
-- Pangkal lengan (titik putar) **tepat** di bahu: kiri (52,140), kanan (148,140). Lengan harus tampak wajar saat diputar dari 0° sampai ±150° di sekitar titik itu, misalnya ujung lengan bulat dan pangkalnya tersembunyi di balik badan.
+- Pangkal lengan (titik putar) **tepat** di bahu: kiri (52,140), kanan (148,140). Pangkalnya tersembunyi di balik badan, ujungnya bulat.
+- Lengan selalu **di belakang** badan, jadi semua pose bergerak ke atas-samping, bukan ke depan badan. Kode memutar lengan dari pose diam (sekitar 30° di bawah garis datar) sampai sekitar 45° **di atas** garis datar (mengangkat piala, bersorak, tos, melambai). Pastikan lengan cukup panjang agar tetap terlihat di luar badan pada pose itu: ujung lengan sekitar 38–42 satuan dari bahu.
 - Pose diam: lengan menggantung sedikit ke luar dan ke bawah.
 - Kaki dalam `<g class="avatar-feet">`.
 - Urutan dalam berkas: lengan **di belakang** badan → badan → bayangan/kilau → kaki.
