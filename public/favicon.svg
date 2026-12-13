@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Siluet wajah Mochi bulat imut bergaya Ceria, dioptimalkan untuk ukuran kecil (16–64px) -->
+  <path
+    d="M32 6 C49 6 58 17 59.5 33 C61 48 56 57 44 58.5 C38 59.3 26 59.3 20 58.5 C8 57 3 48 4.5 33 C6 17 15 6 32 6 Z"
+    fill="#ffb3c7"
+  />
+  <path
+    d="M56.5 25 C59.5 38 57 54 44 57.5 C38 58.8 26 58.8 20 57.5 C11 55.8 6.5 50 5.5 43 C12 51 24 53.5 37 53 C50 52.5 55 43 56.5 25 Z"
+    fill="#f288a6"
+  />
+  <path
+    d="M15 17 C18 12.5 23.5 10.5 28.5 10.5"
+    fill="none"
+    stroke="#ffffff"
+    stroke-opacity="0.75"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M32 6 C49 6 58 17 59.5 33 C61 48 56 57 44 58.5 C38 59.3 26 59.3 20 58.5 C8 57 3 48 4.5 33 C6 17 15 6 32 6 Z"
+    fill="none"
+    stroke="#2c2740"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <!-- Pipi merona -->
+  <ellipse cx="15.5" cy="39" rx="5" ry="3.2" fill="#ff759c" opacity="0.85" />
+  <ellipse cx="48.5" cy="39" rx="5" ry="3.2" fill="#ff759c" opacity="0.85" />
+  <!-- Mata berbinar -->
+  <circle cx="22.5" cy="31" r="4.3" fill="#2c2740" />
+  <circle cx="41.5" cy="31" r="4.3" fill="#2c2740" />
+  <circle cx="21" cy="29.4" r="1.5" fill="#ffffff" />
+  <circle cx="40" cy="29.4" r="1.5" fill="#ffffff" />
+  <!-- Senyum ceria -->
+  <path
+    d="M25 39.5 Q32 46.5 39 39.5"
+    fill="none"
+    stroke="#2c2740"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
+</svg>
