@@ -3,6 +3,7 @@
 // dengan CSS dan warna badan diatur lewat variabel CSS.
 import parts from "../data/avatar/parts.json";
 import { normalizeAvatar, findColor, partFile } from "../app/avatar.js";
+import { safeColor } from "../app/colors.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -106,4 +107,16 @@ export function createAvatar({ avatar, uid = "", size = 64, face, prop, label, c
 
   wrapper.appendChild(svg);
   return wrapper;
+}
+
+// Avatar pemain di room: avatar dalam cincin berwarna khas pemain (warna yang sama dipakai
+// reaksi mengambang untuk menandai pengirim).
+export function createPlayerAvatar({ player, uid, size = 40, className } = {}) {
+  const ring = document.createElement("span");
+  ring.className = ["player-avatar", className].filter(Boolean).join(" ");
+  ring.style.setProperty("--player-color", safeColor(player?.color));
+  ring.appendChild(
+    createAvatar({ avatar: player?.avatar, uid, size, label: `Avatar ${player?.name || "Pemain"}` })
+  );
+  return ring;
 }

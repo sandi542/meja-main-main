@@ -43,12 +43,16 @@
   background: var(--shell-surface-muted);
 }
 
-.room-player__dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--shell-border);
+/* Avatar pemain dalam cincin warna khasnya (lobby dan bilah skor) */
+.player-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--shell-surface-muted);
+  box-shadow: 0 0 0 3px var(--player-color);
 }
 
 .room-player__name {
@@ -67,8 +71,8 @@
 .score-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
   border-radius: var(--radius-pill);
   background: var(--shell-surface);
   border: 2px solid var(--shell-border);
@@ -170,4 +174,8 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+.score-chip.muted {
+  padding-left: 12px;
 }

@@ -1,5 +1,5 @@
 import { el } from "../app/dom.js";
-import { safeColor } from "../app/colors.js";
+import { createPlayerAvatar } from "../components/avatar.js";
 import { appState } from "../app/state.js";
 import { dispatchGameAction, handleTurnTimeout } from "../firebase/rounds.js";
 import { saveSecret, clearSecret } from "../firebase/secrets.js";
@@ -88,10 +88,21 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
   timerSlot.appendChild(turnTimer.root);
   const turnNotifier = createTurnNotifier();
 
+  // Room diperbarui sangat sering (detak koneksi); bilah skor hanya digambar ulang jika isinya berubah.
+  let scoreboardKey = "";
+
   function renderScoreboard(room, game) {
     const order = room.playerOrder || [];
     const players = room.players || {};
     const gameScores = room.scores?.[game.id] || {};
+    const key = JSON.stringify([
+      game.id,
+      game.kind,
+      gameScores,
+      order.map((uid) => [uid, players[uid]?.name, players[uid]?.color, players[uid]?.avatar])
+    ]);
+    if (key === scoreboardKey && scoreBar.childElementCount > 0) return;
+    scoreboardKey = key;
 
     const chips = order.map((uid) => {
       const p = players[uid] || { name: "Pemain", color: "#ff6b4a" };
@@ -99,10 +110,7 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       return el(
         "div",
         { className: "score-chip" },
-        el("span", {
-          className: "room-player__dot",
-          attrs: { style: `background:${safeColor(p.color)}` }
-        }),
+        createPlayerAvatar({ player: p, uid, size: 28 }),
         el("span", { text: `${p.name}: ${wins}` })
       );
     });
