@@ -1,0 +1,323 @@
+/* Nuansa Skala Rasa: studio radio retro ceria dengan bilah frekuensi warna-warni */
+.game-skala-rasa {
+  width: 100%;
+  max-width: 460px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 3px solid #3d2314;
+  box-shadow: 0 6px 0 #3d2314;
+  background: repeating-linear-gradient(90deg, #f6e3c2 0 6px, #f1d9b0 6px 12px);
+  color: #3d2314;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-skala-rasa p {
+  margin: 0;
+}
+
+.game-skala-rasa__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.game-skala-rasa__pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #3d2314;
+  color: #fde68a;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.game-skala-rasa__guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.game-skala-rasa__scale {
+  padding: 10px;
+  border-radius: 16px;
+  border: 3px solid #3d2314;
+  background: #fffaf0;
+  box-shadow: 0 4px 0 #3d2314;
+}
+
+.game-skala-rasa__poles {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  margin-bottom: 26px;
+}
+
+.game-skala-rasa__pole {
+  max-width: 48%;
+  overflow-wrap: anywhere;
+}
+
+.game-skala-rasa__pole.is-left {
+  color: #1d4ed8;
+}
+
+.game-skala-rasa__pole.is-right {
+  color: #c2410c;
+  text-align: right;
+}
+
+.game-skala-rasa__bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  border-radius: 10px;
+  overflow: visible;
+  background: linear-gradient(90deg, #60a5fa, #34d399, #facc15, #fb923c, #ef4444);
+}
+
+.game-skala-rasa__tick {
+  text-align: center;
+  padding: 6px 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.game-skala-rasa__tick:first-child {
+  border-left: none;
+}
+
+.game-skala-rasa__pin {
+  position: absolute;
+  bottom: 100%;
+  left: var(--pos);
+  transform: translateX(-50%);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.game-skala-rasa__pin.is-guess {
+  bottom: auto;
+  top: 100%;
+}
+
+.game-skala-rasa__pin.is-slide {
+  animation: sr-slide 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.game-skala-rasa__pin.is-slide::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid #ef4444;
+  animation: sr-wave 900ms ease-out 1.4s 2 both;
+}
+
+.game-skala-rasa__hint,
+.game-skala-rasa__verdict,
+.game-skala-rasa__lead {
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-skala-rasa__verdict,
+.game-skala-rasa__lead {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.15rem;
+}
+
+.game-skala-rasa__verdict {
+  animation: sr-rise 400ms ease-out 1.4s both;
+}
+
+.game-skala-rasa__error {
+  text-align: center;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.game-skala-rasa__clue-form {
+  display: flex;
+  gap: 8px;
+}
+
+.game-skala-rasa__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 3px solid #3d2314;
+  font: inherit;
+  font-size: 16px;
+}
+
+.game-skala-rasa button {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 3px solid #3d2314;
+  background: #ffffff;
+  color: #3d2314;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #3d2314;
+}
+
+.game-skala-rasa button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.game-skala-rasa button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.game-skala-rasa .game-skala-rasa__primary {
+  padding: 0 14px;
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.game-skala-rasa__clue {
+  padding: 10px;
+  border-radius: 16px;
+  background: #3d2314;
+  color: #fde68a;
+  text-align: center;
+}
+
+.game-skala-rasa__clue-label {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.game-skala-rasa__clue-text {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.game-skala-rasa__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-skala-rasa__numbers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.game-skala-rasa__number.is-picked {
+  background: #facc15;
+}
+
+.game-skala-rasa__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.game-skala-rasa__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+}
+
+.game-skala-rasa__chip.is-ready {
+  background: #86efac;
+}
+
+.game-skala-rasa__result,
+.game-skala-rasa__final {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-skala-rasa__result {
+  padding-top: 4px;
+}
+
+.game-skala-rasa__result .game-skala-rasa__scale {
+  margin-bottom: 18px;
+}
+
+.game-skala-rasa__score {
+  text-align: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.game-skala-rasa__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.game-skala-rasa__row strong {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+.game-skala-rasa__row-poles {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.game-skala-rasa__row-clue {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.game-skala-rasa__row.is-rise {
+  animation: sr-rise 500ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes sr-slide {
+  0% { left: 0%; }
+  60% { left: 100%; }
+  100% { left: var(--pos); }
+}
+
+@keyframes sr-wave {
+  from { transform: scale(0.6); opacity: 1; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes sr-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-skala-rasa__pin.is-slide,
+  .game-skala-rasa__pin.is-slide::after,
+  .game-skala-rasa__verdict,
+  .game-skala-rasa__row.is-rise {
+    animation: none;
+  }
+}

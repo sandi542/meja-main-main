@@ -13,8 +13,9 @@ import tebakKapal from "./tebak-kapal/index.js";
 import siapaPalingMungkin from "./siapa-paling-mungkin/index.js";
 import lelangBintang from "./lelang-bintang/index.js";
 import tebakUrutan from "./tebak-urutan/index.js";
+import skalaRasa from "./skala-rasa/index.js";
 
-const games = [ticTacToe, empatSejajar, suit, tebakAngka, kartuMemori, urutanAngka, hangmanDuel, wouldYouRather, kenalAku, tebakKapal, siapaPalingMungkin, lelangBintang, tebakUrutan];
+const games = [ticTacToe, empatSejajar, suit, tebakAngka, kartuMemori, urutanAngka, hangmanDuel, wouldYouRather, kenalAku, tebakKapal, siapaPalingMungkin, lelangBintang, tebakUrutan, skalaRasa];
 
 export default games;
 

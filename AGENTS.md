@@ -87,6 +87,7 @@ src/
     questions/would-you-rather.json
     questions/siapa-paling-mungkin.json
     questions/tebak-urutan.json
+    questions/skala-rasa.json
     avatar/parts.json      daftar warna, ekspresi, aksesoris, dan properti avatar (+ parts.test.js pemeriksa kontrak gambar)
 public/
   stickers/                file gambar stiker
@@ -193,6 +194,8 @@ Konten ini harus bisa ditambah **tanpa mengubah kode**:
   `{ "id": "p036", "text": "lupa mematikan kompor?" }`
 - Tema Tebak Urutan: tambahkan entri di `src/data/questions/tebak-urutan.json` (tepat 4 hal yang berbeda):
   `{ "id": "tu33", "title": "Warna favorit", "items": ["Merah", "Biru", "Hijau", "Kuning"] }`
+- Kutub Skala Rasa: tambahkan entri di `src/data/questions/skala-rasa.json`:
+  `{ "id": "sr33", "left": "Pendiam", "right": "Cerewet" }`
 
 - Aksesoris, ekspresi, dan warna avatar: taruh SVG di `src/assets/avatar/<bagian>/<id>.svg` sesuai kontrak di `docs/avatar-design-brief.md`, lalu tambahkan entri di `src/data/avatar/parts.json`:
   `{ "id": "topi-koki", "label": "Topi koki", "file": "hat/topi-koki.svg" }`

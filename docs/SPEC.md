@@ -146,6 +146,7 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 | Siapa Paling Mungkin | Panggung kuis malam ungu dengan kartu pernyataan kuning |
 | Lelang Bintang | Panggung lelang malam bertabur bintang dengan kartu hadiah emas |
 | Tebak Urutan | Panggung acara bincang-bincang pastel dengan kartu peringkat bernomor |
+| Skala Rasa | Studio radio retro ceria dengan bilah frekuensi warna-warni |
 
 ### 4.4 Avatar
 Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul di Beranda karakter, Ubah avatar, lobby, bilah pemain saat bermain, dan animasi hasil (6.7).
@@ -324,6 +325,7 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 | 11 | Siapa Paling Mungkin (2–5 pemain) | `siapa-paling-mungkin` | – | pilihan |
 | 12 | Lelang Bintang (2–5 pemain) | `lelang-bintang` | – | tawaran |
 | 13 | Tebak Urutan (2–5 pemain) | `tebak-urutan` | – | urutan |
+| 14 | Skala Rasa (2–5 pemain, kerja sama) | `skala-rasa` | – | angka target |
 
 \* Lihat bagian 9.3 tentang batasan kerahasiaan susunan kartu.
 
@@ -421,6 +423,16 @@ Game pertama untuk lebih dari dua pemain (Fase 6, atas permintaan pemilik). Pali
 - Akhir: poin tertinggi menang; sama tertinggi **menang bersama**; seri hanya jika semua sama. Papan akhir muncul dari peringkat terbawah (6.6).
 - Tanpa timer dan tanpa mode Main sendiri.
 
+### 8.14 Skala Rasa (2–5 pemain, kerja sama)
+- 5 babak. Setiap babak satu pemain menjadi **Penunjuk** (bergiliran sesuai urutan pemain), sisanya **penebak**. Muncul dua kutub berlawanan dari bank `src/data/questions/skala-rasa.json` (misalnya Dingin ↔ Panas) dan bilah skala 1–10.
+- Perangkat Penunjuk mengacak angka target 1–10 dan menyimpannya di dokumen rahasianya (pola penjawab, 9.2). Hanya Penunjuk yang melihat target di bilahnya.
+- Penunjuk mengirim satu petunjuk: 1–40 karakter, **tanpa angka** (ditolak dengan pesan). Petunjuk tampil untuk semua dengan `textContent`.
+- Penebak berdiskusi di luar aplikasi, lalu masing-masing memilih angka 1–10 dan mengunci. Tebakan yang sudah terkunci terlihat semua pemain. Setelah semua penebak mengunci, perangkat Penunjuk otomatis membuka target.
+- Poin tim per babak dari rata-rata tebakan (dibulatkan): tepat +3, selisih 1 +2, selisih 2 +1, lebih jauh 0. Maksimal 15.
+- Hasil babak: jarum target meluncur di sepanjang bilah lalu berhenti dengan gelombang, tebakan tim ditandai di bawah bilah. Lanjut otomatis setelah 5 detik.
+- Akhir: skor tim X/15 dengan predikat (0–5 *Masih Pemanasan*, 6–10 *Mulai Sehati*, 11–15 *Telepati Mochi*) dan daftar kelima babak. Hasil dicatat sebagai `coopScore { matched: skor, total: 15 }`, jadi Riwayat menulis "Cocok 9 dari 15".
+- Batasan yang diterima: Penunjuk bisa saja berbohong soal targetnya (sama dengan Tebak Angka). Tanpa timer dan tanpa mode Main sendiri.
+
 ---
 
 ## 9. Informasi rahasia (tanpa server)
@@ -431,7 +443,7 @@ Aplikasi tidak memakai server atau Cloud Functions, jadi kerahasiaan dijaga deng
 Setiap informasi tersembunyi disimpan di `rooms/{code}/secrets/{uid}`. Security Rules hanya mengizinkan pemiliknya membaca dan menulis dokumen itu.
 
 ### 9.2 Pola "penjawab"
-Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, Tebak Kapal, Hangman Duel):
+Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, Tebak Kapal, Hangman Duel, Skala Rasa):
 1. Penebak menulis gerakannya ke dokumen room (misalnya `pendingGuess: 42`).
 2. Klien milik pemain yang menyimpan rahasia membaca gerakan itu, membandingkannya dengan rahasianya sendiri, lalu menulis jawabannya ke dokumen room ("Lebih tinggi", "Kena", posisi huruf).
 3. Jawaban hanya berisi informasi yang memang boleh diketahui lawan.
@@ -439,7 +451,7 @@ Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, 
 Karena pemain yang menyimpan rahasia harus online untuk menjawab, aturan putus koneksi (5.6) juga menjeda game saat dia terputus.
 
 ### 9.3 Pilihan serentak (commit-reveal)
-Untuk Suit, Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang, dan Tebak Urutan:
+Untuk Suit, Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang, dan Tebak Urutan (Skala Rasa memakai pola penjawab 9.2):
 1. Setiap pemain menulis pilihannya ke dokumen rahasianya sendiri dan menandai `ready: true` di dokumen room.
 2. Setelah semua pemain `ready`, setiap klien menyalin pilihannya dari dokumen rahasia ke dokumen room. Hasil dihitung setelah semua pilihan terbuka.
 3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang, Tebak Urutan) belum memakai hash dan masih mempercayai klien.
@@ -554,3 +566,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.5: game pertama untuk 2–5 pemain, Siapa Paling Mungkin (8.11), beserta bank pernyataan. Judul bagian 8 dan tabel nuansa (4.3) diperbarui. |
 | 2026-12-13 | Versi 1.6: game 2–5 pemain Lelang Bintang (8.12), dari dokumen ide `docs/spesifikasi_7_ide_game_baru_meja_main_main.md`. |
 | 2026-12-13 | Versi 1.7: game 2–5 pemain Tebak Urutan (8.13) beserta bank tema. Lelang Bintang menampilkan hasil babak terakhir di bawah papan akhir. |
+| 2026-12-13 | Versi 1.8: game kerja sama 2–5 pemain Skala Rasa (8.14) beserta bank kutub. |
