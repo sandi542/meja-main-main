@@ -147,6 +147,7 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 | Lelang Bintang | Panggung lelang malam bertabur bintang dengan kartu hadiah emas |
 | Tebak Urutan | Panggung acara bincang-bincang pastel dengan kartu peringkat bernomor |
 | Skala Rasa | Studio radio retro ceria dengan bilah frekuensi warna-warni |
+| Jejak Warna | Taman ubin keramik warna-warni yang cerah |
 
 ### 4.4 Avatar
 Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul di Beranda karakter, Ubah avatar, lobby, bilah pemain saat bermain, dan animasi hasil (6.7).
@@ -326,6 +327,7 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 | 12 | Lelang Bintang (2–5 pemain) | `lelang-bintang` | – | tawaran |
 | 13 | Tebak Urutan (2–5 pemain) | `tebak-urutan` | – | urutan |
 | 14 | Skala Rasa (2–5 pemain, kerja sama) | `skala-rasa` | – | angka target |
+| 15 | Jejak Warna (2–5 pemain) | `jejak-warna` | opsional | – |
 
 \* Lihat bagian 9.3 tentang batasan kerahasiaan susunan kartu.
 
@@ -432,6 +434,16 @@ Game pertama untuk lebih dari dua pemain (Fase 6, atas permintaan pemilik). Pali
 - Hasil babak: jarum target meluncur di sepanjang bilah lalu berhenti dengan gelombang, tebakan tim ditandai di bawah bilah. Lanjut otomatis setelah 5 detik.
 - Akhir: skor tim X/15 dengan predikat (0–5 *Masih Pemanasan*, 6–10 *Mulai Sehati*, 11–15 *Telepati Mochi*) dan daftar kelima babak. Hasil dicatat sebagai `coopScore { matched: skor, total: 15 }`, jadi Riwayat menulis "Cocok 9 dari 15".
 - Batasan yang diterima: Penunjuk bisa saja berbohong soal targetnya (sama dengan Tebak Angka). Tanpa timer dan tanpa mode Main sendiri.
+
+### 8.15 Jejak Warna (2–5 pemain)
+- Papan 5×5 (array datar 25). Nilai petak 1, 2, atau 3 diacak dari seed dan terlihat semua (titik dan warna ubin berbeda per nilai). Tanpa rahasia.
+- Pemain bergiliran sesuai urutan pemain menempel satu stiker berwarna miliknya (warna pemain di room) di petak kosong dan langsung mendapat nilai petak itu.
+- Stiker pertama bebas. Berikutnya harus **bersebelahan** (atas, bawah, kiri, kanan) dengan stiker sendiri. Jika tidak ada petak kosong di sebelah stikernya (terkepung), boleh lompat ke petak kosong mana saja dengan penalti **−1**. Petak yang sah disorot berkedip saat giliranmu (garis putus-putus untuk lompatan).
+- Bonus **+3 untuk setiap garis 3 stiker sendiri yang sejajar** mendatar atau tegak dan memuat stiker yang baru ditempel (keputusan pemilik: 4 sejajar = 2 garis; menempel di tengah 5 sejajar = 3 garis baru).
+- Jatah: 5 stiker per pemain (berdua: 8). Permainan selesai setelah semua jatah terpakai atau papan penuh.
+- Timer opsional (0, 15, 25, 30, 60 detik). Waktu habis: stiker otomatis ditempel di petak sah bernilai tertinggi (indeks terkecil jika sama).
+- Akhir: poin tertinggi menang; sama tertinggi **menang bersama**; seri hanya jika semua sama. Animasi pengungkapan (6.6): petak milik pemenang menyala bergelombang.
+- Tanpa mode Main sendiri.
 
 ---
 
@@ -567,3 +579,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.6: game 2–5 pemain Lelang Bintang (8.12), dari dokumen ide `docs/spesifikasi_7_ide_game_baru_meja_main_main.md`. |
 | 2026-12-13 | Versi 1.7: game 2–5 pemain Tebak Urutan (8.13) beserta bank tema. Lelang Bintang menampilkan hasil babak terakhir di bawah papan akhir. |
 | 2026-12-13 | Versi 1.8: game kerja sama 2–5 pemain Skala Rasa (8.14) beserta bank kutub. |
+| 2026-12-13 | Versi 1.9: game 2–5 pemain Jejak Warna (8.15). |

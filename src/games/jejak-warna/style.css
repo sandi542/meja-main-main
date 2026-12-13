@@ -1,0 +1,154 @@
+/* Nuansa Jejak Warna: taman ubin keramik warna-warni yang cerah */
+.game-jejak-warna {
+  width: 100%;
+  max-width: 440px;
+  padding: 12px;
+  border-radius: 22px;
+  border: 3px solid #14532d;
+  box-shadow: 0 6px 0 #14532d;
+  background: linear-gradient(180deg, #dcfce7, #bbf7d0);
+  color: #14532d;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-jejak-warna__players {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.game-jejak-warna__player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  border: 3px solid var(--color);
+  background: #ffffff;
+}
+
+.game-jejak-warna__player.is-turn {
+  background: var(--color);
+  color: #ffffff;
+}
+
+.game-jejak-warna__info {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.game-jejak-warna__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.game-jejak-warna__board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #166534;
+}
+
+.game-jejak-warna__cell {
+  aspect-ratio: 1;
+  min-width: 44px;
+  border-radius: 12px;
+  border: 3px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  color: #14532d;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0 25%, transparent 25% 75%, rgba(255, 255, 255, 0.6) 75%),
+    #fef9c3;
+}
+
+.game-jejak-warna__cell[data-value="2"]:not(.is-owned) {
+  background-color: #fde68a;
+}
+
+.game-jejak-warna__cell[data-value="3"]:not(.is-owned) {
+  background-color: #fdba74;
+}
+
+.game-jejak-warna__dots {
+  font-size: 1.1rem;
+  letter-spacing: -1px;
+}
+
+.game-jejak-warna__cell.is-legal,
+.game-jejak-warna__cell.is-jump {
+  cursor: pointer;
+  border-color: #ffffff;
+  animation: jw-blink 1.4s ease-in-out infinite;
+}
+
+.game-jejak-warna__cell.is-jump {
+  border-style: dashed;
+}
+
+.game-jejak-warna__cell:disabled:not(.is-owned) {
+  opacity: 0.85;
+}
+
+.game-jejak-warna__cell.is-owned {
+  background: var(--color);
+}
+
+.game-jejak-warna__sticker {
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.85);
+  color: #14532d;
+  font-size: 0.95rem;
+}
+
+.game-jejak-warna__cell.is-new {
+  animation: jw-pop 400ms ease-out both;
+}
+
+/* Petak pemenang menyala bergelombang seperti lampu taman */
+.game-jejak-warna__cell.is-glow {
+  animation: jw-glow 900ms ease-in-out 2 both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.game-jejak-warna__hint {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+@keyframes jw-blink {
+  50% { border-color: #22c55e; }
+}
+
+@keyframes jw-pop {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
+}
+
+@keyframes jw-glow {
+  50% { transform: scale(1.1); box-shadow: 0 0 14px 4px #fef08a; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-jejak-warna__cell.is-legal,
+  .game-jejak-warna__cell.is-jump,
+  .game-jejak-warna__cell.is-new,
+  .game-jejak-warna__cell.is-glow {
+    animation: none;
+  }
+}
