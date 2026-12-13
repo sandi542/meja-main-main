@@ -53,3 +53,25 @@
     transition: none;
   }
 }
+
+/* Animasi diam: bernapas halus (Beranda karakter, Ubah avatar). */
+.avatar--idle svg {
+  transform-origin: 50% 94%;
+  animation: avatar-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes avatar-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar--idle svg {
+    animation: none;
+  }
+}

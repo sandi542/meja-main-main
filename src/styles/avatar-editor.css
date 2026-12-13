@@ -1,0 +1,148 @@
+/* Layar Ubah avatar (SPEC 3.4) */
+.avatar-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.avatar-editor__title {
+  margin: 0;
+}
+
+.avatar-editor__layout {
+  display: grid;
+  /* minmax(0, …) agar baris tab yang panjang menggulir, bukan melebarkan kartu */
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.avatar-editor__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--shell-surface-muted);
+  border: var(--border-width) solid var(--shell-border-soft);
+}
+
+.avatar-editor__preview {
+  display: flex;
+  justify-content: center;
+  min-height: 180px;
+}
+
+.avatar-editor__picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.avatar-editor__tabs {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.avatar-editor__tab {
+  flex-shrink: 0;
+  min-height: var(--touch-min);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--shell-border-soft);
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-editor__tab.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.avatar-editor__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-sm);
+}
+
+.avatar-editor__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 96px;
+  padding: 8px 4px;
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--shell-border-soft);
+  background: var(--shell-surface);
+  color: var(--shell-text);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.avatar-editor__tile:hover {
+  border-color: var(--color-primary);
+}
+
+.avatar-editor__tile.is-selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary);
+}
+
+.avatar-editor__tile-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.avatar-editor__swatch {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 3px solid #2c2740;
+}
+
+.avatar-editor__footer {
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .avatar-editor__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  .avatar-editor__stage {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: var(--space-sm);
+  }
+
+  .avatar-editor__preview {
+    min-height: 0;
+  }
+
+  .avatar-editor__preview .avatar {
+    --avatar-size: 132px !important;
+  }
+
+  .avatar-editor__options {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+
+  .avatar-editor__footer .btn {
+    flex: 1;
+  }
+}

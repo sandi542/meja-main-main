@@ -11,6 +11,7 @@ export function parseRoute(hashString = window.location.hash) {
   if (head === "room" && parts[1]) return { name: "room", params: { code: decodeURIComponent(parts[1]).toUpperCase() } };
   if (head === "history") return { name: "history", params: {} };
   if (head === "settings") return { name: "settings", params: {} };
+  if (head === "avatar") return { name: "avatar", params: {} };
 
   return { name: "home", params: {} };
 }

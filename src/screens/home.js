@@ -1,6 +1,7 @@
 import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
 import games, { getCapacityLabel } from "../games/index.js";
+import { createAvatar } from "../components/avatar.js";
 
 export default function renderHomeScreen(container, { navigate }) {
   const playerName = appState.profile?.displayName || "Pemain";
@@ -41,9 +42,20 @@ export default function renderHomeScreen(container, { navigate }) {
     createTopbar({ navigate, active: "home" }),
     el(
       "section",
-      { className: "stack" },
-      el("h1", { text: `Halo, ${playerName}!` }),
-      el("p", { className: "muted", text: "Pilih game untuk membuat room baru, atau gabung memakai kode dari temanmu." })
+      { className: "row home-greeting" },
+      createAvatar({ avatar: appState.profile?.avatar, uid: appState.user?.uid, size: 72, label: "Avatarmu" }),
+      el(
+        "div",
+        { className: "stack home-greeting__text" },
+        el("h1", { text: `Halo, ${playerName}!` }),
+        el("p", { className: "muted", text: "Pilih game untuk membuat room baru, atau gabung memakai kode dari temanmu." })
+      ),
+      el("button", {
+        className: "btn btn-secondary",
+        type: "button",
+        text: "Ubah Avatar",
+        on: { click: () => navigate("/avatar") }
+      })
     ),
     content
   );

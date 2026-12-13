@@ -103,7 +103,8 @@ if (appContainer) {
       join: lazy(() => import("./screens/join.js")),
       room: lazy(() => import("./screens/room.js")),
       history: lazy(() => import("./screens/history.js")),
-      settings: lazy(() => import("./screens/settings.js"))
+      settings: lazy(() => import("./screens/settings.js")),
+      avatar: lazy(() => import("./screens/avatar-editor.js"))
     },
     onBeforeRender(route) {
       if (!appState.authReady) return null;

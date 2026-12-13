@@ -46,3 +46,34 @@
   color: var(--shell-text-muted);
   flex: 1;
 }
+
+/* Sapaan dengan avatar di Beranda */
+.home-greeting {
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: nowrap;
+}
+
+.home-greeting__text {
+  flex: 1;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.home-greeting__text h1 {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .home-greeting {
+    flex-wrap: wrap;
+  }
+
+  .home-greeting__text {
+    flex-basis: calc(100% - 90px);
+  }
+
+  .home-greeting .btn {
+    width: 100%;
+  }
+}
