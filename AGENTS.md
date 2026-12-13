@@ -86,6 +86,7 @@ src/
     questions/kenal-aku.json
     questions/would-you-rather.json
     questions/siapa-paling-mungkin.json
+    questions/tebak-urutan.json
     avatar/parts.json      daftar warna, ekspresi, aksesoris, dan properti avatar (+ parts.test.js pemeriksa kontrak gambar)
 public/
   stickers/                file gambar stiker
@@ -190,6 +191,8 @@ Konten ini harus bisa ditambah **tanpa mengubah kode**:
   `{ "id": "w031", "a": "Bisa terbang", "b": "Bisa menghilang" }`
 - Pernyataan Siapa Paling Mungkin: tambahkan entri di `src/data/questions/siapa-paling-mungkin.json` (teks melanjutkan kalimat "Siapa yang paling mungkin…"):
   `{ "id": "p036", "text": "lupa mematikan kompor?" }`
+- Tema Tebak Urutan: tambahkan entri di `src/data/questions/tebak-urutan.json` (tepat 4 hal yang berbeda):
+  `{ "id": "tu33", "title": "Warna favorit", "items": ["Merah", "Biru", "Hijau", "Kuning"] }`
 
 - Aksesoris, ekspresi, dan warna avatar: taruh SVG di `src/assets/avatar/<bagian>/<id>.svg` sesuai kontrak di `docs/avatar-design-brief.md`, lalu tambahkan entri di `src/data/avatar/parts.json`:
   `{ "id": "topi-koki", "label": "Topi koki", "file": "hat/topi-koki.svg" }`

@@ -145,6 +145,7 @@ Setiap game punya suasana visual sendiri, tetap dalam gaya kartun Ceria:
 | Would You Rather | Dua kartu warna kontras berhadapan kiri dan kanan |
 | Siapa Paling Mungkin | Panggung kuis malam ungu dengan kartu pernyataan kuning |
 | Lelang Bintang | Panggung lelang malam bertabur bintang dengan kartu hadiah emas |
+| Tebak Urutan | Panggung acara bincang-bincang pastel dengan kartu peringkat bernomor |
 
 ### 4.4 Avatar
 Setiap akun punya satu karakter lucu yang bisa diatur tampilannya. Avatar muncul di Beranda karakter, Ubah avatar, lobby, bilah pemain saat bermain, dan animasi hasil (6.7).
@@ -322,6 +323,7 @@ Keterangan kolom **Rahasia**: game yang punya informasi tersembunyi dari lawan. 
 | 10 | Would You Rather | `would-you-rather` | – | pilihan |
 | 11 | Siapa Paling Mungkin (2–5 pemain) | `siapa-paling-mungkin` | – | pilihan |
 | 12 | Lelang Bintang (2–5 pemain) | `lelang-bintang` | – | tawaran |
+| 13 | Tebak Urutan (2–5 pemain) | `tebak-urutan` | – | urutan |
 
 \* Lihat bagian 9.3 tentang batasan kerahasiaan susunan kartu.
 
@@ -409,6 +411,15 @@ Game pertama untuk lebih dari dua pemain (Fase 6, atas permintaan pemilik). Pali
 - Hasil babak: kartu tawaran membalik serentak, lalu kalimat hasil ("Terjual!", "seri, koin hangus", atau "tidak ada yang menawar") muncul seperti ketukan palu. Lanjut otomatis seperti 8.11.
 - Akhir: bintang terbanyak menang; jika sama, sisa koin terbanyak. Yang masih sama kuat **menang bersama**; seri hanya jika semua pemain sama kuat. Papan akhir muncul dari peringkat terbawah (6.6).
 - Tanpa timer dan tanpa mode Main sendiri (Fase 6: mesin Main sendiri baru mendukung satu lawan komputer).
+- Babak terakhir langsung berakhir; hasil babak itu ditampilkan di bawah papan akhir.
+
+### 8.13 Tebak Urutan (2–5 pemain)
+- Setiap babak satu pemain menjadi **Bintang Tamu** (bergiliran sesuai urutan pemain; tiap pemain sekali, berdua masing-masing dua kali). Tema diambil acak dari bank `src/data/questions/tebak-urutan.json` (tiap tema: judul dan 4 hal).
+- Bintang Tamu mengurutkan 4 hal dari favorit #1 sampai #4; penebak menyusun urutan yang mereka kira milik Bintang Tamu. Caranya: ketuk hal satu per satu (ketuk lagi untuk melepas nomor, tombol Ulangi). Semua mengunci **bersamaan** secara rahasia (commit-reveal, 9.3), jadi penebak juga tidak bisa saling mencontek.
+- Poin penebak: +1 untuk setiap posisi yang tepat, +1 bonus jika keempatnya tepat (maks 5 per babak). Bintang Tamu tidak mendapat poin di babaknya; adil karena semua mendapat giliran yang sama.
+- Hasil babak: urutan asli dibuka dari #4 ke #1, lalu baris tiap penebak dengan tanda ✅/❌ per posisi dan poinnya. Lanjut otomatis setelah 5 detik (pemain lain cadangan 8,5 detik). Babak terakhir ditampilkan di bawah papan akhir.
+- Akhir: poin tertinggi menang; sama tertinggi **menang bersama**; seri hanya jika semua sama. Papan akhir muncul dari peringkat terbawah (6.6).
+- Tanpa timer dan tanpa mode Main sendiri.
 
 ---
 
@@ -428,10 +439,10 @@ Untuk game yang lawan harus diberi jawaban dari informasi rahasia (Tebak Angka, 
 Karena pemain yang menyimpan rahasia harus online untuk menjawab, aturan putus koneksi (5.6) juga menjeda game saat dia terputus.
 
 ### 9.3 Pilihan serentak (commit-reveal)
-Untuk Suit, Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, dan Lelang Bintang:
+Untuk Suit, Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang, dan Tebak Urutan:
 1. Setiap pemain menulis pilihannya ke dokumen rahasianya sendiri dan menandai `ready: true` di dokumen room.
 2. Setelah semua pemain `ready`, setiap klien menyalin pilihannya dari dokumen rahasia ke dokumen room. Hasil dihitung setelah semua pilihan terbuka.
-3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang) belum memakai hash dan masih mempercayai klien.
+3. **Khusus Suit:** `commit` membawa `hash = SHA-256(pilihan:nonce)` dan `reveal` membawa pilihan beserta nonce; aturan game menolak `reveal` yang tidak cocok dengan hash, sehingga pemain tidak bisa mengganti pilihan setelah melihat lawan. Game lain (Seberapa Kenal Aku, Would You Rather, Siapa Paling Mungkin, Lelang Bintang, Tebak Urutan) belum memakai hash dan masih mempercayai klien.
 
 ### 9.4 Batasan yang diterima
 Susunan kartu di Kartu Memori dan Urutan Angka harus diketahui oleh kedua klien untuk ditampilkan, sehingga secara teknis bisa diintip lewat developer tools. Untuk permainan antar teman, ini **diterima** dan dicatat sebagai batasan. Susunan disimpan teracak (tidak dalam bentuk yang langsung terbaca) untuk mencegah intipan yang tidak disengaja.
@@ -542,3 +553,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Versi 1.4: Main sendiri tahap 2, lawan komputer untuk Suit, Tic-Tac-Toe, dan Empat Sejajar (3.10); bentuk catatan lawan komputer di `users.soloRecords` (10). Riwayat menamai bagiannya "Main Sendiri". |
 | 2026-12-13 | Versi 1.5: game pertama untuk 2–5 pemain, Siapa Paling Mungkin (8.11), beserta bank pernyataan. Judul bagian 8 dan tabel nuansa (4.3) diperbarui. |
 | 2026-12-13 | Versi 1.6: game 2–5 pemain Lelang Bintang (8.12), dari dokumen ide `docs/spesifikasi_7_ide_game_baru_meja_main_main.md`. |
+| 2026-12-13 | Versi 1.7: game 2–5 pemain Tebak Urutan (8.13) beserta bank tema. Lelang Bintang menampilkan hasil babak terakhir di bawah papan akhir. |

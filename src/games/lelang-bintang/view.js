@@ -230,6 +230,7 @@ export function update(ctx) {
 
   if (state.phase === "done") {
     parts.push(node("p", `${C}__lead`, ctx.revealing ? "Menghitung bintang…" : "Hasil lelang"), finalBoard(ctx));
+    if (!ctx.revealing) parts.push(roundResult(ctx)); // babak terakhir langsung selesai tanpa tahap hasil
   } else {
     parts.push(prizeStrip(ctx), standings(ctx));
     if (state.phase === "show") parts.push(roundResult(ctx));

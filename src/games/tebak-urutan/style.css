@@ -1,0 +1,240 @@
+/* Nuansa Tebak Urutan: panggung acara bincang-bincang pastel dengan kartu peringkat bernomor */
+.game-tebak-urutan {
+  width: 100%;
+  max-width: 460px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 3px solid #3b2a4a;
+  box-shadow: 0 6px 0 #3b2a4a;
+  background: linear-gradient(180deg, #ffd6e7 0%, #e0d4ff 60%, #cdeffd 100%);
+  color: #3b2a4a;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.game-tebak-urutan p {
+  margin: 0;
+}
+
+.game-tebak-urutan__points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.game-tebak-urutan__point {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.game-tebak-urutan__point.is-ready {
+  background: #86efac;
+}
+
+.game-tebak-urutan__card {
+  padding: 12px;
+  border-radius: 18px;
+  border: 3px solid #3b2a4a;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 4px 0 #3b2a4a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-tebak-urutan__progress {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.game-tebak-urutan__title,
+.game-tebak-urutan__lead {
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.game-tebak-urutan__guest {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.game-tebak-urutan__hint {
+  text-align: center;
+  font-weight: 700;
+}
+
+.game-tebak-urutan__panel,
+.game-tebak-urutan__items,
+.game-tebak-urutan__result,
+.game-tebak-urutan__final {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-tebak-urutan button {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 3px solid #3b2a4a;
+  background: #ffffff;
+  color: #3b2a4a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #3b2a4a;
+}
+
+.game-tebak-urutan button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+.game-tebak-urutan button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.game-tebak-urutan__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  text-align: left;
+}
+
+.game-tebak-urutan__item.is-picked {
+  background: #fbcfe8;
+}
+
+.game-tebak-urutan__badge {
+  flex: 0 0 40px;
+  height: 32px;
+  border-radius: 10px;
+  border: 2px dashed #a78bfa;
+  display: grid;
+  place-items: center;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+}
+
+.game-tebak-urutan__item.is-picked .game-tebak-urutan__badge,
+.game-tebak-urutan__slot .game-tebak-urutan__badge {
+  border: none;
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.game-tebak-urutan__label {
+  overflow-wrap: anywhere;
+}
+
+.game-tebak-urutan__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.game-tebak-urutan__ghost {
+  flex: 1;
+}
+
+.game-tebak-urutan .game-tebak-urutan__lock {
+  flex: 2;
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.game-tebak-urutan__truth {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  perspective: 600px;
+}
+
+/* Kartu urutan asli membalik dari #4 ke #1 */
+.game-tebak-urutan__slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  font-weight: 700;
+  animation: tu-flip 500ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.game-tebak-urutan__guess,
+.game-tebak-urutan__rank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.game-tebak-urutan__guess {
+  animation: tu-rise 400ms ease-out 1100ms both;
+}
+
+.game-tebak-urutan__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.game-tebak-urutan__marks {
+  margin-left: auto;
+  letter-spacing: 1px;
+}
+
+.game-tebak-urutan__rank strong {
+  margin-left: auto;
+}
+
+.game-tebak-urutan__rank.is-rise {
+  animation: tu-rise 500ms ease-out both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.game-tebak-urutan__rank.is-winner {
+  background: #fde68a;
+  animation: tu-pulse 1.2s ease-in-out 2;
+}
+
+@keyframes tu-flip {
+  from { transform: rotateX(90deg); opacity: 0; }
+  to { transform: rotateX(0); opacity: 1; }
+}
+
+@keyframes tu-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tu-pulse {
+  50% { transform: scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tebak-urutan__slot,
+  .game-tebak-urutan__guess,
+  .game-tebak-urutan__rank.is-rise,
+  .game-tebak-urutan__rank.is-winner {
+    animation: none;
+  }
+}
