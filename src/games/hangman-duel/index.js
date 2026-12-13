@@ -19,7 +19,7 @@ export default {
   kind: "versus",
   usesSecrets: true,
   settings: [
-    { key: "lives", label: "Jumlah balon (nyawa)", type: "select", options: [4, 5, 6, 7, 8], default: 6 },
+    { key: "lives", label: "Jumlah balon (nyawa)", type: "select", options: [4, 5, 6, 7, 8].map((n) => ({ value: n, label: `${n} balon` })), default: 6 },
     { key: "turnSeconds", label: "Waktu per tebakan", type: "select", options: [0, 15, 30, 60], default: 0 }
   ],
   // Main sendiri (SPEC 3.10): lawan komputer dengan pengaturan jumlah balon dan dua tingkat.

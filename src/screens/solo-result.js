@@ -16,12 +16,16 @@ export function recordLineText(game, record, vsBot) {
 }
 
 /** Teks banner di atas papan selama bermain. */
-export function bannerText({ game, state, result, me, vsBot, isMyTurn, tally }) {
+export function bannerText({ game, state, result, me, players, vsBot, isMyTurn, tally }) {
   if (vsBot) {
     const session = `Kamu ${tally.win} – ${tally.lose} Komputer`;
     if (result) return { text: `Selesai • ${session}`, mine: false };
     if (isMyTurn) return { text: `Giliranmu! • ${session}`, mine: true };
-    if (game.getTurn(state) === null) return { text: `Pilih bersamaan dengan komputer • ${session}`, mine: true };
+    if (game.getTurn(state) === null) {
+      // Sama seperti room: tahap persiapan (susun kapal, kunci angka/kata) punya teks sendiri.
+      const label = game.turnLabel?.(state, me, players) || "Pilih bersamaan dengan komputer";
+      return { text: `${label} • ${session}`, mine: true };
+    }
     return { text: `Komputer berpikir… • ${session}`, mine: false };
   }
   const score = formatSoloScore(game, game.getSoloScore(state));

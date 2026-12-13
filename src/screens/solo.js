@@ -179,7 +179,7 @@ export default function renderSoloScreen(container, { params, navigate }) {
     if (result && savedRound !== engine.roundNumber) onFinished(state, result);
 
     const isMyTurn = !result && game.getTurn(state) === me;
-    const top = bannerText({ game, state, result, me, vsBot: engine.vsBot, isMyTurn, tally });
+    const top = bannerText({ game, state, result, me, players, vsBot: engine.vsBot, isMyTurn, tally });
     banner.textContent = top.text;
     banner.className = top.mine ? "room-turn-banner room-turn-banner--mine" : "room-turn-banner";
     recordLine.textContent = recordLineText(game, appState.profile?.soloRecords?.[recordKey], engine.vsBot);
