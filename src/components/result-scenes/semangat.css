@@ -1,0 +1,69 @@
+/* Adegan Semangat (docs/SPEC.md 6.7). Untuk dua pemain pemenang di kiri dan berjalan ke
+   kanan; untuk banyak pemain pemenang tetap di tengah. */
+.result-scene--semangat.result-scene--duo .result-actor--winner .result-actor__body {
+  transform: translateX(calc(var(--actor-size) * 0.32));
+  animation: scene-semangat-walk 700ms ease-in-out 200ms both;
+}
+
+.result-scene--semangat .result-actor--winner .avatar-arm-right {
+  transform: rotate(-70deg);
+  animation: scene-semangat-pat 1.4s ease-in-out 800ms both;
+}
+
+.result-scene--semangat .result-actor--winner .avatar-prop {
+  animation: scene-prop-in 250ms ease-out 1.1s both;
+}
+
+.result-scene--semangat .result-actor--loser .result-actor__body {
+  animation: scene-semangat-perk 500ms ease-out 1.6s both;
+}
+
+@keyframes scene-semangat-walk {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(calc(var(--actor-size) * 0.08)) rotate(4deg);
+  }
+  50% {
+    transform: translateX(calc(var(--actor-size) * 0.16)) rotate(-4deg);
+  }
+  75% {
+    transform: translateX(calc(var(--actor-size) * 0.24)) rotate(4deg);
+  }
+  100% {
+    transform: translateX(calc(var(--actor-size) * 0.32)) rotate(0deg);
+  }
+}
+
+/* Mengangkat lengan lalu menepuk dua kali. */
+@keyframes scene-semangat-pat {
+  0% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-70deg);
+  }
+  45% {
+    transform: rotate(-50deg);
+  }
+  60% {
+    transform: rotate(-70deg);
+  }
+  75% {
+    transform: rotate(-50deg);
+  }
+  100% {
+    transform: rotate(-70deg);
+  }
+}
+
+@keyframes scene-semangat-perk {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10%);
+  }
+}

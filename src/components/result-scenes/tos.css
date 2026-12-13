@@ -1,0 +1,97 @@
+/* Adegan Tos (docs/SPEC.md 6.7). Ujung tangan yang terangkat berada di 12,5% dari tepi
+   avatar, jadi dua avatar bergeser sejauh itu ditambah setengah jarak agar telapak bertemu. */
+.result-scene--tos {
+  --tos-shift: calc(var(--actor-size) * 0.125 + var(--scene-gap) / 2);
+}
+
+.result-scene--tos.result-scene--duo .result-actor:first-child .result-actor__body {
+  transform: translateX(var(--tos-shift));
+  animation: scene-tos-in-left 600ms ease-in 200ms both;
+}
+
+.result-scene--tos.result-scene--duo .result-actor:last-child .result-actor__body {
+  transform: translateX(calc(var(--tos-shift) * -1));
+  animation: scene-tos-in-right 600ms ease-in 200ms both;
+}
+
+.result-scene--tos.result-scene--duo .result-actor:first-child .avatar-arm-right,
+.result-scene--tos:not(.result-scene--duo) .avatar-arm-right {
+  transform: rotate(-75deg);
+  animation: scene-tos-arm-right 500ms ease-out both;
+}
+
+.result-scene--tos.result-scene--duo .result-actor:last-child .avatar-arm-left,
+.result-scene--tos:not(.result-scene--duo) .avatar-arm-left {
+  transform: rotate(75deg);
+  animation: scene-tos-arm-left 500ms ease-out both;
+}
+
+/* Kilatan di titik pertemuan telapak. */
+.result-scene--tos.result-scene--duo .result-actor:first-child .result-actor__body::after {
+  content: "✦";
+  position: absolute;
+  left: 87.5%;
+  top: 56.5%;
+  margin: calc(var(--actor-size) * -0.22) 0 0 calc(var(--actor-size) * -0.11);
+  color: #ffc21a;
+  font-size: calc(var(--actor-size) * 0.22);
+  line-height: 1;
+  animation: scene-tos-flash 500ms ease-out 800ms both;
+}
+
+@keyframes scene-tos-in-left {
+  0% {
+    transform: translateX(0);
+  }
+  85% {
+    transform: translateX(calc(var(--tos-shift) + 3px));
+  }
+  100% {
+    transform: translateX(var(--tos-shift));
+  }
+}
+
+@keyframes scene-tos-in-right {
+  0% {
+    transform: translateX(0);
+  }
+  85% {
+    transform: translateX(calc(var(--tos-shift) * -1 - 3px));
+  }
+  100% {
+    transform: translateX(calc(var(--tos-shift) * -1));
+  }
+}
+
+@keyframes scene-tos-arm-right {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-75deg);
+  }
+}
+
+@keyframes scene-tos-arm-left {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(75deg);
+  }
+}
+
+@keyframes scene-tos-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

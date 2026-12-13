@@ -50,12 +50,16 @@ function propSvg(propId) {
   if (!root) return null;
   const svg = document.importNode(root, true);
   // Titik genggam properti (40,70) ditempelkan di ujung tangan kanan yang terangkat.
-  svg.setAttribute("class", "avatar-prop");
   svg.setAttribute("x", "147");
   svg.setAttribute("y", "64");
   svg.setAttribute("width", "56");
   svg.setAttribute("height", "56");
-  return svg;
+  // Dibungkus <g> karena transform CSS pada <svg> bersarang belum didukung merata;
+  // adegan hasil menganimasikan bungkus ini.
+  const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "avatar-prop");
+  g.appendChild(svg);
+  return g;
 }
 
 /**

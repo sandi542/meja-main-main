@@ -1,0 +1,81 @@
+/* Adegan Bintang (docs/SPEC.md 6.7). */
+.result-scene--bintang .result-actor--winner .avatar-arm-right {
+  transform: rotate(-75deg);
+  animation:
+    scene-bintang-raise 400ms ease-out 100ms both,
+    scene-bintang-wave-arm 450ms ease-in-out 500ms 4;
+}
+
+/* Bintang diputar dari bahu bersama lengan (lihat .avatar-prop di avatar.css). */
+.result-scene--bintang .result-actor--winner .avatar-prop {
+  animation:
+    scene-prop-in 250ms ease-out 350ms both,
+    scene-bintang-wave-prop 450ms ease-in-out 500ms 4;
+}
+
+.result-scene--bintang .result-actor--winner .result-actor__body::before,
+.result-scene--bintang .result-actor--winner .result-actor__body::after {
+  content: "✦";
+  position: absolute;
+  color: #ffc21a;
+  font-size: calc(var(--actor-size) * 0.18);
+  line-height: 1;
+  animation: scene-twinkle 700ms ease-in-out 500ms 3 both;
+}
+
+.result-scene--bintang .result-actor--winner .result-actor__body::before {
+  top: -6%;
+  right: -4%;
+}
+
+.result-scene--bintang .result-actor--winner .result-actor__body::after {
+  top: 22%;
+  right: -16%;
+  animation-delay: 850ms;
+}
+
+.result-scene--bintang .result-actor--loser .avatar-arm-right {
+  transform: rotate(-60deg);
+  animation: scene-bintang-thumb 450ms ease-out 700ms both;
+}
+
+@keyframes scene-bintang-raise {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-75deg);
+  }
+}
+
+@keyframes scene-bintang-wave-arm {
+  0%,
+  100% {
+    transform: rotate(-75deg);
+  }
+  50% {
+    transform: rotate(-98deg);
+  }
+}
+
+@keyframes scene-bintang-wave-prop {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-23deg);
+  }
+}
+
+@keyframes scene-bintang-thumb {
+  0% {
+    transform: rotate(0deg);
+  }
+  70% {
+    transform: rotate(-68deg);
+  }
+  100% {
+    transform: rotate(-60deg);
+  }
+}

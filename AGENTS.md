@@ -57,7 +57,8 @@ src/
   firebase/                init, auth, rooms, rounds, secrets, matches, presence, clock
   screens/                 login, home, game-detail, join, room, history, settings
   components/              turn-popup, reactions, sticker-panel, turn-timer, confirm-dialog,
-                           presence-toast, reveal-gate, confetti, avatar
+                           presence-toast, reveal-gate, confetti, avatar, result-scene
+    result-scenes/         adegan avatar hasil: satu adegan = <id>.js + <id>.css, didaftarkan di index.js
   assets/avatar/           gambar SVG avatar per bagian (kontrak: docs/avatar-design-brief.md)
   games/
     index.js               registry: daftar semua game
@@ -179,7 +180,7 @@ Konten ini harus bisa ditambah **tanpa mengubah kode**:
 - Aksesoris, ekspresi, dan warna avatar: taruh SVG di `src/assets/avatar/<bagian>/<id>.svg` sesuai kontrak di `docs/avatar-design-brief.md`, lalu tambahkan entri di `src/data/avatar/parts.json`:
   `{ "id": "topi-koki", "label": "Topi koki", "file": "hat/topi-koki.svg" }`
 
-ID harus unik. Jika pemilik proyek meminta menambah stiker, soal, atau aksesoris avatar, cukup lakukan langkah di atas. Menambah **bagian** avatar baru (misalnya sepatu) atau **adegan animasi hasil** baru memang perlu kode: satu adegan = satu berkas yang didaftarkan di registry adegan (SPEC 6.7).
+ID harus unik. Jika pemilik proyek meminta menambah stiker, soal, atau aksesoris avatar, cukup lakukan langkah di atas. Menambah **bagian** avatar baru (misalnya sepatu) atau **adegan animasi hasil** baru memang perlu kode: satu adegan = satu berkas `src/components/result-scenes/<id>.js` (beserta `<id>.css`-nya) yang didaftarkan dengan satu baris di `src/components/result-scenes/index.js` (SPEC 6.7).
 
 ## Gaya dan template
 

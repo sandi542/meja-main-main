@@ -1,0 +1,113 @@
+/* Panggung adegan avatar hasil (src/components/result-scene.js). Gerakan tiap adegan ada di
+   src/components/result-scenes/<id>.css. Gaya statis = pose akhir; animasi memakai
+   fill-mode both agar berhenti di pose itu, dan dimatikan untuk prefers-reduced-motion. */
+.result-scene {
+  --actor-size: 96px;
+  --scene-gap: calc(var(--actor-size) * 0.2);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--scene-gap);
+  padding: calc(var(--actor-size) * 0.2) 4px 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.result-actor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: var(--actor-size);
+  min-width: 0;
+}
+
+.result-actor__body {
+  position: relative;
+  width: var(--actor-size);
+  height: var(--actor-size);
+  transform-origin: 50% 94%;
+}
+
+.result-actor__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--shell-text-muted);
+}
+
+/* Penukar ekspresi: avatar kedua menggantikan yang pertama di tengah adegan. */
+.result-actor__swap-from {
+  opacity: 0;
+  animation: scene-fade-out 300ms ease 1.7s both;
+}
+
+.result-actor__swap-to {
+  position: absolute;
+  inset: 0;
+  animation: scene-fade-in 300ms ease 1.7s both;
+}
+
+@keyframes scene-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Properti muncul setelah lengan terangkat. */
+@keyframes scene-prop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Kilau kecil di sekitar pemain (dipakai beberapa adegan lewat ::before/::after). */
+@keyframes scene-twinkle {
+  0% {
+    opacity: 0.3;
+    transform: scale(0.7) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(20deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (max-width: 380px) {
+  .result-scene {
+    --scene-gap: calc(var(--actor-size) * 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-scene,
+  .result-scene *,
+  .result-scene *::before,
+  .result-scene *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

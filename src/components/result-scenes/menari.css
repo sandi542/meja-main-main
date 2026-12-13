@@ -1,0 +1,89 @@
+/* Adegan Menari (docs/SPEC.md 6.7). data-level di panggung mengatur kemeriahan. */
+.result-scene--menari {
+  --dance-count: 3;
+  --dance-height: -10%;
+}
+
+.result-scene--menari[data-level="1"] {
+  --dance-count: 2;
+  --dance-height: -5%;
+}
+
+.result-scene--menari[data-level="3"] {
+  --dance-count: 4;
+  --dance-height: -18%;
+}
+
+.result-scene--menari .result-actor__body {
+  animation: scene-menari-sway 600ms ease-in-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+  animation-iteration-count: var(--dance-count);
+}
+
+.result-scene--menari .avatar-arm-left {
+  transform: rotate(45deg);
+  animation: scene-menari-arm-left 600ms ease-in-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+  animation-iteration-count: var(--dance-count);
+}
+
+.result-scene--menari .avatar-arm-right {
+  transform: rotate(-45deg);
+  animation: scene-menari-arm-right 600ms ease-in-out both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+  animation-iteration-count: var(--dance-count);
+}
+
+.result-scene--menari[data-level="3"] .result-actor__body::after {
+  content: "♪";
+  position: absolute;
+  top: -8%;
+  right: -6%;
+  color: #a855f7;
+  font-size: calc(var(--actor-size) * 0.2);
+  font-weight: 700;
+  line-height: 1;
+  animation: scene-twinkle 600ms ease-in-out 150ms 4 both;
+}
+
+@keyframes scene-menari-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(var(--dance-height)) rotate(-7deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(var(--dance-height)) rotate(7deg);
+  }
+}
+
+@keyframes scene-menari-arm-left {
+  0%,
+  100% {
+    transform: rotate(45deg);
+  }
+  25% {
+    transform: rotate(85deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes scene-menari-arm-right {
+  0%,
+  100% {
+    transform: rotate(-45deg);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(-85deg);
+  }
+}

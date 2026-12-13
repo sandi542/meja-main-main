@@ -3,6 +3,7 @@ import "./styles/shell-dark.css";
 import "./styles/templates/ceria.css";
 import "./styles/templates/minimalis.css";
 import "./styles/avatar.css";
+import "./styles/result-scene.css";
 import "./styles/base.css";
 import "./styles/home.css";
 import "./styles/room.css";

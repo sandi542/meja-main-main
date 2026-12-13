@@ -1,0 +1,65 @@
+/* Adegan Piala (docs/SPEC.md 6.7). */
+.result-scene--piala .result-actor--winner .result-actor__body {
+  animation: scene-piala-jump 600ms ease-in-out 300ms 3 both;
+}
+
+.result-scene--piala .result-actor--winner .avatar-arm-right {
+  transform: rotate(-75deg);
+  animation: scene-piala-raise 400ms ease-out 100ms both;
+}
+
+.result-scene--piala .result-actor--winner .avatar-prop {
+  animation: scene-prop-in 250ms ease-out 350ms both;
+}
+
+.result-scene--piala .result-actor--loser .avatar-arm-left {
+  transform: rotate(60deg);
+  animation: scene-piala-clap-left 360ms ease-in-out 300ms 5 both;
+}
+
+.result-scene--piala .result-actor--loser .avatar-arm-right {
+  transform: rotate(-60deg);
+  animation: scene-piala-clap-right 360ms ease-in-out 300ms 5 both;
+}
+
+@keyframes scene-piala-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  50% {
+    transform: translateY(-24%) scale(0.96, 1.05);
+  }
+}
+
+@keyframes scene-piala-raise {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-75deg);
+  }
+}
+
+@keyframes scene-piala-clap-left {
+  0%,
+  100% {
+    transform: rotate(60deg);
+  }
+  50% {
+    transform: rotate(95deg);
+  }
+}
+
+@keyframes scene-piala-clap-right {
+  0%,
+  100% {
+    transform: rotate(-60deg);
+  }
+  50% {
+    transform: rotate(-95deg);
+  }
+}
