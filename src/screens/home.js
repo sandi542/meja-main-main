@@ -1,64 +1,93 @@
 import { el, createTopbar } from "../app/dom.js";
 import { appState } from "../app/state.js";
-import games, { getCapacityLabel } from "../games/index.js";
 import { createAvatar } from "../components/avatar.js";
+import { cachedHomeSummary, loadHomeSummary } from "../firebase/home-summary.js";
+
+// Beranda karakter (SPEC 3.2): laman utama setelah login.
+function summaryChips(summary) {
+  if (!summary) {
+    return [el("span", { className: "muted", text: "Memuat catatan permainan…" })];
+  }
+  if (summary.competitiveTotal === 0 && summary.coopSessions === 0) {
+    return [el("span", { className: "muted", text: "Belum ada permainan. Ayo mulai!" })];
+  }
+  return [
+    el("span", { className: "home-stat home-stat--win", text: `🏆 ${summary.wins} Menang` }),
+    el("span", { className: "home-stat", text: `${summary.losses} Kalah` }),
+    el("span", { className: "home-stat", text: `${summary.draws} Seri` })
+  ];
+}
 
 export default function renderHomeScreen(container, { navigate }) {
+  const uid = appState.user?.uid || "";
   const playerName = appState.profile?.displayName || "Pemain";
+  let destroyed = false;
 
-  const content =
-    games.length === 0
-      ? el(
-          "section",
-          { className: "shell-card stack" },
-          el("h2", { text: "Belum ada game terdaftar" }),
-          el("p", {
-            className: "muted",
-            text: "Game akan muncul otomatis di sini begitu modul game ditambahkan ke registry."
-          })
-        )
-      : el(
-          "section",
-          { className: "game-grid", attrs: { "aria-label": "Daftar game" } },
-          ...games.map((game) =>
-            el(
-              "button",
-              {
-                className: "game-card",
-                type: "button",
-                on: { click: () => navigate(`/game/${encodeURIComponent(game.id)}`) }
-              },
-              el("span", { className: "game-card__icon", text: game.icon || "🎮", attrs: { "aria-hidden": "true" } }),
-              el("span", { className: "game-card__title", text: game.name }),
-              el("span", { className: "game-card__desc", text: game.description }),
-              el("span", { className: "badge badge--accent", text: getCapacityLabel(game) })
-            )
-          )
-        );
-
-  const page = el(
-    "main",
-    { className: "shell-page" },
-    createTopbar({ navigate, active: "home" }),
-    el(
-      "section",
-      { className: "row home-greeting" },
-      createAvatar({ avatar: appState.profile?.avatar, uid: appState.user?.uid, size: 72, label: "Avatarmu" }),
-      el(
-        "div",
-        { className: "stack home-greeting__text" },
-        el("h1", { text: `Halo, ${playerName}!` }),
-        el("p", { className: "muted", text: "Pilih game untuk membuat room baru, atau gabung memakai kode dari temanmu." })
-      ),
-      el("button", {
-        className: "btn btn-secondary",
-        type: "button",
-        text: "Ubah Avatar",
-        on: { click: () => navigate("/avatar") }
-      })
-    ),
-    content
+  const statsRow = el(
+    "div",
+    { className: "home-stats", attrs: { "aria-live": "polite" } },
+    ...summaryChips(cachedHomeSummary(uid))
   );
 
+  loadHomeSummary(uid)
+    .then((summary) => {
+      if (!destroyed) statsRow.replaceChildren(...summaryChips(summary));
+    })
+    .catch((err) => {
+      // Ringkasan hanya pelengkap: jika gagal (mis. indeks belum siap), sembunyikan saja.
+      console.error("Gagal memuat ringkasan permainan:", err);
+      if (!destroyed) statsRow.hidden = true;
+    });
+
+  const stage = el(
+    "section",
+    { className: "shell-card home-stage" },
+    el(
+      "div",
+      { className: "home-stage__avatar" },
+      createAvatar({
+        avatar: appState.profile?.avatar,
+        uid,
+        size: 200,
+        label: `Avatar ${playerName}`,
+        className: "avatar--idle"
+      })
+    ),
+    el(
+      "div",
+      { className: "home-stage__info" },
+      el("p", { className: "home-stage__hello", text: "Halo," }),
+      el("h1", { className: "home-stage__name", text: playerName }),
+      statsRow,
+      el("button", {
+        className: "btn btn-primary home-stage__play",
+        type: "button",
+        text: "▶ Mulai Main",
+        on: { click: () => navigate("/games") }
+      }),
+      el(
+        "div",
+        { className: "home-stage__more" },
+        el("button", {
+          className: "btn btn-secondary",
+          type: "button",
+          text: "Gabung dengan Kode",
+          on: { click: () => navigate("/join") }
+        }),
+        el("button", {
+          className: "btn",
+          type: "button",
+          text: "Ubah Avatar",
+          on: { click: () => navigate("/avatar") }
+        })
+      )
+    )
+  );
+
+  const page = el("main", { className: "shell-page" }, createTopbar({ navigate, active: "home" }), stage);
   container.appendChild(page);
+
+  return () => {
+    destroyed = true;
+  };
 }

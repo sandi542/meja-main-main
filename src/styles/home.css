@@ -47,33 +47,102 @@
   flex: 1;
 }
 
-/* Sapaan dengan avatar di Beranda */
-.home-greeting {
+/* Beranda karakter (SPEC 3.2) */
+.home-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-md);
-  flex-wrap: nowrap;
+  gap: var(--space-xl);
+  padding: var(--space-xl);
 }
 
-.home-greeting__text {
-  flex: 1;
-  gap: var(--space-xs);
+.home-stage__avatar {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-md);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, var(--shell-surface-muted) 0 62%, transparent 63%);
+}
+
+.home-stage__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
-.home-greeting__text h1 {
+.home-stage__hello {
   margin: 0;
+  color: var(--shell-text-muted);
+  font-weight: 700;
 }
 
-@media (max-width: 480px) {
-  .home-greeting {
-    flex-wrap: wrap;
+.home-stage__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.home-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  min-height: 34px;
+  align-items: center;
+}
+
+.home-stat {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--shell-surface-muted);
+  border: 1.5px solid var(--shell-border-soft);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.home-stat--win {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.home-stage__play {
+  min-height: 56px;
+  padding-inline: 32px;
+  font-size: 1.2rem;
+  margin-top: var(--space-xs);
+}
+
+.home-stage__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 640px) {
+  .home-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-md);
+    text-align: center;
   }
 
-  .home-greeting__text {
-    flex-basis: calc(100% - 90px);
+  .home-stage__avatar .avatar {
+    --avatar-size: 160px !important;
   }
 
-  .home-greeting .btn {
+  .home-stage__info {
+    align-items: stretch;
     width: 100%;
+  }
+
+  .home-stats {
+    justify-content: center;
+  }
+
+  .home-stage__more {
+    display: grid;
+    grid-template-columns: 1fr;
   }
 }

@@ -5,6 +5,7 @@ describe("parseRoute", () => {
   it("mengenali layar utama", () => {
     expect(parseRoute("#/home").name).toBe("home");
     expect(parseRoute("#/avatar").name).toBe("avatar");
+    expect(parseRoute("#/games").name).toBe("games");
     expect(parseRoute("#/settings").name).toBe("settings");
     expect(parseRoute("#/room/abcd")).toEqual({ name: "room", params: { code: "ABCD" } });
   });

@@ -24,7 +24,7 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
     const page = el(
       "main",
       { className: "shell-page" },
-      createTopbar({ navigate, showBack: true, backTo: "/home" }),
+      createTopbar({ navigate, showBack: true, backTo: "/games" }),
       el(
         "section",
         { className: "shell-card stack" },
@@ -34,8 +34,8 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
           el("button", {
             className: "btn btn-primary",
             type: "button",
-            text: "Kembali ke Beranda",
-            on: { click: () => navigate("/home") }
+            text: "Kembali ke Pilih Game",
+            on: { click: () => navigate("/games") }
           })
         )
       )
@@ -115,7 +115,7 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
   const page = el(
     "main",
     { className: "shell-page" },
-    createTopbar({ navigate, showBack: true, backTo: "/home" }),
+    createTopbar({ navigate, showBack: true, backTo: "/games" }),
     el(
       "section",
       { className: "shell-card stack" },

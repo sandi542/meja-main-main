@@ -6,6 +6,7 @@ import { saveSecret, clearSecret } from "../firebase/secrets.js";
 import { createResultPanel } from "./room-result.js";
 import { makeResponseKey } from "../app/auto-respond.js";
 import { recordMatch } from "../firebase/matches.js";
+import { invalidateHomeSummary } from "../firebase/home-summary.js";
 import { createTurnTimer } from "../components/turn-timer.js";
 import { createTurnNotifier } from "../components/turn-popup.js";
 import { createRevealGate } from "../components/reveal-gate.js";
@@ -137,11 +138,14 @@ export function createPlayController({ code, me, onRequestChangeGame, onRequestL
       const matchKey = `${code}_${round.number}_${game.id}`;
       if (recordedMatchKey !== matchKey) {
         recordedMatchKey = matchKey;
-        recordMatch({ room, game }).catch((err) => {
-          console.error("Gagal mencatat riwayat pertandingan:", err);
-          // Izinkan percobaan ulang pada pembaruan room berikutnya
-          if (recordedMatchKey === matchKey) recordedMatchKey = null;
-        });
+        invalidateHomeSummary();
+        recordMatch({ room, game })
+          .then(() => invalidateHomeSummary())
+          .catch((err) => {
+            console.error("Gagal mencatat riwayat pertandingan:", err);
+            // Izinkan percobaan ulang pada pembaruan room berikutnya
+            if (recordedMatchKey === matchKey) recordedMatchKey = null;
+          });
       }
     }
 

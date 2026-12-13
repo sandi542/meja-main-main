@@ -99,6 +99,7 @@ if (appContainer) {
     screens: {
       login: lazy(() => import("./screens/login.js")),
       home: lazy(() => import("./screens/home.js")),
+      games: lazy(() => import("./screens/games.js")),
       "game-detail": lazy(() => import("./screens/game-detail.js")),
       join: lazy(() => import("./screens/join.js")),
       room: lazy(() => import("./screens/room.js")),
