@@ -33,6 +33,8 @@ export default {
       default: 0
     }
   ],
+  // Main sendiri (SPEC 3.10): kejar rekor kesalahan tersedikit per jumlah kartu; tanpa timer.
+  solo: { settings: ["count"], unit: "kesalahan" },
   revealMs: 2000, // kartu terakhir terbuka berurutan, lihat docs/SPEC.md 6.6
   ...logic,
   ...view

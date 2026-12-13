@@ -73,7 +73,10 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 ## Fase 6 — Pengembangan
 Semua perbaikan dan fitur baru mulai 2026-12-13 dicatat di sini (keputusan pemilik). Notifikasi push dan pembersihan room lama otomatis (TTL Firestore hanya tersedia di paket Blaze berbayar) dibatalkan pemilik pada 2026-12-13.
 - [ ] Game 2–5 pemain (prioritas sedang-rendah, atas keputusan pemilik 2026-12-13)
-- [ ] Game single player / 1 pemain (1P) (ditambahkan atas permintaan pemilik 2026-12-13)
+- Game single player / 1 pemain (1P) (ditambahkan atas permintaan pemilik 2026-12-13; rencana tiga tahap disetujui pemilik, SPEC 3.10)
+  - [x] (Claude) S1. Kerangka "Main sendiri" (tombol di Detail game, layar bermain tanpa room, rekor di profil `users.soloRecords`, bagian Rekor di Riwayat, aturan Firestore) + mode rekor Kartu Memori dan Urutan Angka
+  - [ ] S2. Lawan komputer: Suit, Tic-Tac-Toe, Empat Sejajar
+  - [ ] S3. Lawan komputer: Tebak Angka, Tebak Kapal, Hangman Duel (perlu bank kata)
 
 ## Masalah terbuka
 Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ada file tes, keluar kode 0 berkat `passWithNoTests`), `npm run build` berhasil. Tidak ada file rahasia di Git (`firestore-debug.log` dan `dist/` ada di disk tetapi diabaikan `.gitignore`; `apiKey` di `src/firebase/config.js` memang publik dan diizinkan). Temuan:
@@ -218,3 +221,4 @@ Hasil tinjauan Security Rules final (Claude, 2026-12-12). Aturan dicocokkan deng
 | 2026-12-13 | Claude | Deploy ilustrasi Mochi pasangan LDR di laman Login ke Hosting (https://meja-main-main.web.app). 188 tes lulus, build berhasil, rules ikut dirilis. |
 | 2026-12-13 | Antigravity | Hapus tugas "Pembersihan room lama otomatis" dari Fase 6 di `docs/PROGRESS.md` atas keputusan pemilik (TTL Firestore tidak tersedia di paket Spark gratis). |
 | 2026-12-13 | Antigravity | Tambah rencana "Game single player / 1 pemain (1P)" ke Fase 6 di `docs/PROGRESS.md` atas permintaan pemilik. |
+| 2026-12-13 | Claude | Main sendiri tahap S1 (SPEC 3.10, versi 1.3): tombol **Main sendiri** di Detail game, layar `#/solo/<gameId>` (`src/screens/solo.js`, `src/styles/solo.css`) yang menjalankan logika game di perangkat tanpa room (penahan hasil, adegan avatar, konfeti tetap dipakai), rekor per varian di `users.soloRecords` lewat transaksi (`src/firebase/solo-records.js`, logika murni `src/app/solo-records.js` + tes), bagian Rekor di Riwayat (`src/screens/history-solo.js`), label `1–2 pemain`. Kartu Memori (skor = percobaan, field `moves`) dan Urutan Angka (skor = kesalahan, field `mistakes`) mendapat `solo` + `getSoloScore`; kontrak dicatat di AGENTS. `firestore.rules` menerima `soloRecords` (peta, maks. 50) + 4 uji aturan (lulus). 194 tes lulus, build berhasil. Dicoba di browser (Edge lewat DevTools Protocol, emulator): daftar akun, main sampai selesai di kedua game, rekor tersimpan dan tampil di Riwayat, Main lagi, tanpa galat konsol; tampilan 390/360px dan laptop. **Saat deploy: aturan dulu, baru Hosting.** |

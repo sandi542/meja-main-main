@@ -14,7 +14,8 @@ export function createInitialState({ playerUids, settings, seed }) {
     revealed: [], // indeks kartu benar yang terbuka di giliran ini (urut 1, 2, 3, …)
     wrong: null, // indeks kartu salah yang sedang ditampilkan
     turnIndex: 0,
-    winnerUid: null
+    winnerUid: null,
+    mistakes: 0 // jumlah kartu salah, skor mode Main sendiri
   };
 }
 
@@ -56,7 +57,7 @@ export function applyAction(state, action, uid) {
   if (action.type === "hide") return nextTurn(state);
 
   const needed = state.revealed.length + 1;
-  if (state.cards[action.index] !== needed) return { ...state, wrong: action.index };
+  if (state.cards[action.index] !== needed) return { ...state, wrong: action.index, mistakes: (state.mistakes || 0) + 1 };
 
   const revealed = [...state.revealed, action.index];
   return revealed.length === state.cards.length
@@ -77,4 +78,9 @@ export function getResult(state) {
 
 export function nextNumber(state) {
   return state.revealed.length + 1;
+}
+
+// Skor Main sendiri: jumlah kesalahan, makin sedikit makin baik.
+export function getSoloScore(state) {
+  return state.mistakes || 0;
 }

@@ -20,6 +20,8 @@ export function getGameById(id) {
 }
 
 export function getCapacityLabel(game) {
+  // Game dengan mode Main sendiri (SPEC 3.10) juga bisa dimainkan satu orang.
+  if (game.solo && game.minPlayers > 1) return `1–${game.maxPlayers} pemain`;
   if (game.minPlayers === game.maxPlayers) {
     return `${game.minPlayers} pemain`;
   }

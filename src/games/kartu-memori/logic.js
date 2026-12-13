@@ -22,7 +22,8 @@ export function createInitialState({ playerUids, settings, seed }) {
     mismatch: false, // dua kartu terbuka berbeda, menunggu ditutup
     turnIndex: 0,
     pairs: Object.fromEntries(playerUids.map((uid) => [uid, 0])),
-    lastMatch: [] // dua kartu pasangan terakhir yang cocok
+    lastMatch: [], // dua kartu pasangan terakhir yang cocok
+    moves: 0 // jumlah percobaan (dua kartu dibuka), skor mode Main sendiri
   };
 }
 
@@ -73,6 +74,7 @@ export function applyAction(state, action, uid) {
   if (open.length < 2) return { ...state, open };
 
   const [a, b] = open;
+  const moves = (state.moves || 0) + 1;
   if (state.cards[a] === state.cards[b]) {
     const owner = [...state.owner];
     owner[a] = state.turnIndex;
@@ -82,10 +84,11 @@ export function applyAction(state, action, uid) {
       owner,
       open: [],
       lastMatch: [a, b],
+      moves,
       pairs: { ...state.pairs, [uid]: state.pairs[uid] + 1 }
     };
   }
-  return { ...state, open, mismatch: true };
+  return { ...state, open, mismatch: true, moves };
 }
 
 export function onTimeout(state) {
@@ -97,4 +100,9 @@ export function getResult(state) {
   const best = Math.max(...state.playerUids.map((uid) => state.pairs[uid]));
   const winners = state.playerUids.filter((uid) => state.pairs[uid] === best);
   return winners.length > 1 ? { winnerUids: [], draw: true } : { winnerUids: winners, draw: false };
+}
+
+// Skor Main sendiri: jumlah percobaan, makin sedikit makin baik.
+export function getSoloScore(state) {
+  return state.moves || 0;
 }

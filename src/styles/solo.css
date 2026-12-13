@@ -1,0 +1,62 @@
+/* Layar Main sendiri (docs/SPEC.md 3.10). Papan dan kotak hasil memakai gaya room. */
+.solo-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--space-md);
+}
+
+.solo-header h1,
+.solo-header p {
+  margin: 0;
+}
+
+.solo-record {
+  font-weight: 700;
+}
+
+.solo-result {
+  text-align: center;
+}
+
+.solo-result h2,
+.solo-result p {
+  margin: 0;
+}
+
+.solo-result__record {
+  font-weight: 700;
+}
+
+.solo-result .row {
+  justify-content: center;
+}
+
+/* Bagian Rekor Main sendiri di laman Riwayat */
+.solo-records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.solo-records__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--shell-border-soft);
+}
+
+.solo-records__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.solo-records__best {
+  font-weight: 700;
+  white-space: nowrap;
+}

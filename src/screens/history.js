@@ -4,6 +4,8 @@ import { appState } from "../app/state.js";
 import { fetchRecentMatches } from "../firebase/matches.js";
 import { buildStatsSections, buildRecentList, describeLoadError } from "./history-sections.js";
 import games from "../games/index.js";
+import { buildSoloRecordsSection } from "./history-solo.js";
+import { fetchSoloRecords } from "../firebase/solo-records.js";
 
 const PAGE_SIZE = 20;
 
@@ -27,7 +29,26 @@ export default function renderHistoryScreen(container, { navigate }) {
     )
   );
 
+  const soloSlot = el("div", { className: "stack" });
   const statsSlot = el("div", { className: "stack" });
+  let soloRecords = appState.profile?.soloRecords || {};
+
+  function renderSolo() {
+    const section = buildSoloRecordsSection(soloRecords, { selectedGameId });
+    soloSlot.replaceChildren(...(section ? [section] : []));
+  }
+
+  // Rekor dibaca ulang sekali saat layar dibuka (bisa berubah dari perangkat lain).
+  async function loadSolo() {
+    renderSolo();
+    try {
+      soloRecords = await fetchSoloRecords(me);
+      if (appState.profile) appState.profile.soloRecords = soloRecords;
+      if (!destroyed) renderSolo();
+    } catch (err) {
+      console.error("Gagal memuat rekor Main sendiri:", err);
+    }
+  }
   const listSlot = el("div", { className: "stack" });
 
   function renderStats(allMatches) {
@@ -97,6 +118,7 @@ export default function renderHistoryScreen(container, { navigate }) {
 
   filterSelect.addEventListener("change", () => {
     selectedGameId = filterSelect.value;
+    renderSolo();
     loadHistory();
   });
 
@@ -110,11 +132,13 @@ export default function renderHistoryScreen(container, { navigate }) {
       el("h1", { text: "Riwayat Pertandingan" }),
       filterSelect
     ),
+    soloSlot,
     statsSlot,
     listSlot
   );
 
   container.appendChild(page);
+  loadSolo();
   loadHistory();
 
   return () => {

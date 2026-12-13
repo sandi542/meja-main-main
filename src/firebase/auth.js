@@ -107,7 +107,9 @@ export async function ensureUserProfile(user) {
       },
       activeRoom: data.activeRoom || null,
       // Mentah dari Firestore; dirapikan normalizeAvatar() saat dipakai (null = avatar bawaan).
-      avatar: data.avatar || null
+      avatar: data.avatar || null,
+      // Rekor Main sendiri per varian (SPEC 3.10); diperbarui saveSoloResult.
+      soloRecords: data.soloRecords || {}
     };
   }
 
@@ -128,7 +130,8 @@ export async function ensureUserProfile(user) {
     photoURL: profile.photoURL,
     settings: { ...DEFAULT_USER_SETTINGS },
     activeRoom: null,
-    avatar: null
+    avatar: null,
+    soloRecords: {}
   };
 }
 

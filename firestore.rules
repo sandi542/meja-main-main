@@ -50,7 +50,8 @@ service cloud.firestore {
     // Bentuk dokumen profil yang sah: field dibatasi, panjang dan nilai dicek.
     function isValidUser(d) {
       return d.keys().hasOnly(['displayName', 'photoURL', 'settings', 'activeRoom', 'avatar',
-                               'clockProbe', 'createdAt', 'updatedAt'])
+                               'clockProbe', 'soloRecords', 'createdAt', 'updatedAt'])
+        && (!('soloRecords' in d) || (d.soloRecords is map && d.soloRecords.size() <= 50))
         && (!('avatar' in d) || d.avatar == null || isValidAvatar(d.avatar))
         && (!('displayName' in d) || (d.displayName is string && d.displayName.size() >= 1
                                       && d.displayName.size() <= 50))

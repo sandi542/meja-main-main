@@ -81,6 +81,7 @@ Laman pertama setelah login, seperti "ruang tunggu" milik pemain.
 - Cara bermain singkat (3–5 poin).
 - Pengaturan game jika ada (misalnya waktu per giliran, jumlah kartu).
 - Tombol **Buat room**.
+- Tombol **Main sendiri** untuk game yang punya mode itu (lihat 3.10).
 
 ### 3.6 Gabung dengan kode
 - Input kode 4 huruf.
@@ -100,6 +101,15 @@ Lihat bagian 7.
 - Suara notifikasi giliran: nyala/mati.
 - Template tampilan: **Ceria** (bawaan) atau **Minimalis Modern**. Pilihan langsung dipratinjau dan dikembalikan jika layar ditinggal tanpa menyimpan.
 - Tombol keluar akun.
+
+### 3.10 Main sendiri
+Ditambahkan di Fase 6 atas permintaan pemilik. Game boleh punya mode untuk satu pemain tanpa room dan tanpa teman.
+- Dibuka dari tombol **Main sendiri** di Detail game, alamat `#/solo/<gameId>`. Hanya pengaturan yang relevan dipakai (misalnya ukuran papan); batas waktu giliran selalu mati.
+- Permainan berjalan **di perangkat itu saja**: tidak membuat room dan tidak menulis ke Firestore selama bermain. Animasi pengungkapan hasil (6.6), adegan avatar (6.7), dan konfeti tetap dipakai.
+- Saat selesai, skor disimpan sebagai **rekor** di profil (`users.soloRecords`, bagian 10), terpisah per game dan varian pengaturan. Skor makin kecil makin baik. Kotak hasil menampilkan skor, keterangan rekor (rekor pertama, rekor baru, menyamai, atau tetap), tombol **Main lagi** dan **Ganti pengaturan**.
+- Hasil main sendiri **tidak** dicatat ke `matches` dan tidak dihitung ke menang/kalah/seri. Rekornya tampil di Riwayat (7.2).
+- Label kapasitas game yang punya mode ini menjadi "1–2 pemain".
+- Tahap 1 (mode rekor): **Kartu Memori** (skor = jumlah percobaan membuka dua kartu, per ukuran papan) dan **Urutan Angka** (skor = jumlah kartu salah, per jumlah kartu). Tahap berikutnya (lawan komputer: Suit, Tic-Tac-Toe, Empat Sejajar, lalu Tebak Angka, Tebak Kapal, Hangman Duel) direncanakan di `docs/PROGRESS.md` Fase 6.
 
 ---
 
@@ -280,6 +290,8 @@ Satu halaman dengan filter game di bagian atas ("Semua game" atau satu game tert
 3. **Head-to-head:** rekor melawan setiap lawan, misalnya "vs Budi: 12 menang, 8 kalah, 3 seri".
 4. **Daftar pertandingan terbaru:** tanggal, game, lawan, hasil. Dimuat bertahap (20 per halaman).
 
+Di atas statistik tampil bagian **Rekor Main Sendiri** (3.10): rekor terbaik dan jumlah main per game dan varian, ikut filter game. Bagian ini hanya tampil jika ada rekor dan dibaca dari profil, bukan dari `matches`.
+
 Statistik dihitung dari dokumen `matches` milik pemain, bukan disimpan sebagai penghitung terpisah. Agar biaya baca tetap kecil di paket gratis, yang dihitung adalah **200 pertandingan terbaru** (per filter game); jika mencapai batas itu, halaman menampilkan keterangan "Statistik dihitung dari 200 pertandingan terakhir". Daftar pertandingan terbaru dipotong 20 per halaman dari data yang sama.
 
 ### 7.3 Game yang tidak kompetitif
@@ -412,6 +424,7 @@ users/{uid}
   avatar: { color, face, hat, eyes, neck, cheek, back }   // id dari parts.json; aksesoris boleh null (lihat 4.4)
   activeRoom: string | null          // kode room aktif, untuk masuk kembali
   clockProbe: timestamp              // cap waktu server untuk menyamakan jam perangkat (lihat 5.8)
+  soloRecords: { ["<gameId>:<varian>"]: { gameId, variant, best, plays, updatedAt } }   // rekor Main sendiri (3.10), maks. 50
   createdAt, updatedAt: timestamp
 
 rooms/{code}                          // code = 4 huruf
@@ -470,7 +483,7 @@ Urutan fase. Detail tugas dan statusnya ada di `docs/PROGRESS.md`.
 4. **Fase 3 — Game baru**, dengan urutan: Tebak Angka → Kartu Memori → Urutan Angka → Hangman Duel → Would You Rather → Seberapa Kenal Aku → Tebak Kapal.
 5. **Fase 4 — Rilis:** Security Rules final, uji dengan preview channel bersama teman, deploy ke Firebase Hosting.
 6. **Fase 5 — Lanjutan (selesai):** template Minimalis Modern, sistem avatar dan Beranda karakter, login Email + kata sandi, ilustrasi Mochi di laman Login.
-7. **Fase 6 — Pengembangan:** semua perbaikan dan fitur baru berikutnya, antara lain game untuk 2–5 pemain (prioritas sedang-rendah) dan pembersihan room lama otomatis (jika TTL Firestore tersedia gratis). Notifikasi push dibatalkan.
+7. **Fase 6 — Pengembangan:** semua perbaikan dan fitur baru berikutnya, antara lain Main sendiri (3.10, tiga tahap) dan game untuk 2–5 pemain (prioritas sedang-rendah). Notifikasi push dan pembersihan room lama otomatis dibatalkan.
 
 ---
 
@@ -500,3 +513,4 @@ Hal-hal berikut tidak dibahas secara eksplisit dan diputuskan dengan pilihan yan
 | 2026-12-13 | Template Minimalis Modern dibuat (Fase 5): bagian 3 (Pengaturan), 4 (Tampilan), dan 10 (`settings.template`, aturan) diperbarui. |
 | 2026-12-13 | Versi 1.1: sistem avatar (4.4), Beranda karakter, Pilih game, dan Ubah avatar (3.2–3.4, nomor 3.x lain bergeser), animasi avatar hasil (6.7), `avatar` di `users` dan `rooms.players` (10), prioritas Fase 5 (11). Responsif menjadi 4.5. |
 | 2026-12-13 | Versi 1.2: login Email + kata sandi (Masuk, Daftar, Lupa kata sandi) di samping Google atas permintaan pemilik (bagian 1, 2, 3.1). Tidak ada perubahan struktur data. |
+| 2026-12-13 | Versi 1.3: Main sendiri tahap 1 (3.10) untuk Kartu Memori dan Urutan Angka, tombol di Detail game (3.5), Rekor di Riwayat (7.2), `users.soloRecords` dan aturannya (10). Notifikasi push dibatalkan. |

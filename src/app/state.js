@@ -3,6 +3,8 @@ export const appState = {
   user: null,
   profile: null,
   pendingRoomCode: null,
+  // Pengaturan terakhir dari Detail game untuk Main sendiri: { gameId, values }
+  soloSettings: null,
   authReady: false
 };
 

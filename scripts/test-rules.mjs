@@ -92,6 +92,22 @@ await expectDenied("profil: activeRoom bukan 4 karakter", () =>
 await expectDenied("profil: createdAt diubah", () =>
   updateDoc(doc(c1.db, "users", u1), { createdAt: serverTimestamp() })
 );
+// Rekor Main sendiri (SPEC 3.10): disimpan dengan set + merge seperti di aplikasi
+await setDoc(
+  doc(c1.db, "users", u1),
+  { soloRecords: { "kartu-memori:4x4": { gameId: "kartu-memori", variant: "4x4", best: 12, plays: 1, updatedAt: serverTimestamp() } } },
+  { merge: true }
+);
+console.log("OK: u1 menyimpan rekor Main sendiri");
+await expectDenied("profil: soloRecords bukan peta", () => updateDoc(doc(c1.db, "users", u1), { soloRecords: "curang" }));
+await expectDenied("profil: soloRecords lebih dari 50 rekor", () =>
+  updateDoc(doc(c1.db, "users", u1), {
+    soloRecords: Object.fromEntries(Array.from({ length: 51 }, (_, i) => [`g:${i}`, { best: 1 }]))
+  })
+);
+await expectDenied("u2 menulis rekor di profil u1", () =>
+  setDoc(doc(c2.db, "users", u1), { soloRecords: {} }, { merge: true })
+);
 
 // 2. Buat room oleh u1 dan gabung oleh u2
 // Kode acak agar skrip bisa dijalankan berulang di emulator yang sama

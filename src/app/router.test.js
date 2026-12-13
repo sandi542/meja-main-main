@@ -8,6 +8,7 @@ describe("parseRoute", () => {
     expect(parseRoute("#/games").name).toBe("games");
     expect(parseRoute("#/settings").name).toBe("settings");
     expect(parseRoute("#/room/abcd")).toEqual({ name: "room", params: { code: "ABCD" } });
+    expect(parseRoute("#/solo/kartu-memori")).toEqual({ name: "solo", params: { gameId: "kartu-memori" } });
   });
 
   it("alamat tak dikenal kembali ke Beranda", () => {

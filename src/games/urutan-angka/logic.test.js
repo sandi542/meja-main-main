@@ -6,7 +6,8 @@ import {
   getTurn,
   getResult,
   onTimeout,
-  nextNumber
+  nextNumber,
+  getSoloScore
 } from "./logic.js";
 
 const make = (count = 5) =>
@@ -67,5 +68,17 @@ describe("Urutan Angka", () => {
     const t = onTimeout(s);
     expect(t.revealed).toEqual([]);
     expect(getTurn(t)).toBe("b");
+  });
+
+  it("main sendiri: kesalahan dihitung, giliran tetap, selesai = menang", () => {
+    let s = createInitialState({ playerUids: ["a"], settings: { count: 5 }, seed: "solo" });
+    expect(getSoloScore(s)).toBe(0);
+    s = applyAction(s, { type: "flip", index: at(s, 3) }, "a");
+    expect(getSoloScore(s)).toBe(1);
+    s = applyAction(s, { type: "hide" }, "a");
+    expect(getTurn(s)).toBe("a");
+    for (let n = 1; n <= 5; n += 1) s = applyAction(s, { type: "flip", index: at(s, n) }, "a");
+    expect(getResult(s)).toEqual({ winnerUids: ["a"], draw: false });
+    expect(getSoloScore(s)).toBe(1);
   });
 });

@@ -13,6 +13,7 @@ export function parseRoute(hashString = window.location.hash) {
   if (head === "settings") return { name: "settings", params: {} };
   if (head === "avatar") return { name: "avatar", params: {} };
   if (head === "games") return { name: "games", params: {} };
+  if (head === "solo" && parts[1]) return { name: "solo", params: { gameId: decodeURIComponent(parts[1]) } };
 
   return { name: "home", params: {} };
 }

@@ -114,6 +114,28 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
     }
   });
 
+  // Main sendiri (SPEC 3.10): tanpa room, hanya pengaturan yang disebut game.solo.settings dipakai.
+  const soloBlock = game.solo
+    ? el(
+        "div",
+        { className: "stack" },
+        el("button", {
+          className: "btn btn-secondary btn-full",
+          type: "button",
+          text: "Main sendiri",
+          on: {
+            click: () => {
+              appState.soloSettings = { gameId: game.id, values: { ...selectedSettings } };
+              navigate(`/solo/${game.id}`);
+            }
+          }
+        }),
+        el("p", {
+          className: "muted",
+          text: `Main sendiri tanpa teman: kejar rekor ${game.solo.unit} tersedikit.`
+        })
+      )
+    : null;
   const page = el(
     "main",
     { className: "shell-page" },
@@ -138,7 +160,8 @@ export default function renderGameDetailScreen(container, { params, navigate }) 
       settingsFields.length > 0 ? el("h2", { text: "Pengaturan Game" }) : null,
       ...settingsFields,
       statusBox,
-      createRoomBtn
+      createRoomBtn,
+      soloBlock
     )
   );
 

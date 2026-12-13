@@ -55,7 +55,7 @@ src/
   main.js                  titik masuk
   app/                     router layar, state aplikasi, utilitas umum
   firebase/                init, auth, rooms, rounds, secrets, matches, presence, clock
-  screens/                 login, home, game-detail, join, room, history, settings
+  screens/                 login, home, game-detail, join, room, history, settings, solo (Main sendiri)
   components/              turn-popup, reactions, sticker-panel, turn-timer, confirm-dialog,
                            presence-toast, reveal-gate, confetti, avatar, result-scene
     result-scenes/         adegan avatar hasil: satu adegan = <id>.js + <id>.css, didaftarkan di index.js
@@ -123,6 +123,10 @@ export default {
   turnLabel?(state, me, players) { /* teks banner saat getTurn null, atau null untuk teks bawaan */ },
   isWaiting?(state) { /* true jika sedang menunggu jawaban lawan: batas waktu giliran tidak berjalan */ },
 
+  // ---- hanya untuk game dengan mode Main sendiri (docs/SPEC.md 3.10) ----
+  solo?: { settings: ["size"], unit: "langkah" },   // pengaturan yang berlaku saat sendiri + satuan skor
+  getSoloScore?(state) { /* skor akhir main sendiri (angka bulat, makin kecil makin baik), dari logic.js */ },
+
   // ---- hanya untuk game dengan rahasia ----
   createSecret?(settings, input) { /* data rahasia awal milik pemain */ },
   respond?(state, mySecret, myUid) { /* return action jawaban, atau null jika tidak perlu menjawab */ },
@@ -135,6 +139,8 @@ export default {
 ```
 
 `ctx` berisi: `state`, `me` (uid), `players`, `mySecret`, `settings`, `dispatch(action)`, `saveSecret(data)`, `isMyTurn`, `revealing`, `skipReveal()`.
+
+Mode Main sendiri menjalankan logika yang sama di perangkat (tanpa room) dengan `playerUids` berisi satu pemain, jadi `logic.js` harus tetap benar untuk satu pemain. Pengaturan selain `solo.settings` memakai bawaan dan `turnSeconds` selalu 0.
 
 `ctx.revealing` bernilai `true` selama animasi pengungkapan hasil (`docs/SPEC.md` bagian 6.6). Selama itu `view.js` memutar animasinya dan **belum** boleh menampilkan siapa yang menang. Saat animasi selesai atau dilewati, `update(ctx)` dipanggil lagi dengan `revealing: false`. Animasi memakai CSS (tanpa pustaka) dan menghormati `prefers-reduced-motion`.
 

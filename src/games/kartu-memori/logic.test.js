@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createInitialState, validateAction, applyAction, getTurn, getResult } from "./logic.js";
+import { createInitialState, validateAction, applyAction, getTurn, getResult, getSoloScore } from "./logic.js";
 
 const make = (size = "4x4") =>
   createInitialState({ playerUids: ["a", "b"], settings: { size }, seed: "s1" });
@@ -77,5 +77,26 @@ describe("Kartu Memori", () => {
 
     const draw = { ...s, pairs: { a: 4, b: 4 } };
     expect(getResult(draw)).toEqual({ winnerUids: [], draw: true });
+  });
+
+  it("main sendiri: satu pemain, percobaan dihitung, selesai = menang", () => {
+    let s = createInitialState({ playerUids: ["a"], settings: { size: "4x4" }, seed: "solo" });
+    expect(getSoloScore(s)).toBe(0);
+    const [x, y] = diffOf(s);
+    s = applyAction(s, { type: "flip", index: x }, "a");
+    expect(getSoloScore(s)).toBe(0);
+    s = applyAction(s, { type: "flip", index: y }, "a");
+    expect(getSoloScore(s)).toBe(1);
+    s = applyAction(s, { type: "hide" }, "a");
+    expect(getTurn(s)).toBe("a");
+    const taken = [];
+    while (!getResult(s)) {
+      const [i, j] = pairOf(s, taken);
+      taken.push(i, j);
+      s = applyAction(s, { type: "flip", index: i }, "a");
+      s = applyAction(s, { type: "flip", index: j }, "a");
+    }
+    expect(getResult(s)).toEqual({ winnerUids: ["a"], draw: false });
+    expect(getSoloScore(s)).toBe(1 + 8);
   });
 });

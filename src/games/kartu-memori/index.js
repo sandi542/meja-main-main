@@ -30,6 +30,8 @@ export default {
       default: "4x4"
     }
   ],
+  // Main sendiri (SPEC 3.10): kejar rekor percobaan tersedikit per ukuran papan.
+  solo: { settings: ["size"], unit: "langkah" },
   revealMs: 1800, // kartu pemenang berdenyut, lihat docs/SPEC.md 6.6
   ...logic,
   ...view
