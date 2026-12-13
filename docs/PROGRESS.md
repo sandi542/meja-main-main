@@ -57,9 +57,10 @@ Dua tugas pertama dikerjakan lebih dulu karena berlaku untuk semua game (permint
 
 ## Fase 5 — Nanti
 - [x] (Claude) Template Minimalis Modern
-- [ ] Notifikasi push
-- [ ] Game 2–5 pemain
-- [ ] Pembersihan room lama otomatis
+- [ ] Sistem avatar dan Beranda karakter (prioritas utama Fase 5; rencana menunggu persetujuan pemilik)
+- [ ] Game 2–5 pemain (prioritas sedang-rendah, atas keputusan pemilik 2026-12-13)
+- [ ] Pembersihan room lama otomatis (cek dulu apakah TTL Firestore tersedia gratis)
+- [ ] Notifikasi push (tidak bisa di paket Spark tanpa server; kemungkinan dicoret)
 
 ## Masalah terbuka
 Hasil tinjauan Fase 0 (Claude, peninjau, 2026-12-12). `npm test` lulus (belum ada file tes, keluar kode 0 berkat `passWithNoTests`), `npm run build` berhasil. Tidak ada file rahasia di Git (`firestore-debug.log` dan `dist/` ada di disk tetapi diabaikan `.gitignore`; `apiKey` di `src/firebase/config.js` memang publik dan diizinkan). Temuan:
